@@ -43,6 +43,9 @@ function flowStepIndex(pathname: string, lessonId?: string): number {
   return FLOW_STEP_ORDER.indexOf(`${isVideo ? "video" : "game"}:${lessonId}`);
 }
 
+// TEMP: ซ่อนปุ่ม "กระดานคะแนน" ในเมนู drawer ชั่วคราว (ตั้งเป็น true เพื่อเปิดคืน) — ปุ่มกระดานคะแนนในหน้าเกมสนุกยังใช้ได้
+const SHOW_DRAWER_LEADERBOARD = false;
+
 export default function AppLayout({ children, initialTheme, appMode }: AppLayoutProps) {
   // ตั้งระหว่าง render (ไม่ใช่ใน effect) เพราะ effect ของหน้าลูกรันก่อน effect ของ layout
   // และบางหน้าอ่าน getAppMode() ใน effect ตั้งแต่ mount (เช่น /lessons)
@@ -376,7 +379,8 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
               <Home size={24} className="text-[var(--primary)] shrink-0" />
               <span>ไปหน้าแรก</span>
             </button>
-            {appMode !== "research" && (
+            {/* TEMP: ปิดปุ่มกระดานคะแนนใน drawer ชั่วคราว — เปิดคืนที่ SHOW_DRAWER_LEADERBOARD */}
+            {SHOW_DRAWER_LEADERBOARD && appMode !== "research" && (
               <button
                 onClick={() => {
                   setMenuOpen(false);

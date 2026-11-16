@@ -16,6 +16,7 @@ import { getLeaderboardGame } from "@/lib/leaderboard";
 import SaveScorePopup from "@/components/SaveScorePopup";
 import NameEntryPopup from "@/components/NameEntryPopup";
 import LeaderboardPopup from "@/components/LeaderboardPopup";
+import LearningScorePopup from "@/components/LearningScorePopup";
 import { finishFunGame } from "@/lib/funGameFinish";
 
 // Dynamic imports with SSR disabled to prevent window/speechSynthesis undefined crashes
@@ -70,6 +71,9 @@ export default function GameShellPage() {
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   // the game's own game-over popup (GameResultPopup) is under another popup — only the topmost one dims
   const resultPopupCovered = Boolean(scorePrompt) || nameEntryOpen;
+  // เกมเพื่อการเรียนรู้: จบเกมแล้วโชว์คะแนนเป็น popup ทับเกม (แบบ game-over popup ของเกมสนุก) แทนหน้า /score
+  // เก็บปลายทางจริงที่ handleFinishGame คำนวณไว้ — กด "ต่อไป" แล้วค่อยไป
+  const [scorePopupNext, setScorePopupNext] = useState<string | null>(null);
 
   useEffect(() => {
     // Verification of session
@@ -104,9 +108,10 @@ export default function GameShellPage() {
       stars_awarded: TEMP_AWARDED_STARS,
     });
 
-    // US-CF-XX: ทุกเกมแวะหน้าคะแนน (GameScorePage) ก่อนไปต่อ — `next` คือปลายทางจริงที่คำนวณไว้ด้านล่าง
+    // US-CF-XX: ทุกเกมโชว์ popup คะแนน (LearningScorePopup) ก่อนไปต่อ — `next` คือปลายทางจริงที่คำนวณไว้ด้านล่าง
     const goToScore = (next: string) => {
-      router.push(`/lessons/${lessonId}/score?next=${encodeURIComponent(next)}`);
+      loggingService.logEvent("game_score_view", { lesson_id: lessonId, stars: TEMP_AWARDED_STARS });
+      setScorePopupNext(next);
     };
 
     // G13 ใช้ความสูงหอเป็นคะแนน เก็บไว้ชั่วคราวจนผู้เล่นยืนยันชื่อบน Leaderboard (คนละความหมายกับดาว จึงไม่ทับด้วย TEMP_AWARDED_STARS)
@@ -178,7 +183,13 @@ export default function GameShellPage() {
     }
   };
 
-  useDevSkip(() => handleFinishGame(0));
+  const handleScoreContinue = () => {
+    if (!scorePopupNext) return;
+    loggingService.logEvent("game_score_continue", { lesson_id: lessonId, next: scorePopupNext });
+    router.push(scorePopupNext);
+  };
+
+  useDevSkip(() => (scorePopupNext ? handleScoreContinue() : handleFinishGame(0)));
 
   // "ใช่" → หน้ากรอกชื่อเพื่อเก็บคะแนน (Figma 3157:15657) เก็บเสร็จแล้วไปกระดานคะแนน
   // "ไม่" → ทิ้งคะแนนรอบนี้ แล้วข้ามกระดานคะแนน ไปที่เดียวกับปุ่มจบบนกระดาน: โหมดอิสระกลับหน้าหมวดหมู่ / Flow (G13) ไปหน้าจบคอร์ส
@@ -288,6 +299,7 @@ export default function GameShellPage() {
       )}
       {nameEntryOpen && <NameEntryPopup onSaved={handleNameSaved} dim={!leaderboardOpen} />}
       {leaderboardOpen && <LeaderboardPopup lessonId={lessonId} onFinish={handleLeaderboardFinish} />}
+      {scorePopupNext && <LearningScorePopup stars={TEMP_AWARDED_STARS} onNext={handleScoreContinue} />}
     </div>
   );
 }

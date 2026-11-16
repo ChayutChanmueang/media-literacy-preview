@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import Button3D from "@/components/Button3D";
 import FullscreenImageViewer from "@/components/FullscreenImageViewer";
+import GameSolutionCard from "@/components/GameSolutionCard";
 import GameIntro from "@/components/GameIntro";
 import ITEMS from "@/data/g15-chat-items.json";
 
@@ -302,36 +303,28 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
 
   const closeViewer = useCallback(() => setViewerImage(null), []);
 
+  // End page on the shared solution card (green banner + grey card, same as G16's answer page) with the
+  // blue Button3D, so G15 ends like the other learning games instead of the old teal premium-card page
   if (stage === "end") {
     return (
-      <div className="gp-compact flex flex-col flex-1 min-h-0 screen-container">
-        <div className="content-area">
-          <div className="flex flex-col items-center gap-4 min-h-full shrink-0 justify-center py-2">
-            <div className="w-24 h-24 rounded-full bg-[var(--primary-light)] flex items-center justify-center select-none">
-              <CheckCircle2 size={56} className="text-[var(--primary-dark)]" />
-            </div>
-            <h2 className="gp-type-h2 text-[var(--primary-dark)]">
-              ลองถาม AI ครบ 3 เรื่องแล้ว!
-            </h2>
+      <div className="gp-compact flex min-h-0 flex-1 flex-col bg-white">
+        <GameSolutionCard tone="correct" banner="ถามครบแล้ว" heading="สิ่งที่ได้เรียนรู้จาก AI">
+          <ul className="flex flex-col gp-gap-12">
+            {asked.map((id) => {
+              const item = POOL.find((i) => i.id === id);
+              if (!item) return null;
+              return (
+                <Takeaway key={id} icon={item.takeaway_icon} title={item.takeaway_title}>
+                  {item.takeaway_text}
+                </Takeaway>
+              );
+            })}
+          </ul>
+        </GameSolutionCard>
 
-            <ul className="flex flex-col gap-3 w-full text-left">
-              {asked.map((id) => {
-                const item = POOL.find((i) => i.id === id);
-                if (!item) return null;
-                return (
-                  <Takeaway key={id} icon={item.takeaway_icon} title={item.takeaway_title}>
-                    {item.takeaway_text}
-                  </Takeaway>
-                );
-              })}
-            </ul>
-          </div>
+        <div className="shrink-0 gp-px-24 gp-pb-action-bar gp-pt-22">
+          <Button3D onClick={handleExit}>กดเพื่อไปต่อ</Button3D>
         </div>
-
-        <button onClick={handleExit} className="btn btn-primary gp-type-button gp-tap-min-h-64 shrink-0">
-          <ArrowLeft size={24} />
-          <span>กลับหน้ารวมเกม</span>
-        </button>
       </div>
     );
   }
@@ -583,14 +576,19 @@ function AiAvatar({ pulsing = false }: { pulsing?: boolean }) {
 }
 
 function Takeaway({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) {
+  // Row like G16's reason list on the solution card: tinted box, round badge (emoji instead of a number)
   return (
-    <li className="premium-card bg-[var(--bg-card)] p-4 flex items-start gap-3">
-      <span aria-hidden="true" className="gp-text-30 leading-none mt-0.5" data-type-exempt="icon emoji">
+    <li className="flex gp-gap-10 rounded-[12px] bg-[#f0fdf4] gp-px-12 gp-py-12">
+      <span
+        aria-hidden="true"
+        className="flex gp-size-40 shrink-0 items-center justify-center rounded-full bg-white gp-text-24 leading-none"
+        data-type-exempt="icon emoji"
+      >
         {icon}
       </span>
-      <div className="flex flex-col gap-1">
-        <strong className="gp-type-button text-[var(--text-primary)]">{title}</strong>
-        <span className="gp-type-body text-[var(--text-secondary)]">{children}</span>
+      <div className="flex min-w-0 flex-col gp-gap-4">
+        <strong className="gp-type-button text-[#4B4B4B]">{title}</strong>
+        <span>{children}</span>
       </div>
     </li>
   );
