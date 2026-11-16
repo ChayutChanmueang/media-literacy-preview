@@ -73,7 +73,10 @@ async function runDirect(request: DataExportRequest, mode: "normal" | "research"
 
 async function runViaEdge(supabase: SupabaseClient, request: DataExportRequest): Promise<ExportResult> {
   const config = getSupabaseAuthConfig();
-  if (!config) throw new ExportRouteError("export_failed", 500);
+  if (!config) {
+    console.error("[DataExport] SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY not set");
+    throw new ExportRouteError("export_failed", 500);
+  }
 
   // getUser() already authorised this request. getSession() only forwards that access token.
   const { data, error } = await supabase.auth.getSession();
@@ -97,10 +100,22 @@ async function runViaEdge(supabase: SupabaseClient, request: DataExportRequest):
     throw new ExportRouteError("edge_function_unavailable", 503);
   }
 
-  const payload = (await response.json().catch(() => null)) as { error?: string; result?: ExportResult } | null;
+  const raw = await response.text().catch(() => "");
+  let payload: { error?: string; result?: ExportResult } | null = null;
+  try {
+    payload = raw ? JSON.parse(raw) : null;
+  } catch {
+    payload = null;
+  }
   if (!response.ok || !payload?.result) {
     const code = payload?.error ?? "export_failed";
     const status = response.status >= 400 && response.status < 600 ? response.status : 500;
+    // The real cause is in the Supabase Edge Function logs; log enough here to find it.
+    console.error(
+      `[DataExport] Edge function returned ${response.status} (${code})` +
+        ` sb-request-id=${response.headers.get("sb-request-id") ?? "-"}:`,
+      raw.slice(0, 500),
+    );
     if (code === "edge_function_unavailable" || response.status === 404) {
       throw new ExportRouteError("edge_function_unavailable", 503);
     }
