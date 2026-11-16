@@ -217,7 +217,7 @@ sequenceDiagram
 │ 1) ข้อมูลของใคร                                                   │
 │   (•) ทุกคน   ( ) เฉพาะ session id: [___________________________] │
 │   [ ] เฉพาะคนที่ลงทะเบียนแล้ว                                        │
-│   [ ] เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน                     │
+│   [ ] เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน  (ซ่อนอยู่ — ข้อ 14)  │
 │                                                                │
 │ 2) ข้อมูลรายคน → รวมเป็นไฟล์เดียว participants.csv (1 แถว/คน)        │
 │   [x] อายุ                                                      │
@@ -344,7 +344,7 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 - ทุก `session_id` ที่มีใน `sessions` **หรือ** `action_logs` (session ที่มีแต่ log ก็นับ) — ไม่รวม `session_id` NULL
 - `scope = session` → เฉพาะ session นั้น
 - `registered_only` → เฉพาะ session ที่มี event `consent_submitted`
-- `self_assessment_pair_only` (โหมดวิจัย) → เฉพาะ session ที่มี submission ทั้ง `pre` และ `post` ครบทุกข้อ (ตาม view `self_assessment_pairs`)
+- `self_assessment_pair_only` (โหมดวิจัย) → เฉพาะ session ที่มี submission ทั้ง `pre` และ `post` ครบทุกข้อ (ตาม view `self_assessment_pairs`) — **ปิดในหน้าเว็บตั้งแต่ 2026-11-16** ดู[ข้อ 14](#14-สิ่งที่ไม่ทำในรอบนี้)
 - **ตัวกรองแถวใช้กับไฟล์แยกด้วย** — ไฟล์ทุกไฟล์ในการดึงครั้งเดียวกันมีชุดคนเดียวกัน
 - เรียงตามเวลาที่พบครั้งแรก
 - คนที่ไม่มีข้อมูลในกลุ่มที่เลือก → คอลัมน์กลุ่มนั้นเป็นค่าว่าง (ยังมีแถว)
@@ -552,6 +552,12 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
 - ดึงข้ามเซิร์ฟเวอร์ในครั้งเดียว (รวม 202 + 233 เป็นไฟล์เดียว) — ถ้าต้องการภายหลัง: Postgres role อ่านอย่างเดียว (`SELECT` เฉพาะตารางที่ใช้, `default_transaction_read_only`) บนอีกเครื่อง, connection string ของเครื่องนั้นเก็บใน env ฝั่ง server, คอลัมน์ `source_server` ต่อจาก `session_id` ในทุกไฟล์ และต้องตรวจว่า container ต่อ DB ข้ามเครื่องผ่าน NetBird ได้
 - เพศ (D1 — ตัดออกถาวร), ตัวกรองช่วงวันที่ (D6), หน้าดู audit log, จัดการบัญชีในแอป (สมัคร/ลืมรหัส/MFA — ทำผ่าน Studio), export เป็น Excel/JSON, dashboard/กราฟ
 - ไฟล์แบบประเมินแบบ 1 แถวต่อข้อ (long) — ใช้ `scripts/export-self-assessment.cjs --shape=long` ถ้าต้องการ
+- **ตัวกรอง "เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน" (`self_assessment_pair_only`) — ซ่อนจากหน้าเว็บตั้งแต่ 2026-11-16** รอเปิดใหม่ถ้าลูกค้าขอ
+  - **อาการ:** ติ๊กช่องนี้บน Vercel แล้วได้ 500 `export_failed` (Edge Function ส่งกลับมา) ไม่ติ๊กดึงได้ปกติ
+  - **สาเหตุที่น่าจะเป็น:** ตัวกรองนี้เป็นจุดเดียวที่อ่าน view `self_assessment_pairs` ([queries.ts](../../src/lib/export/queries.ts) `selectSessions`) ส่วนคอลัมน์แบบประเมินอื่นอ่านจากตารางตรง ฐานข้อมูล Supabase Cloud (ML Project) จึงน่าจะยังไม่มี view นี้ (หรือ `self_assessment_scores` / `self_assessment_primary` ที่มันพึ่ง) — **ยังไม่ได้ยืนยัน** ตรวจได้ด้วย `select to_regclass('public.self_assessment_pairs');` ใน SQL Editor หรือดู log ของ `ml_functions`
+  - **ระหว่างนี้:** ใช้คอลัมน์ `sa_has_pair` ใน `participants.csv` (true = ทำครบทั้งก่อนและหลัง) กรองใน Excel แทน — ผลเหมือนตัวกรองนี้ ยกเว้นว่าไฟล์แยก (`event_log` ฯลฯ) จะยังมีทุกคน
+  - **โค้ดที่ยังอยู่:** API, Edge Function และ query ยังรับ `row_filter.self_assessment_pair_only` ตามข้อ 7.2 — ที่ถอดออกมีแค่ checkbox ใน `DataExportForm.tsx` (ส่ง `false` เสมอ)
+  - **ถ้าจะเปิดใหม่:** (1) สร้าง view ทั้ง 3 ตัวตาม [supabase-schema.sql](../supabase-schema.sql) หมวด "Analysis views" + `REVOKE` ต่อท้าย บน DB ที่ Edge Function อ่าน หรือเปลี่ยน query ให้เช็คคู่ pre/post จากตารางตรงแบบเดียวกับ `sa_has_pair` (ต้อง deploy Edge Function ใหม่) (2) ใส่ checkbox คืน (ดู git history ของ `DataExportForm.tsx` 2026-11-16) (3) ทดสอบติ๊กช่องนี้บน deployment จริง
 
 ---
 

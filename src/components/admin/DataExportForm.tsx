@@ -118,7 +118,6 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
   const [scope, setScope] = useState<"all" | "session">("all");
   const [sessionId, setSessionId] = useState("");
   const [registeredOnly, setRegisteredOnly] = useState(false);
-  const [pairOnly, setPairOnly] = useState(false);
   const [selected, setSelected] = useState<Set<DatasetId>>(new Set());
   const [saItems, setSaItems] = useState(true);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
@@ -148,13 +147,9 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
       else next.delete(id);
       return next;
     });
-    if (id === "self_assessment" && !on) setPairOnly(false);
   };
   const selectAll = () => setSelected(new Set(DATASETS.map((d) => d.id).filter(isAvailable)));
-  const clearAll = () => {
-    setSelected(new Set());
-    setPairOnly(false);
-  };
+  const clearAll = () => setSelected(new Set());
 
   const effective = new Set([...selected].filter(isAvailable));
   const saOn = effective.has("self_assessment");
@@ -191,7 +186,8 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           scope: scope === "all" ? { type: "all" } : { type: "session", session_id: trimmedSession },
-          row_filter: { registered_only: registeredOnly, self_assessment_pair_only: saOn && pairOnly },
+          // Pair-only filter is hidden for now (needs the self_assessment_pairs view) — docs/software/12 §14
+          row_filter: { registered_only: registeredOnly, self_assessment_pair_only: false },
           groups,
           group_options: { self_assessment_items: saItems },
           files: fileIds,
@@ -235,7 +231,6 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
 
   const groupInfos = DATASETS.filter((d) => d.kind === "group");
   const fileInfos = DATASETS.filter((d) => d.kind === "file");
-  const saInfo = DATASETS.find((d) => d.id === "self_assessment")!;
 
   return (
     <main className="flex flex-col gap-6">
@@ -303,27 +298,6 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
             <input type="checkbox" className="h-6 w-6 accent-[#4c1d95]" checked={registeredOnly} onChange={(e) => setRegisteredOnly(e.target.checked)} />
             <span className="text-body">เฉพาะคนที่ลงทะเบียนแล้ว</span>
           </label>
-          <div>
-            <label className={`flex min-h-[48px] items-center gap-3 ${saOn ? "cursor-pointer" : "cursor-not-allowed"}`}>
-              <input
-                type="checkbox"
-                className="h-6 w-6 accent-[#4c1d95]"
-                checked={saOn && pairOnly}
-                disabled={!saOn}
-                aria-describedby={saOn ? undefined : "note-pair-only"}
-                onChange={(e) => setPairOnly(e.target.checked)}
-              />
-              <span className={saOn ? "text-body" : "text-body text-[#475569]"}>เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน</span>
-            </label>
-            {!saOn && (
-              <p id="note-pair-only" className="ml-9 text-caption text-[#9a3412]">
-                ⓘ{" "}
-                {isAvailable("self_assessment")
-                  ? "ใช้ได้เมื่อติ๊ก \"แบบประเมินตนเองก่อน/หลังเรียน\" ด้านล่าง"
-                  : unavailableNote(saInfo, availability.get("self_assessment")?.reason)}
-              </p>
-            )}
-          </div>
         </div>
       </section>
 

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.29.3] - 2026-11-16
+
+### Changed
+- หน้าดึงข้อมูล `/admin/data-export`: ซ่อน checkbox "เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน" ชั่วคราว เพราะติ๊กแล้ว Edge Function ตอบ 500 (น่าจะเพราะฐานข้อมูล Cloud ไม่มี view `self_assessment_pairs`) — ใช้คอลัมน์ `sa_has_pair` ใน `participants.csv` แทน; บันทึกอาการ/สาเหตุ/วิธีเปิดใหม่ไว้ที่ [12 ข้อ 14](./software/12-data-export-page.md#14-สิ่งที่ไม่ทำในรอบนี้)
+- `POST /api/admin/export`: log สถานะ + `sb-request-id` ลง console เมื่อ Edge Function ตอบไม่สำเร็จ (เดิมส่ง 500 ต่อให้เบราว์เซอร์เงียบ ๆ ทำให้ Vercel ไม่มี log)
+
+**Bump rationale:** ซ่อนตัวกรองที่ทำให้ดึงข้อมูลล้มเหลวและเพิ่ม log ฝั่ง server โดยไม่เปลี่ยน API/schema (API ยังรับ `self_assessment_pair_only` เหมือนเดิม) จึงอัปเดต PATCH จาก `0.29.2` เป็น `0.29.3` ตามที่ผู้ใช้กำหนด
+
 ## [0.29.2] - 2026-11-16
 
 ### Changed
