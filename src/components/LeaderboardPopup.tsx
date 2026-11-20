@@ -20,8 +20,9 @@ import { BOARD_BAR, BoardEmpty, BoardError, BoardRow, BoardRowSkeleton } from ".
  * Same data as the page (useLeaderboardBoard): saves the round's pending score for the stored profile,
  * loads the top 10, and runs the new-personal-best climb.
  *
- * browse: opened from the game picker (main-menu drawer / fun-game page) instead of after a round — the board
- * only (no score saved, no player's row, like the page's ?view=browse), and the button closes the popup.
+ * browse: opened from the game picker (main-menu drawer / fun-game page) instead of after a round — no score
+ * saved, but a player who has a stored profile still sees their best row in yellow (in the list, or pinned under
+ * it when outside the top 10) so they can find themselves; the button closes the popup.
  */
 // Temporary: browse mode closes with an ✕ at the card's top-right instead of the bottom "ปิด" button.
 // Set to true to bring the bottom button back (the ✕ then goes away).
@@ -38,8 +39,9 @@ export default function LeaderboardPopup({ lessonId, onFinish, browse = false }:
   const showBottomButton = !browse || BROWSE_BOTTOM_CLOSE;
   const cardRef = useRef<HTMLDivElement>(null);
   const game = getLeaderboardGame(lessonId);
-  // the name entry popup has just stored the profile (browse: not tied to a player)
-  const [player] = useState(() => (browse ? null : leaderboardPlayerService.getProfile()));
+  // the name entry popup has just stored the profile (browse: the stored profile, if any, only to mark
+  // the player's own row — nothing is saved)
+  const [player] = useState(() => leaderboardPlayerService.getProfile());
 
   const { boardStatus, entries, displayEntries, gameName, climbPlan, listRef, ownEntry, retry } = useLeaderboardBoard({
     gid: game?.gid,
@@ -47,6 +49,7 @@ export default function LeaderboardPopup({ lessonId, onFinish, browse = false }:
     player,
     enabled: true,
     isBrowse: browse,
+    browseShowsPlayer: true,
     localOnly: usesLocalLeaderboard(game), // localOnly games, or every game on localhost
     localName: game?.name ?? "",
   });

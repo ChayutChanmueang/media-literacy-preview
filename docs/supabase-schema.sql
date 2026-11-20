@@ -83,7 +83,7 @@ VALUES
     ('G17', 'โล่กันโกง'),
     ('G18', 'จำให้ขึ้นใจ'),
     ('G19', 'เรียงผลไม้'),
-    ('G20', 'ผักบุ้งลอยฟ้าช')
+    ('G20', 'ผักบุ้งลอยฟ้า')
 ON CONFLICT (gid) DO UPDATE SET name = EXCLUDED.name;
 
 -- Legacy multiple-choice pretest/posttest (/pretest, /posttest; not used by research mode)

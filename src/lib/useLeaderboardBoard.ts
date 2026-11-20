@@ -36,6 +36,8 @@ interface UseLeaderboardBoardOptions {
   /** load (and save the pending score) only while true */
   enabled: boolean;
   isBrowse?: boolean;
+  /** browse only: still mark `player`'s rows (no score saved) — LeaderboardPopup opened from the game picker */
+  browseShowsPlayer?: boolean;
   skipped?: boolean;
   localOnly?: boolean;
   localName?: string;
@@ -47,6 +49,7 @@ export function useLeaderboardBoard({
   player,
   enabled,
   isBrowse = false,
+  browseShowsPlayer = false,
   skipped = false,
   localOnly = false,
   localName = "",
@@ -137,7 +140,7 @@ export function useLeaderboardBoard({
           setPlayerScore(pendingScore.score);
         }
 
-        const viewerUuid = isBrowse ? undefined : player?.player_uuid;
+        const viewerUuid = isBrowse && !browseShowsPlayer ? undefined : player?.player_uuid;
         const response = localOnly
           ? localLeaderboardService.getLeaderboard(targetGid, localName, 10, viewerUuid)
           : await apiClient.getLeaderboard(targetGid, 10, viewerUuid);
@@ -180,7 +183,7 @@ export function useLeaderboardBoard({
     return () => {
       cancelled = true;
     };
-  }, [gid, lessonId, player, reloadKey, enabled, isBrowse, localOnly, localName]);
+  }, [gid, lessonId, player, reloadKey, enabled, isBrowse, browseShowsPlayer, localOnly, localName]);
 
   // Count from the old best to the new score (ease-out), then hand back to the final board
   useEffect(() => {
@@ -247,11 +250,11 @@ export function useLeaderboardBoard({
   };
 
   // the player's own row, pinned under the list: the entry for this round's score if it's on the board,
-  // else their best row on the board, else their rank from outside the top 10 — not in browse mode or
-  // after "ไม่" (skipped)
+  // else their best row on the board, else their rank from outside the top 10 — not after "ไม่" (skipped),
+  // nor in browse mode unless browseShowsPlayer (then: their best row, as nothing was just played)
   const ownEntries = entries.filter((entry) => entry.is_current_player);
   const finalOwnEntry =
-    !isBrowse && player && !skipped
+    (!isBrowse || browseShowsPlayer) && player && !skipped
       ? ownEntries.find((entry) => entry.score === playerScore) ?? ownEntries[0] ?? currentPlayer
       : null;
   // while the new best counts up, the pinned row shows the running number (and the climbing row's rank)

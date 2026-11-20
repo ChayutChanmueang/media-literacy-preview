@@ -142,7 +142,7 @@ export const BROWSABLE_LEADERBOARD_GAMES = [LEADERBOARD_GAMES["flow-g13"], LEADE
 | `FUN_GAMES` / `LEARNING_GAMES` ใน `src/app/lessons/page.tsx` | การ์ดในหน้าหมวดหมู่ |
 | `src/app/dev/games/DevGameHubClient.tsx` | หน้า dev hub (QA) |
 
-ตอนนี้มีชื่อที่ไม่ตรงกันอยู่แล้ว: G20 ใน DB เป็น "ผักบุ้งลอยฟ้าช" แต่หน้าหมวดหมู่เป็น "ผักบุ้งลอยฟ้า" ถ้าแก้ชื่อใน DB ต้องแก้ให้ครบทุก DB และในไฟล์ seed ด้วย
+ถ้าแก้ชื่อเกมใน DB ต้องแก้ให้ครบทุก DB และในไฟล์ seed (`docs/supabase-schema.sql`) ด้วย (เคยมีกรณี G20 ใน DB เป็น "ผักบุ้งลอยฟ้าช" ไม่ตรงกับหน้าหมวดหมู่ แก้ใน seed แล้วเมื่อ 2026-11-17 — DB ที่ seed ไปก่อนหน้านั้นต้องรัน `UPDATE` เอง)
 
 ### 5.5 Production ต้องมี constraint ครบ
 `POST /api/game-results` ใช้ `ON CONFLICT (attempt_uuid)` ถ้า DB ไม่มี `UNIQUE (attempt_uuid)` บน `player_info` การบันทึกคะแนน **error ทุกครั้ง** (เคยเกิดกับ DB self-host มาแล้ว แก้เมื่อ 2026-10-21) เช็คด้วย query ในข้อ 7.1
