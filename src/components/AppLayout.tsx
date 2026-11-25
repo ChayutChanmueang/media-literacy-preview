@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Home, RotateCcw, Trophy, X, SkipForward, FlaskConical } from "lucide-react";
+import { Menu, Home, RotateCcw, Trophy, X, SkipForward, FlaskConical, ArrowLeft } from "lucide-react";
 import { DEV_APP_MODE_COOKIE } from "@/lib/appMode";
 import { progressService, type AppMode, type UserSession } from "@/services/progressService";
 import { loggingService } from "@/services/loggingService";
@@ -65,6 +65,8 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
   // แต่ไม่นับหน้าชื่อคลิป "เริ่มชมคลิป" ที่อยู่ URL เดียวกัน) — หน้าคลิปเป็นคนนับแล้วยิง event 'videoSkipReady'
   // เก็บเป็น pathname ที่พร้อมแล้ว ไม่ใช่ boolean — ย้ายไปคลิปบทถัดไปจะซ่อนเองจนกว่าหน้านั้นจะยิงใหม่
   const [skipReadyPath, setSkipReadyPath] = useState<string | null>(null);
+  // "back" = เข้าคลิปจากโหมดอิสระ → ปุ่มเป็น "กลับ" (หน้าคลิปพากลับรายการวิดีโอ), "skip" = Flow → "ข้าม"
+  const [skipMode, setSkipMode] = useState<"skip" | "back">("skip");
 
   // Sync state and run client-side reconciliation
   useEffect(() => {
@@ -115,7 +117,9 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
   // US-CF-49: หน้าคลิปยิง 'videoSkipReady' ({ path }) เมื่อครบ 5.59 วิในช่วงวิดีโอ (HEADER_SKIP_DELAY_MS ในหน้าคลิป) และ ({ path: null }) ตอนออกจากช่วงวิดีโอ
   useEffect(() => {
     const handler = (e: Event) => {
-      setSkipReadyPath((e as CustomEvent<{ path: string | null }>).detail?.path ?? null);
+      const detail = (e as CustomEvent<{ path: string | null; mode?: "skip" | "back" }>).detail;
+      setSkipReadyPath(detail?.path ?? null);
+      if (detail?.path) setSkipMode(detail.mode ?? "skip");
     };
     window.addEventListener("videoSkipReady", handler);
     return () => window.removeEventListener("videoSkipReady", handler);
@@ -313,11 +317,20 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
                   <button
                     type="button"
                     onClick={() => window.dispatchEvent(new CustomEvent("videoSkipRequest"))}
-                    aria-label="ข้ามคลิปวิดีโอนี้"
+                    aria-label={skipMode === "back" ? "กลับไปหน้ารายการวิดีโอ" : "ข้ามคลิปวิดีโอนี้"}
                     className="flex items-center gap-1.5 min-h-[48px] px-3.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] text-button hover:bg-[var(--bg-app)] active:bg-[var(--bg-app)] cursor-pointer"
                   >
-                    <span>ข้าม</span>
-                    <SkipForward size={18} strokeWidth={2} />
+                    {skipMode === "back" ? (
+                      <>
+                        <ArrowLeft size={18} strokeWidth={2} />
+                        <span>กลับ</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>ข้าม</span>
+                        <SkipForward size={18} strokeWidth={2} />
+                      </>
+                    )}
                   </button>
                 )}
               </div>
@@ -393,19 +406,19 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
                 <span>กระดานคะแนน</span>
               </button>
             )}
-            {/* โหมดวิจัย: ห้ามรีเซ็ต — จะได้ session ใหม่และทำ pre/post ซ้ำได้ ข้อมูลวิจัยจะไม่มีคู่ (US-DATA-03) */}
-            {appMode !== "research" && (
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  handleResetAll();
-                }}
-                className="flex items-center gap-3 min-h-14 px-4 rounded-xl text-button text-[var(--text-secondary)] hover:bg-[var(--bg-app)] cursor-pointer text-left"
-              >
-                <RotateCcw size={24} className="shrink-0" />
-                <span>รีเซ็ตข้อมูล</span>
-              </button>
-            )}
+            {/* เปิดทุกโหมด รวมโหมดวิจัย (ผู้ใช้ขอคืน 2026-11-25) — ข้อควรรู้โหมดวิจัย: รีเซ็ตแล้วได้ session ใหม่
+                จึงทำ pre/post ซ้ำได้ (ข้อมูลรอบใหม่จะไม่มีคู่กับรอบเดิม, US-DATA-03); คิวคำตอบที่ยังไม่ sync
+                (naplab_ml_sa_pending) ไม่ถูกล้าง เพราะ progressService.resetAll() ไม่แตะ key นั้น */}
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                handleResetAll();
+              }}
+              className="flex items-center gap-3 min-h-14 px-4 rounded-xl text-button text-[var(--text-secondary)] hover:bg-[var(--bg-app)] cursor-pointer text-left"
+            >
+              <RotateCcw size={24} className="shrink-0" />
+              <span>รีเซ็ตข้อมูล</span>
+            </button>
             {DEV_SKIP_ENABLED && (
               <button
                 onClick={() => {

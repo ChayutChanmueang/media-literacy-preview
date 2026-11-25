@@ -27,6 +27,11 @@ export default function LandingPage() {
       router.push("/consent");
       return;
     }
+    // โหมดวิจัย: /lessons พาเข้าสายโหมดวิจัยและ resume ให้เอง (สายนั้นไม่มีคลิป — ห้าม resume เข้าหน้าคลิปแบบด้านล่าง)
+    if (progressService.getAppMode() === "research") {
+      router.push("/lessons");
+      return;
+    }
     // US-CF-33: ถ้าเล่น flow ค้างกลางคัน (ผ่านบางบทแต่ยังไม่ครบ) → resume เข้าบทที่ค้างเลย
     // ข้าม Start Menu (ที่โชว์คลิปแรก "ใคร ๆ ก็ทำสื่อได้" เสมอ) ซึ่งทำให้เห็นหน้าชื่อคลิปซ้ำ/งง
     const progress = progressService.getProgress();
@@ -39,6 +44,7 @@ export default function LandingPage() {
         currentStep: "video",
         currentLessonId: targetLesson,
         learningMode: "flow",
+        flowTrack: undefined,
       });
       loggingService.logEvent("resume_flow", { lesson_id: targetLesson });
       router.push(`/lessons/${targetLesson}/video`);

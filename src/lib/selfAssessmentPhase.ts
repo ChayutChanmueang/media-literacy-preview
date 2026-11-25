@@ -7,13 +7,25 @@ export const SELF_ASSESSMENT_PHASES = {
 
 export type SelfAssessmentPhase = keyof typeof SELF_ASSESSMENT_PHASES;
 
-/** Change whenever src/data/self-assessment-items.json changes (text, items added or removed),
- *  and add a matching row to self_assessment_item_sets / self_assessment_items. */
-export const SELF_ASSESSMENT_ITEM_SET = "sa-v1";
+/** Items shown in a phase: the pre-test skips the `postOnly` items (program feedback, sa-13…sa-15). */
+export const selfAssessmentItemsFor = (phase: SelfAssessmentPhase) =>
+  phase === "pre" ? ITEMS.filter((item) => !item.postOnly) : ITEMS;
 
-/** Item ids of every set the server still accepts — keep old sets so queued offline submissions still save. */
+/**
+ * Item set each phase submits. Pre = the 12 shared items (sa-v1); post = those 12 plus the postOnly items
+ * (sa-v1-post, 15). Change these whenever src/data/self-assessment-items.json changes (text, items added
+ * or removed), and add matching rows to self_assessment_item_sets / self_assessment_items.
+ */
+export const SELF_ASSESSMENT_ITEM_SET_BY_PHASE: Readonly<Record<SelfAssessmentPhase, string>> = {
+  pre: "sa-v1",
+  post: "sa-v1-post",
+};
+
+/** Item ids of every set the server still accepts — keep old sets so queued offline submissions still save
+ *  (posts queued before sa-v1-post existed were sent as sa-v1). */
 export const SELF_ASSESSMENT_ITEM_SETS: Readonly<Record<string, readonly string[]>> = {
-  [SELF_ASSESSMENT_ITEM_SET]: ITEMS.map((item) => item.id),
+  "sa-v1": selfAssessmentItemsFor("pre").map((item) => item.id),
+  "sa-v1-post": selfAssessmentItemsFor("post").map((item) => item.id),
 };
 
 export const isSelfAssessmentPhase = (value: unknown): value is SelfAssessmentPhase =>

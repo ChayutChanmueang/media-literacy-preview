@@ -47,6 +47,8 @@ export interface UserProgress {
   currentLessonId?: string;
   lastUpdated: string;
   learningMode?: "flow" | "manual";
+  /** สาย Flow ที่กำลังเล่น (learningMode "flow") — ไม่มีค่า = สายเดิม "รู้ทันสื่อ รู้ทันเอไอ" (ดู src/lib/flow.ts) */
+  flowTrack?: "media-ai" | "online-scam" | "research";
   pretest_completed?: boolean;
   posttest_completed?: boolean;
   selfAssessment?: Partial<Record<"pre" | "post", Record<string, number>>>;

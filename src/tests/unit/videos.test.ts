@@ -4,6 +4,8 @@ import {
   resolveVideo,
   getVideoByLessonId,
   isVideoSkipped,
+  getOrderedLessonIds,
+  getFreeModeVideoIds,
   type VideoRecord,
 } from "@/lib/videos";
 
@@ -82,6 +84,32 @@ describe("videos.json catalog", () => {
 
   it("falls back to topic-1 for unknown lesson ids", () => {
     expect(getVideoByLessonId("unknown-lesson").lessonId).toBe("topic-1");
+  });
+
+  it("lists free-mode-only clips in free mode but not in the facilitator order", () => {
+    const freeMode = getFreeModeVideoIds();
+    expect(freeMode[0]).toBe("mv-stop-think-ask-act");
+    expect(freeMode.slice(-6)).toEqual([1, 2, 3, 4, 5, 6].map((n) => `drama-ep-${n}`));
+
+    const facilitator = getOrderedLessonIds();
+    expect(facilitator).toEqual(["topic-1", "topic-2", "topic-6", "topic-5", "topic-3"]);
+  });
+
+  it("gives every free-mode clip one of the 3 video categories", () => {
+    const categoryOf = (id: string) => getVideoByLessonId(id).category?.label;
+    expect(categoryOf("mv-stop-think-ask-act")).toBe("มิวสิควิดีโอ");
+    expect(categoryOf("topic-1")).toBe("รู้ทันสื่อ รู้ทันเอไอ");
+    expect(categoryOf("topic-6")).toBe("รู้ทันสื่อ รู้ทันเอไอ");
+    expect(categoryOf("topic-3")).toBe("รู้ทันสื่อ รู้ทันเอไอ");
+    for (let n = 1; n <= 6; n++) expect(categoryOf(`drama-ep-${n}`)).toBe("รู้ทันภัยหลอกลวงออนไลน์");
+    const shown = getFreeModeVideoIds().map((id) => getVideoByLessonId(id)).filter((v) => !v.skip);
+    expect(shown.every((v) => v.category && v.category.bg && v.category.edge)).toBe(true);
+  });
+
+  it("resolves the drama episodes to playable YouTube clips", () => {
+    expect(getVideoByLessonId("drama-ep-1").youtubeId).toBe("7_9G6HSwXO4");
+    expect(getVideoByLessonId("drama-ep-6").youtubeId).toBe("UdH4iidRh6Y");
+    expect(isVideoSkipped("drama-ep-3")).toBe(false);
   });
 });
 

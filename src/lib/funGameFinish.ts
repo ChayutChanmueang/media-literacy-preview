@@ -1,9 +1,12 @@
 import { leaderboardScoreService } from "@/services/leaderboardScoreService";
 import { progressService } from "@/services/progressService";
+import { selfAssessmentService } from "@/services/selfAssessmentService";
+import { FLOW_POST_TEST_PATH } from "@/lib/flow";
 
 /**
  * "กดเพื่อเสร็จสิ้น" on a fun game's leaderboard (page or G13's LeaderboardPopup): drop anything still
- * pending, then free mode → back to the game list, Flow → the course-complete page. Returns the path to go to.
+ * pending, then free mode → back to the game list, Flow → the course-complete page (research mode: the post-test
+ * first, if not done yet). Returns the path to go to.
  */
 export function finishFunGame(gid: string | undefined): string {
   // nothing should be left pending once the player leaves (the popup's "ไม่" already dropped it)
@@ -13,6 +16,11 @@ export function finishFunGame(gid: string | undefined): string {
   if (progress?.learningMode === "manual") {
     progressService.saveProgress({ ...progress, currentStep: "lessons", currentLessonId: undefined });
     return "/lessons";
+  }
+  // โหมดวิจัย: G13 เป็นด่านสุดท้ายของสาย (RESEARCH_FLOW_STEPS) → แบบประเมินหลังเรียนก่อนหน้าจบ (ทำได้ครั้งเดียว)
+  if (progressService.getAppMode() === "research" && !selfAssessmentService.hasCompleted("post")) {
+    progressService.saveProgress({ ...progress, currentStep: "post-test", currentLessonId: undefined });
+    return FLOW_POST_TEST_PATH;
   }
   progressService.saveProgress({ ...progress, currentStep: "complete", currentLessonId: undefined });
   return "/lessons/complete";

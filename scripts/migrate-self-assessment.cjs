@@ -1,4 +1,4 @@
-// Create the research pre/post self-assessment tables, views and the sa-v1 item seed on an existing DB.
+// Create the research pre/post self-assessment tables, views and the sa-v1 / sa-v1-post item seeds on an existing DB.
 // Runs the "Research mode: pre/post self-assessment" block at the end of docs/supabase-schema.sql in one
 // transaction; every statement is IF NOT EXISTS / CREATE OR REPLACE / ON CONFLICT DO NOTHING, so re-running is safe.
 //
@@ -41,9 +41,13 @@ async function run() {
     await client.query("COMMIT");
     const { rows } = await client.query(
       `SELECT (SELECT count(*) FROM self_assessment_items WHERE item_set = 'sa-v1')::int AS items,
+              (SELECT count(*) FROM self_assessment_items WHERE item_set = 'sa-v1-post')::int AS post_items,
               (SELECT count(*) FROM self_assessment_submissions)::int AS submissions`,
     );
-    console.log(`✅ Self-assessment schema ready: sa-v1 has ${rows[0].items} items, ${rows[0].submissions} submission(s) stored.`);
+    console.log(
+      `✅ Self-assessment schema ready: sa-v1 (pre) has ${rows[0].items} items, sa-v1-post (post) has ` +
+        `${rows[0].post_items}, ${rows[0].submissions} submission(s) stored.`,
+    );
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;

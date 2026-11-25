@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import {
+  RESEARCH_FLOW_STEPS,
+  SCAM_FLOW_STEPS,
+  SECTION_CARDS,
+  firstIncompleteResearchStep,
+  flowStepPath,
+  isStepTrack,
+  nextFlowLessonAfterGame,
+  nextFlowStep,
+} from "@/lib/flow";
+import { getVideoByLessonId } from "@/lib/videos";
+import { getLeaderboardGame } from "@/lib/leaderboard";
+
+describe("online-scam flow track", () => {
+  it("runs EP.1 → G16 → EP.5 → G15 → EP.6 → G17 → G19", () => {
+    expect(SCAM_FLOW_STEPS.map((s) => `${s.kind}:${s.id}`)).toEqual([
+      "video:drama-ep-1",
+      "game:g16",
+      "video:drama-ep-5",
+      "game:g15",
+      "video:drama-ep-6",
+      "game:g17",
+      "game:g19",
+    ]);
+  });
+
+  it("walks the steps in order and stops after the last game", () => {
+    let step = SCAM_FLOW_STEPS[0];
+    const paths = [flowStepPath(step)];
+    for (let next = nextFlowStep("online-scam", step.kind, step.id); next; next = nextFlowStep("online-scam", step.kind, step.id)) {
+      step = next;
+      paths.push(flowStepPath(step));
+    }
+    expect(paths).toEqual([
+      "/lessons/drama-ep-1/video",
+      "/lessons/g16/game",
+      "/lessons/drama-ep-5/video",
+      "/lessons/g15/game",
+      "/lessons/drama-ep-6/video",
+      "/lessons/g17/game",
+      "/lessons/g19/game",
+    ]);
+  });
+
+  it("returns null for ids outside the track and for the wrong kind", () => {
+    expect(nextFlowStep("online-scam", "game", "topic-1")).toBeNull();
+    expect(nextFlowStep("online-scam", "game", "drama-ep-1")).toBeNull();
+  });
+
+  it("every clip in the track is a playable video with the clip intro page (like topic-1/6/3)", () => {
+    for (const s of SCAM_FLOW_STEPS.filter((s) => s.kind === "video")) {
+      const video = getVideoByLessonId(s.id);
+      expect(video.lessonId).toBe(s.id);
+      expect(video.skip).toBe(false);
+    }
+    for (const id of ["drama-ep-1", "drama-ep-5", "drama-ep-6"]) expect(getVideoByLessonId(id).showClipIntro).toBe(true);
+  });
+
+  it("ends on a leaderboard game, so the game page finishes through the leaderboard to the course end", () => {
+    expect(getLeaderboardGame("g19")).toBeTruthy();
+    for (const s of SCAM_FLOW_STEPS.slice(0, -1).filter((s) => s.kind === "game")) {
+      expect(getLeaderboardGame(s.id)).toBeFalsy();
+    }
+  });
+
+  it("leaves the media-ai track unchanged", () => {
+    expect(nextFlowLessonAfterGame("topic-1")).toBe("topic-6");
+    expect(nextFlowLessonAfterGame("topic-6")).toBe("topic-3");
+  });
+});
+
+describe("research flow track", () => {
+  const walk = () => {
+    let step = RESEARCH_FLOW_STEPS[0];
+    const paths = [flowStepPath(step)];
+    for (let next = nextFlowStep("research", step.kind, step.id); next; next = nextFlowStep("research", step.kind, step.id)) {
+      step = next;
+      paths.push(flowStepPath(step));
+    }
+    return paths;
+  };
+
+  it("runs section → G16 → G3 → G15 → section → G1 → G6 → G13, with no videos", () => {
+    expect(walk()).toEqual([
+      "/lessons/section-media-ai/section",
+      "/lessons/g16/game",
+      "/lessons/topic-3/game",
+      "/lessons/g15/game",
+      "/lessons/section-online-scam/section",
+      "/lessons/topic-1/game",
+      "/lessons/topic-6/game",
+      "/lessons/flow-g13/game",
+    ]);
+    expect(RESEARCH_FLOW_STEPS.some((s) => s.kind === "video")).toBe(false);
+  });
+
+  it("has a title for every section card", () => {
+    for (const s of RESEARCH_FLOW_STEPS.filter((s) => s.kind === "section")) expect(SECTION_CARDS[s.id]?.title).toBeTruthy();
+    expect(SECTION_CARDS["section-media-ai"].title).toBe("รู้ทันสื่อ รู้ทันเอไอ");
+    expect(SECTION_CARDS["section-online-scam"].title).toBe("รู้ทันภัยหลอกลวงออนไลน์");
+  });
+
+  it("only the step tracks use the step engine", () => {
+    expect(isStepTrack("research")).toBe(true);
+    expect(isStepTrack("online-scam")).toBe(true);
+    expect(isStepTrack("media-ai")).toBe(false);
+    expect(isStepTrack(undefined)).toBe(false);
+  });
+
+  it("resumes at the first unplayed game, or at its section card when it opens a section", () => {
+    const id = (stars: Record<string, number>, lastDone = false) => firstIncompleteResearchStep(stars, lastDone).id;
+    expect(id({})).toBe("section-media-ai");
+    expect(id({ g16: 3 })).toBe("topic-3");
+    expect(id({ g16: 3, "topic-3": 3 })).toBe("g15");
+    expect(id({ g16: 3, "topic-3": 3, g15: 3 })).toBe("section-online-scam");
+    expect(id({ g16: 3, "topic-3": 3, g15: 3, "topic-1": 3 })).toBe("topic-6");
+    const allGames = { g16: 3, "topic-3": 3, g15: 3, "topic-1": 3, "topic-6": 3 };
+    expect(id(allGames)).toBe("flow-g13");
+    // G13 has no stars: done once the post-test is done → replay from the start
+    expect(id(allGames, true)).toBe("section-media-ai");
+  });
+});

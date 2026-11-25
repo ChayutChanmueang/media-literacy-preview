@@ -8,6 +8,7 @@ import { apiClient } from "@/services/apiClient";
 import ClipTitleCard from "@/components/ClipTitleCard";
 import Button3D from "@/components/Button3D";
 import { getVideoByLessonId, isVideoSkipped } from "@/lib/videos";
+import { flowStepPath, isStepTrack, nextFlowStep } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 import type { YTPlayer, YTPlayerEvent } from "@/types/youtube";
 
@@ -278,6 +279,15 @@ export default function VideoLessonPage() {
       router.push("/lessons");
       return;
     }
+    // สายแบบลำดับสเตป (เช่น "รู้ทันภัยหลอกลวงออนไลน์"): คลิปกับเกมเป็นคนละ id → ไปสเตปถัดไปของสายนั้น
+    if (isStepTrack(progress?.flowTrack)) {
+      const next = nextFlowStep(progress.flowTrack, "video", lessonId);
+      if (next) {
+        progressService.saveProgress({ ...progress, currentStep: next.kind, currentLessonId: next.id });
+        router.push(flowStepPath(next));
+        return;
+      }
+    }
     // US-CF-07: video-first (Flow) — ดูคลิปจบแล้วไปเล่นเกมของบทเดียวกัน
     // (การไปคลิปบทถัดไป/แบบทดสอบหลังเรียน จะเกิดหลัง "เกม" จบ ที่ game/page.tsx)
     progressService.saveProgress({ ...progress, currentStep: "game", currentLessonId: lessonId });
@@ -285,6 +295,17 @@ export default function VideoLessonPage() {
   };
 
   useDevSkip(handleNext);
+
+  // ปุ่ม "ข้าม" (header + ปุ่มโหลดช้า): โหมดอิสระกลายเป็นปุ่ม "กลับ" พากลับหน้ารายการวิดีโอที่เพิ่งเลือกคลิปมา
+  // (ไม่ใช่หน้าหมวดหมู่แบบ handleNext); Flow ข้ามไปเกมของบทเหมือนเดิม
+  const isFreeMode = learningMode === "manual";
+  const skipLabel = isFreeMode ? "กลับ" : "ข้าม";
+  const handleSkip = () => {
+    if (!isFreeMode) return handleNext();
+    const progress = progressService.getProgress();
+    progressService.saveProgress({ ...progress, currentStep: "lessons", currentLessonId: undefined });
+    router.push("/lessons?view=videos");
+  };
 
   // หยุดคลิปไม่ให้เล่น/โหลดค้างอยู่เบื้องหลังระหว่างเปลี่ยนหน้า
   const stopPlayback = () => {
@@ -314,7 +335,7 @@ export default function VideoLessonPage() {
     });
     
     stopPlayback();
-    handleNext();
+    handleSkip();
   };
 
   // ปุ่ม "ข้าม" แบบเงียบ ๆ บน header bar — ผู้ใช้เลือกข้ามคลิปเองได้ทุกเมื่อ (ไม่ใช่เคสโหลดช้า)
@@ -330,7 +351,7 @@ export default function VideoLessonPage() {
     });
 
     stopPlayback();
-    handleNext();
+    handleSkip();
   };
 
   // ปุ่ม "ข้าม" อยู่บน header bar ของ AppLayout (คนละ component) จึงสั่งงานผ่าน
@@ -343,18 +364,19 @@ export default function VideoLessonPage() {
 
   // US-CF-49: นับ HEADER_SKIP_DELAY_MS (5.59 วิ) ก่อนให้ปุ่ม "ข้าม" บน header โผล่ — เริ่มนับเมื่อเข้าช่วงวิดีโอเท่านั้น
   // (ไม่นับระหว่างหน้าชื่อคลิป "เริ่มชมคลิป" ที่อยู่ URL เดียวกัน) แต่นับรวมช่วงที่ยังรอคลิปโหลด
-  // ออกจากช่วงวิดีโอ/ออกจากหน้า → แจ้ง header ให้ซ่อนปุ่ม
+  // ออกจากช่วงวิดีโอ/ออกจากหน้า → แจ้ง header ให้ซ่อนปุ่ม; ส่ง mode ไปด้วยให้ header ขึ้น "กลับ" ในโหมดอิสระ
   useEffect(() => {
     if (skipped || phase !== "video") return;
     const path = window.location.pathname;
+    const mode = isFreeMode ? "back" : "skip";
     const timer = setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("videoSkipReady", { detail: { path } }));
+      window.dispatchEvent(new CustomEvent("videoSkipReady", { detail: { path, mode } }));
     }, HEADER_SKIP_DELAY_MS);
     return () => {
       clearTimeout(timer);
       window.dispatchEvent(new CustomEvent("videoSkipReady", { detail: { path: null } }));
     };
-  }, [phase, skipped]);
+  }, [phase, skipped, isFreeMode]);
 
   // US-CF-24: กด "ดูคลิป" เอง หรือครบ 15 วิ → เริ่มเล่นวิดีโอ
   const handleStartClip = () => {
@@ -511,7 +533,7 @@ export default function VideoLessonPage() {
         }`}
       >
         <Button3D onClick={handleSkipSlowLoad} className="pointer-events-auto">
-          ข้าม
+          {skipLabel}
         </Button3D>
       </div>
 

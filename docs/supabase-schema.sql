@@ -247,10 +247,18 @@ WITH (security_invoker = true) AS
 SELECT pre.session_id, pre.item_set,
        pre.submission_uuid AS pre_submission, post.submission_uuid AS post_submission,
        pre.total AS pre_total, post.total AS post_total, post.total - pre.total AS diff,
-       pre.is_straight_line AS pre_straight_line, post.is_straight_line AS post_straight_line
+       pre.is_straight_line AS pre_straight_line, post.is_straight_line AS post_straight_line,
+       post.item_set AS post_item_set                   -- item_set above is the pre set
 FROM public.self_assessment_scores pre
 JOIN public.self_assessment_scores post
-  ON post.session_id = pre.session_id AND post.item_set = pre.item_set AND post.phase = 'post'
+  ON post.session_id = pre.session_id AND post.phase = 'post'
+  -- the post set must hold every pre item with the same text (same set, or sa-v1 pre → sa-v1-post post,
+  -- which adds program-feedback items sa-13…sa-15 that count toward post_total)
+ AND NOT EXISTS (
+       SELECT 1 FROM public.self_assessment_items pi
+       WHERE pi.item_set = pre.item_set
+         AND NOT EXISTS (SELECT 1 FROM public.self_assessment_items qi
+                         WHERE qi.item_set = post.item_set AND qi.item_id = pi.item_id AND qi.text = pi.text))
 WHERE pre.phase = 'pre' AND pre.is_complete AND post.is_complete;
 
 -- 5) Server-only access (Next.js route handlers use DATABASE_URL)
@@ -282,4 +290,27 @@ VALUES
     ('sa-v1', 'sa-10', 'ฉันมั่นใจว่าจะไม่โอนเงินหรือบอกรหัสข้อมูลส่วนตัวใดๆ แม้ผู้โทรจะฟังดูน่าเชื่อหรืออ้างว่าเร่งด่วน', 10),
     ('sa-v1', 'sa-11', 'ถ้าฉันไม่แน่ใจว่าสิ่งที่เห็นออนไลน์เป็นการหลอกลวงหรือของปลอม ฉันจะถามคนที่ไว้ใจได้ก่อน', 11),
     ('sa-v1', 'sa-12', 'ฉันมั่นใจว่าตัวเองจะไม่ถูกหลอกจากมิจฉาชีพ ทางข้อความ โทรศัพท์ หรือออนไลน์', 12)
+ON CONFLICT (item_set, item_id) DO NOTHING;
+
+-- Seed: item set sa-v1-post = the post-test (sa-v1's 12 items + postOnly sa-13…sa-15 in the same JSON file)
+INSERT INTO public.self_assessment_item_sets (item_set, item_count) VALUES ('sa-v1-post', 15)
+ON CONFLICT (item_set) DO NOTHING;
+
+INSERT INTO public.self_assessment_items (item_set, item_id, text, sort_order)
+VALUES
+    ('sa-v1-post', 'sa-01', 'ฉันรู้ว่าข้อมูลสุขภาพที่แชร์กันใน LINE อาจไม่ถูกต้องและไม่ควรเชื่อทันที', 1),
+    ('sa-v1-post', 'sa-02', 'เมื่อเห็นข่าวหรือคลิปที่ทำให้รู้สึกโกรธ กลัว หรือตื่นเต้นมาก ฉันจะหยุดคิดก่อนว่าอาจถูกสร้างขึ้นมาเพื่อหลอกให้เชื่อ', 2),
+    ('sa-v1-post', 'sa-03', 'ฉันไม่ส่งต่อข้อมูลในกลุ่ม LINE ถ้ายังไม่แน่ใจว่าเป็นความจริง', 3),
+    ('sa-v1-post', 'sa-04', 'ฉันรู้ว่า AI สามารถสร้างเสียงของคนที่เราคุ้นเคยได้ เช่น เสียงลูกหลานหรือหมอ', 4),
+    ('sa-v1-post', 'sa-05', 'ฉันมั่นใจว่าถึงแม้ภาพหรือวิดีโอจะดูสมจริงมาก ก็อาจถูกสร้างจาก AI ได้', 5),
+    ('sa-v1-post', 'sa-06', 'ฉันมั่นใจว่าสามารถสังเกตได้ว่าภาพ วิดีโอ หรือข้อความนั้นถูกสร้างโดย AI หรือไม่', 6),
+    ('sa-v1-post', 'sa-07', 'เมื่อเห็นวิดีโอหรือได้ยินเสียงที่อ้างว่าเป็นคนดังหรือผู้เชี่ยวชาญ ฉันจะไม่เชื่อทันทีโดยไม่ตรวจสอบก่อน', 7),
+    ('sa-v1-post', 'sa-08', 'เมื่อมีคนส่งลิงก์มาหรือขอข้อมูลส่วนตัว ฉันจะตรวจสอบก่อนว่าใครเป็นคนส่งมาทุกครั้ง', 8),
+    ('sa-v1-post', 'sa-09', 'ฉันรู้ว่ามิจฉาชีพมักแอบอ้างเป็นหน่วยงานที่น่าเชื่อถือ เช่น ธนาคาร ตำรวจ หรือโรงพยาบาล', 9),
+    ('sa-v1-post', 'sa-10', 'ฉันมั่นใจว่าจะไม่โอนเงินหรือบอกรหัสข้อมูลส่วนตัวใดๆ แม้ผู้โทรจะฟังดูน่าเชื่อหรืออ้างว่าเร่งด่วน', 10),
+    ('sa-v1-post', 'sa-11', 'ถ้าฉันไม่แน่ใจว่าสิ่งที่เห็นออนไลน์เป็นการหลอกลวงหรือของปลอม ฉันจะถามคนที่ไว้ใจได้ก่อน', 11),
+    ('sa-v1-post', 'sa-12', 'ฉันมั่นใจว่าตัวเองจะไม่ถูกหลอกจากมิจฉาชีพ ทางข้อความ โทรศัพท์ หรือออนไลน์', 12),
+    ('sa-v1-post', 'sa-13', 'ละครสั้นช่วยให้ฉันเข้าใจวิธีสังเกตกลโกงออนไลน์ ข่าวปลอม และสื่อที่สร้างด้วย AI', 13),
+    ('sa-v1-post', 'sa-14', 'บทเรียนในเว็บแอปพลิเคชันช่วยเพิ่มความรู้เกี่ยวกับการป้องกันตนเองจากมิจฉาชีพ ข่าวปลอม และสื่อที่สร้างด้วย AI', 14),
+    ('sa-v1-post', 'sa-15', 'กิจกรรมการพูดคุยแลกเปลี่ยนทำให้ฉันตระหนักถึงความสำคัญของการตรวจสอบข้อมูลก่อนเชื่อหรือส่งต่อข้อมูลมากขึ้น', 15)
 ON CONFLICT (item_set, item_id) DO NOTHING;

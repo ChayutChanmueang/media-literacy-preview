@@ -16,7 +16,10 @@ require("dotenv").config();
 const ITEM_SET = "sa-v1";
 const ITEM_IDS = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "src", "data", "self-assessment-items.json"), "utf8"),
-).map((item) => item.id);
+)
+  // backfilled logs predate the post-only items (sa-13…sa-15, set sa-v1-post) — sa-v1 is the 12 shared ones
+  .filter((item) => !item.postOnly)
+  .map((item) => item.id);
 // The dev-skip button logs self_assessment_dev_skip right before the (random) submission
 const DEV_SKIP_WINDOW_MS = 5000;
 

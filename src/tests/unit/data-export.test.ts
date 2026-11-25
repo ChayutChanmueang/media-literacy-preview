@@ -58,7 +58,9 @@ function parseCsv(text: string): Record<string, string>[] {
 }
 const headerOf = (text: string) => text.replace(/^﻿/, "").split("\r\n")[0].split(",");
 
-const ids = ITEMS.map((item) => item.id);
+// pre = sa-v1 (12 shared items); post = sa-v1-post (those 12 + postOnly sa-13…sa-15)
+const ids = ITEMS.filter((item) => !item.postOnly).map((item) => item.id);
+const postIds = ITEMS.map((item) => item.id);
 const PAIR = "11111111-1111-4111-8111-111111111111"; // registered, pre + post complete
 const PRE_ONLY = "22222222-2222-4222-8222-222222222222"; // registered, pre only, plus a dev-skip run
 const LOG_ONLY = "33333333-3333-4333-8333-333333333333"; // events before consent → placeholder sessions row
@@ -125,25 +127,27 @@ async function makeDb(withResearch: boolean) {
   );
 
   if (withResearch) {
-    const submit = async (session: string, phase: string, at: string, value: (i: number) => number, devSkip = false) => {
+    const submit = async (
+      session: string, phase: string, at: string, value: (i: number) => number, devSkip = false, itemSet = "sa-v1",
+    ) => {
       const uuid = (
         await db.query<{ u: string }>(
           `INSERT INTO self_assessment_submissions
              (submission_uuid, session_id, phase, item_set, started_at, submitted_at, app_mode, is_dev_skip)
-           VALUES (gen_random_uuid(), $1, $2, 'sa-v1', $3::timestamptz - interval '90 seconds', $3, 'research', $4)
+           VALUES (gen_random_uuid(), $1, $2, $5, $3::timestamptz - interval '90 seconds', $3, 'research', $4)
            RETURNING submission_uuid::text AS u`,
-          [session, phase, at, devSkip],
+          [session, phase, at, devSkip, itemSet],
         )
       ).rows[0].u;
-      for (const [i, id] of ids.entries()) {
+      for (const [i, id] of (itemSet === "sa-v1-post" ? postIds : ids).entries()) {
         await db.query(
-          "INSERT INTO self_assessment_answers (submission_uuid, item_set, item_id, value, shown_position) VALUES ($1, 'sa-v1', $2, $3, $4)",
-          [uuid, id, value(i), i + 1],
+          "INSERT INTO self_assessment_answers (submission_uuid, item_set, item_id, value, shown_position) VALUES ($1, $5, $2, $3, $4)",
+          [uuid, id, value(i), i + 1, itemSet],
         );
       }
     };
     await submit(PAIR, "pre", "2026-11-02T02:05:00Z", (i) => (i === 0 ? 1 : 3));
-    await submit(PAIR, "post", "2026-11-03T01:55:00Z", () => 4);
+    await submit(PAIR, "post", "2026-11-03T01:55:00Z", () => 4, false, "sa-v1-post"); // 15 items
     await submit(PRE_ONLY, "pre", "2026-11-02T03:05:00Z", () => 5);
     await submit(PRE_ONLY, "post", "2026-11-02T03:06:00Z", () => 1, true); // dev skip — never exported
   }
@@ -328,9 +332,11 @@ describe("export on a research DB (PGlite)", () => {
       sa_pre_duration_sec: "90",
       sa_pre_total: String(1 + 3 * 11),
       sa_pre_straight_line: "false",
-      sa_post_total: "48",
+      // post is sa-v1-post: 15 items (the 12 + sa-13…sa-15), all counted in the total
+      sa_item_set: "sa-v1 / sa-v1-post",
+      sa_post_total: String(15 * 4),
       sa_post_straight_line: "true",
-      sa_diff: String(48 - 34),
+      sa_diff: String(60 - 34),
       sa_has_pair: "true",
     });
     const preOnly = rows.find((r) => r.session_id === PRE_ONLY)!;
@@ -341,14 +347,18 @@ describe("export on a research DB (PGlite)", () => {
   it("matches scripts/export-self-assessment.cjs totals", async () => {
     const long = (await db.query<Record<string, unknown>>(longQuery(), [null, null])).rows;
     const script = Object.fromEntries(
-      toWide(long, ids).rows.map((r: Record<string, unknown>) => [r.session_id, [r.pre_total, r.post_total]]),
+      toWide(long, { "sa-v1": ids, "sa-v1-post": postIds }).rows.map((r: Record<string, unknown>) => [r.session_id, [r.pre_total, r.post_total]]),
     );
     const rows = parseCsv((await run({ scope: { type: "all" }, groups: ["self_assessment"] })).files[0].csv);
     for (const row of rows.filter((r) => script[r.session_id])) {
       const [pre, post] = script[row.session_id];
       expect([row.sa_pre_total, row.sa_post_total]).toEqual([pre ?? "", post ?? ""].map(String));
     }
-    expect(headerOf((await run({ scope: { type: "all" }, groups: ["self_assessment"] })).files[0].csv)).toContain("sa_post_12");
+    const header = headerOf((await run({ scope: { type: "all" }, groups: ["self_assessment"] })).files[0].csv);
+    // one column name per position: pre has 01–12 (sa-v1), post 01–15 (sa-v1-post) — no per-set prefixes
+    expect(header.filter((c) => /^sa_pre_\d\d$/.test(c))).toHaveLength(12);
+    expect(header.filter((c) => /^sa_post_\d\d$/.test(c))).toHaveLength(15);
+    expect(header).toContain("sa_post_15");
   });
 
   it("filters rows the same way in every file", async () => {

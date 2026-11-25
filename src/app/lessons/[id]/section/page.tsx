@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { loggingService } from "@/services/loggingService";
+import { progressService } from "@/services/progressService";
+import ClipTitleCard from "@/components/ClipTitleCard";
+import Button3D from "@/components/Button3D";
+import { SECTION_CARDS, flowStepPath, isStepTrack, nextFlowStep } from "@/lib/flow";
+import { useDevSkip } from "@/lib/devSkip";
+
+// การ์ดหัวข้อ (สายโหมดวิจัย RESEARCH_FLOW_STEPS ใน src/lib/flow.ts) — บอกผู้เล่นว่าเข้าหัวข้อใหม่แล้ว
+// และเว้นจังหวะให้ดูคลิป/เนื้อหาบนจอใหญ่ร่วมกัน (เล่นเป็นกลุ่มในวงประชุม จึงไม่มีคลิปในเครื่อง)
+// เลย์เอาต์เดียวกับหน้าชื่อคลิป (intro) ของหน้าคลิป แต่ไม่มี auto-advance — รอผู้เล่นกด "ต่อไป" เอง
+// PLACEHOLDER: ข้อความ/หน้าตายังไม่ใช่ฉบับจริง
+export default function SectionCardPage() {
+  const params = useParams();
+  const router = useRouter();
+  const sectionId = params.id as string;
+  const card = SECTION_CARDS[sectionId];
+
+  useEffect(() => {
+    const session = progressService.getOrCreateSession();
+    if (!session?.consentGiven || !session.ageGroup) {
+      router.replace("/consent");
+      return;
+    }
+    loggingService.logEvent("section_card_view", { section_id: sectionId });
+  }, [router, sectionId]);
+
+  const handleNext = () => {
+    loggingService.logEvent("section_card_continue", { section_id: sectionId });
+    const progress = progressService.getProgress();
+    const next = isStepTrack(progress?.flowTrack) ? nextFlowStep(progress.flowTrack, "section", sectionId) : null;
+    if (!next) {
+      // ไม่ได้อยู่ในสายที่มีการ์ดนี้ (เช่น เปิด URL ตรง) → กลับหน้าหลักบทเรียน ให้ /lessons พาไปต่อเอง
+      router.push("/lessons");
+      return;
+    }
+    progressService.saveProgress({ ...progress, currentStep: next.kind, currentLessonId: next.id });
+    router.push(flowStepPath(next));
+  };
+
+  useDevSkip(handleNext);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-white">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-full flex-col items-center justify-center gap-[48px] px-[24px] py-[28px]">
+          <ClipTitleCard topLine="เข้าสู่หัวข้อ" clipName={card?.title ?? sectionId} />
+          <p className="px-[12px] text-center text-body-lg text-[#4B4B4B]">
+            รับชมเนื้อหาบนจอใหญ่ร่วมกัน
+            <br />
+            แล้วกด &quot;ต่อไป&quot; เมื่อพร้อม
+          </p>
+        </div>
+      </div>
+
+      <div className="shrink-0 px-[24px] pb-action-bar pt-[24px]">
+        <Button3D onClick={handleNext}>ต่อไป</Button3D>
+      </div>
+    </div>
+  );
+}

@@ -30,11 +30,11 @@ for (const viewport of viewports) {
     await page.route("**/api/action-logs", (route) => route.fulfill({ status: 200, json: {} }));
     await page.goto("/lessons");
     await page.getByRole("button", { name: /อิสระ เลือกหัวข้อ/ }).click();
-    await page.getByRole("button", { name: "เกมสนุก", exact: true }).click();
+    await page.getByRole("button", { name: "เกมสนุก ฝึกสมอง", exact: true }).click();
 
     const button = page.getByRole("button", { name: "กระดานคะแนน" });
     const game = page.getByRole("button", { name: "ต่อไอติมฝึกสมอง" });
-    const title = page.getByText("เกมสนุก", { exact: true });
+    const title = page.getByText("เกมสนุก ฝึกสมอง", { exact: true });
     const rootInnerRight = await page.locator("#root-container").evaluate((el) => {
       const rect = el.getBoundingClientRect();
       const borderRight = parseFloat(getComputedStyle(el).borderRightWidth) || 0;

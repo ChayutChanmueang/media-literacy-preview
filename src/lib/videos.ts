@@ -15,6 +15,17 @@ export type VideoRecord = {
   script?: string;
   /** ภาพปกคลิป (path ใต้ public/ เช่น /images/lessons/thumbnails/topic-1.jpg หรือ URL เต็ม) */
   thumbnail?: string;
+  /** true = คลิปเดี่ยวไม่มีเกมผูก โชว์เฉพาะโหมดอิสระ ไม่อยู่ในลำดับบทของ Facilitator */
+  freeModeOnly?: boolean;  /** หมวดของคลิป = id ใน videoCategories (ป้าย + สีการ์ดในรายการวิดีโอโหมดอิสระ) */
+  category?: string;
+};
+
+/** หมวดวิดีโอ (videos.json → videoCategories): ข้อความป้าย + สีพื้น/สีขอบล่างของการ์ด */
+export type VideoCategory = {
+  id: string;
+  label: string;
+  bg: string;
+  edge: string;
 };
 
 export type ResolvedVideo = {
@@ -36,9 +47,12 @@ export type ResolvedVideo = {
    * (อาจว่าง — ผู้เรียกต้องมีไอคอนสำรองของตัวเองต่อท้ายเสมอ)
    */
   thumbnailUrls: string[];
+  /** หมวดของคลิป (ไม่มี = ไม่ได้จัดหมวด) */
+  category?: VideoCategory;
 };
 
 type VideoCatalogJson = {
+  videoCategories?: VideoCategory[];
   fallbackLessonId?: string;
   videos: VideoRecord[];
 };
@@ -97,7 +111,8 @@ function pickPlay(entry: VideoRecord): VideoPlaySource {
   return "youtube";
 }
 
-/** ภาพปกที่ YouTube สร้างให้ทุกคลิป — hqdefault มีเสมอ (maxresdefault ไม่มีในบางคลิป) */
+/** ภาพปกที่ YouTube สร้างให้ทุกคลิป — hqdefault (480×360) มีเสมอ (maxresdefault ไม่มีในบางคลิป)
+ *  คลิปแนวตั้ง (Shorts/ละครชุด) ภาพจริงอยู่แถบกลาง 9:16 เต็มความสูง ข้างๆ เป็นภาพเบลอสีเข้ม — การ์ดวิดีโอครอปเฉพาะแถบกลาง */
 export function youtubeThumbnailUrl(youtubeId: string): string {
   return `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
 }
@@ -130,6 +145,7 @@ export function resolveVideo(entry: VideoRecord): ResolvedVideo {
     s3Url,
     logId: play === "s3" ? (s3Url || entry.lessonId) : (youtubeId || youtubeUrl || entry.lessonId),
     thumbnailUrls: thumbnailUrlsOf(entry, youtubeId),
+    category: entry.category ? (data.videoCategories ?? []).find((c) => c.id === entry.category) : undefined,
   };
 }
 
@@ -137,8 +153,13 @@ function findRecord(lessonId: string): VideoRecord | undefined {
   return data.videos.find((v) => v.lessonId === lessonId);
 }
 
-/** ลำดับบทตามที่เรียงใน videos.json (ใช้โหมด facilitator) */
+/** ลำดับบทตามที่เรียงใน videos.json (ใช้โหมด facilitator) — ไม่รวมคลิปเดี่ยว freeModeOnly */
 export function getOrderedLessonIds(): string[] {
+  return data.videos.filter((v) => !v.freeModeOnly).map((v) => v.lessonId);
+}
+
+/** รายการวิดีโอทั้งหมดตามลำดับใน videos.json (ใช้รายการวิดีโอโหมดอิสระ) — รวมคลิปเดี่ยว freeModeOnly */
+export function getFreeModeVideoIds(): string[] {
   return data.videos.map((v) => v.lessonId);
 }
 

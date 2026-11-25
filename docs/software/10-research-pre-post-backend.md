@@ -158,7 +158,23 @@ selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean
 1. แก้ `src/data/self-assessment-items.json` ตามต้องการ
 2. `src/lib/selfAssessmentPhase.ts`: เปลี่ยน `SELF_ASSESSMENT_ITEM_SET` เป็น `"sa-v2"` และ **คง** id ของ `sa-v1` ไว้ใน `SELF_ASSESSMENT_ITEM_SETS` (คิวเก่าในเครื่องผู้ใช้ยังอ้าง `sa-v1`)
 3. เพิ่ม `INSERT` ของ `sa-v2` ลง `self_assessment_item_sets` / `self_assessment_items` ทั้งใน `docs/supabase-schema.sql` และ DB จริง **ก่อน** deploy โค้ด
-4. export แยกตามชุด (`--shape=wide` จะหยุดถ้าข้อมูลปนหลายชุด)
+4. export: `--shape=wide` รวมหลายชุดได้แล้ว (แต่ละแถวรวมคะแนนตามชุดของตัวเอง) — ถ้าข้อเดิมเปลี่ยนข้อความ ให้ export แยกช่วงเวลา
+
+### 6.1 ชุดหลังเรียน `sa-v1-post` (2026-11-25)
+
+หลังเรียนมีข้อประเมินกิจกรรมเพิ่ม 3 ข้อ (`sa-13` ละครสั้น, `sa-14` บทเรียนในเว็บแอป, `sa-15` กิจกรรมพูดคุยแลกเปลี่ยน) — ใส่ `"postOnly": true` ใน JSON เดียวกัน
+
+| | ก่อนเรียน | หลังเรียน |
+|---|---|---|
+| ชุด (`SELF_ASSESSMENT_ITEM_SET_BY_PHASE`) | `sa-v1` — 12 ข้อ | `sa-v1-post` — 12 ข้อเดิม (รหัส/ข้อความ/ลำดับเดียวกัน) + `sa-13`…`sa-15` = 15 ข้อ |
+| บนจอ | สลับลำดับ 12 ข้อ | สลับลำดับทั้ง 15 ข้อ (ข้อใหม่ปนกับข้อเดิม) |
+| คะแนนรวม | 12–60 | 15–75 (นับข้อใหม่ด้วย ตามที่ทีมวิจัยเลือก) |
+
+- **การจับคู่ pre ↔ post:** view `self_assessment_pairs`, `toWide()` ใน `scripts/export-self-assessment.cjs` และหน้า `/admin/data-export` ถือว่าเป็นคู่เมื่อชุดหลังเรียนมีทุกข้อของชุดก่อนเรียน (รหัส + ข้อความเดียวกัน) — `sa-v1` → `sa-v1-post` จึงเป็นคู่ และ `diff = post_total (15 ข้อ) − pre_total (12 ข้อ)` ซึ่ง**ไม่ใช่การเทียบข้อต่อข้อ** — ถ้าต้องการเทียบเฉพาะ 12 ข้อเดิม ให้รวมคอลัมน์ `post_sa-01`…`post_sa-12` เอง
+- view `self_assessment_pairs` เพิ่มคอลัมน์ท้าย `post_item_set` (`item_set` เดิม = ชุดก่อนเรียน); `/admin/data-export` คอลัมน์ `sa_item_set` เป็น `"sa-v1 / sa-v1-post"` เมื่อสองชุดต่างกัน และคอลัมน์คำตอบคงชื่อ `sa_pre_01…12` / `sa_post_01…15`
+- คิวออฟไลน์ที่ส่ง post เป็น `sa-v1` (12 ข้อ) ก่อนอัปเดตยังบันทึกได้ — server ยังรับ `sa-v1` ทุก phase
+- `scripts/backfill-self-assessment.cjs` ยังเป็น `sa-v1` (ใช้เฉพาะข้อที่ไม่ใช่ `postOnly`)
+- **ลำดับ deploy:** รัน `DATABASE_URL=... node scripts/migrate-self-assessment.cjs` (เพิ่ม seed `sa-v1-post` + แทน view `self_assessment_pairs`) **ก่อน** deploy โค้ด — ถ้า deploy ก่อน post-test จะได้ 500 แล้วค้างในคิวจนกว่าจะ migrate (ไม่หาย)
 
 ---
 

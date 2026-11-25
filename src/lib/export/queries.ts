@@ -193,20 +193,48 @@ export async function readSelfAssessment(
   const itemsBySet = new Map<string, SelfAssessmentItem[]>();
   for (const item of items) itemsBySet.set(item.item_set, [...(itemsBySet.get(item.item_set) ?? []), item]);
 
-  // Item columns: sa_pre_01… for one item set; sa_<set>_pre_01… when the data spans several sets
-  const usedSets = [...new Set(rows.map((row) => row.item_set))].sort();
-  const multiSet = usedSets.length > 1;
-  const itemColumn = (set: string, phase: string, item: SelfAssessmentItem) =>
-    `sa_${multiSet ? `${columnSlug(set)}_` : ""}${phase}_${String(item.sort_order).padStart(2, "0")}`;
-  const itemColumns: string[] = [];
-  if (includeItems) {
-    const sets = usedSets.length ? usedSets : [...itemsBySet.keys()].slice(-1);
-    for (const set of sets) {
-      for (const phase of ["pre", "post"]) {
-        for (const item of itemsBySet.get(set) ?? []) itemColumns.push(itemColumn(set, phase, item));
+  // Item columns: sa_<phase>_<nn> (nn = sort_order). Pre and post may use different sets (sa-v1 / sa-v1-post:
+  // the post set repeats sa-v1's items in the same positions and adds 13–15), so names are shared as long as
+  // every set used gives a column the same item; sa_<set>_<phase>_<nn> only when two sets disagree.
+  const usedSets = { pre: new Set<string>(), post: new Set<string>() };
+  for (const row of rows) usedSets[row.phase]?.add(row.item_set);
+  const phaseSets = (phase: "pre" | "post") => {
+    const sets = usedSets[phase].size ? usedSets[phase] : usedSets[phase === "pre" ? "post" : "pre"];
+    return sets.size ? [...sets].sort() : [...itemsBySet.keys()];
+  };
+  const plainName = (phase: string, item: SelfAssessmentItem) => `sa_${phase}_${String(item.sort_order).padStart(2, "0")}`;
+  const meaning = new Map<string, string>();
+  let conflict = false;
+  for (const phase of ["pre", "post"] as const) {
+    for (const set of phaseSets(phase)) {
+      for (const item of itemsBySet.get(set) ?? []) {
+        const name = plainName(phase, item);
+        const key = `${item.item_id}|${item.text}`;
+        if (meaning.has(name) && meaning.get(name) !== key) conflict = true;
+        meaning.set(name, key);
       }
     }
   }
+  const itemColumn = (set: string, phase: string, item: SelfAssessmentItem) =>
+    conflict ? `sa_${columnSlug(set)}_${phase}_${String(item.sort_order).padStart(2, "0")}` : plainName(phase, item);
+  const itemColumns: string[] = [];
+  if (includeItems) {
+    for (const phase of ["pre", "post"] as const) {
+      for (const set of phaseSets(phase)) {
+        for (const item of itemsBySet.get(set) ?? []) {
+          const column = itemColumn(set, phase, item);
+          if (!itemColumns.includes(column)) itemColumns.push(column);
+        }
+      }
+    }
+  }
+  /** The post set holds every pre item with the same text (same set, or sa-v1 → sa-v1-post). */
+  const setsPair = (preSet: string, postSet: string) => {
+    const postItems = itemsBySet.get(postSet) ?? [];
+    return (itemsBySet.get(preSet) ?? []).every((item) =>
+      postItems.some((other) => other.item_id === item.item_id && other.text === item.text),
+    );
+  };
 
   const summarise = (phase: PhaseAnswers | undefined) => {
     if (!phase) return { total: null, straightLine: null };
@@ -224,9 +252,11 @@ export async function readSelfAssessment(
     const preSummary = summarise(pre);
     const postSummary = summarise(post);
     const hasPair =
-      preSummary.total !== null && postSummary.total !== null && pre?.itemSet === post?.itemSet;
+      preSummary.total !== null && postSummary.total !== null && !!pre && !!post && setsPair(pre.itemSet, post.itemSet);
     const row: CsvRow = {
-      sa_item_set: pre?.itemSet ?? post?.itemSet ?? null,
+      // "sa-v1 / sa-v1-post" when pre and post used different sets
+      sa_item_set:
+        pre && post && pre.itemSet !== post.itemSet ? `${pre.itemSet} / ${post.itemSet}` : pre?.itemSet ?? post?.itemSet ?? null,
       sa_pre_submitted_at: pre?.submittedAt ?? null,
       sa_pre_duration_sec: pre?.durationSec ?? null,
       sa_pre_total: preSummary.total,

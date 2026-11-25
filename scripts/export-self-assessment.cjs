@@ -67,10 +67,15 @@ const iso = (value) => (value instanceof Date ? value.toISOString() : value ?? n
 
 /**
  * Pivots long rows (first submission per session/phase) into one row per session.
- * `itemIds` fixes the column order. Pure, so it is unit-tested directly.
+ * `itemIdsBySet` maps each item set to its item ids in column order (an array = the same ids for every set).
+ * Each phase gets columns for the items of the sets it used (pre: sa-v1 = 12, post: sa-v1-post = 15); a total
+ * is given only when every item of that submission's set was answered. has_pair also needs the post set to
+ * hold every pre item, so diff_total = post_total (15 items) − pre_total (12). Pure, so it is unit-tested directly.
  */
-function toWide(longRows, itemIds) {
+function toWide(longRows, itemIdsBySet) {
+  const idsOf = (set) => (Array.isArray(itemIdsBySet) ? itemIdsBySet : itemIdsBySet[set]) ?? [];
   const sessions = new Map();
+  const setsByPhase = { pre: new Set(), post: new Set() };
   for (const row of longRows) {
     if (!sessions.has(row.session_id)) {
       sessions.set(row.session_id, {
@@ -83,6 +88,7 @@ function toWide(longRows, itemIds) {
     }
     const out = sessions.get(row.session_id);
     const p = row.phase;
+    setsByPhase[p]?.add(row.item_set);
     out[`${p}_item_set`] = row.item_set;
     out[`${p}_source`] = row.source;
     out[`${p}_submitted_at`] = iso(row.submitted_at);
@@ -90,19 +96,27 @@ function toWide(longRows, itemIds) {
     out[`${p}_${row.item_id}`] = Number(row.value);
   }
 
+  const phaseIds = (p) => {
+    const sets = setsByPhase[p].size ? [...setsByPhase[p]] : Array.isArray(itemIdsBySet) ? [null] : Object.keys(itemIdsBySet);
+    return [...new Set(sets.flatMap((set) => idsOf(set)))];
+  };
   const columns = ["session_id", "age_range", "selected_district", "selected_sub_district", "demographics_unknown"];
   for (const p of ["pre", "post"]) {
     columns.push(`${p}_item_set`, `${p}_source`, `${p}_submitted_at`, `${p}_duration_sec`);
-    columns.push(...itemIds.map((id) => `${p}_${id}`), `${p}_total`);
+    columns.push(...phaseIds(p).map((id) => `${p}_${id}`), `${p}_total`);
   }
   columns.push("has_pair", "diff_total");
 
   const rows = [...sessions.values()].map((row) => {
     for (const p of ["pre", "post"]) {
-      const values = itemIds.map((id) => row[`${p}_${id}`]);
-      row[`${p}_total`] = values.every((v) => typeof v === "number") ? values.reduce((a, b) => a + b, 0) : null;
+      const ids = row[`${p}_item_set`] === undefined ? [] : idsOf(row[`${p}_item_set`]);
+      const values = ids.map((id) => row[`${p}_${id}`]);
+      row[`${p}_total`] =
+        ids.length && values.every((v) => typeof v === "number") ? values.reduce((a, b) => a + b, 0) : null;
     }
-    row.has_pair = row.pre_total !== null && row.post_total !== null;
+    const postIds = new Set(row.post_item_set === undefined ? [] : idsOf(row.post_item_set));
+    const setsMatch = row.pre_item_set !== undefined && idsOf(row.pre_item_set).every((id) => postIds.has(id));
+    row.has_pair = row.pre_total !== null && row.post_total !== null && setsMatch;
     row.diff_total = row.has_pair ? row.post_total - row.pre_total : null;
     return row;
   });
@@ -153,16 +167,13 @@ async function run() {
       if (shape === "long") {
         rows = longRows.map((row) => ({ ...row, started_at: iso(row.started_at), submitted_at: iso(row.submitted_at) }));
       } else {
-        const itemSets = [...new Set(longRows.map((row) => row.item_set))];
-        if (itemSets.length > 1) {
-          console.error(`Error: rows span item sets ${itemSets.join(", ")} — export them separately with --from/--to`);
-          process.exit(1);
-        }
+        // pre and post may use different sets (sa-v1 / sa-v1-post); each row is totalled over its own set
         const { rows: items } = await pool.query(
-          "SELECT item_id FROM self_assessment_items WHERE item_set = $1 ORDER BY sort_order",
-          [itemSets[0] || "sa-v1"],
+          "SELECT item_set, item_id FROM self_assessment_items ORDER BY item_set, sort_order",
         );
-        ({ rows, columns } = toWide(longRows, items.map((item) => item.item_id)));
+        const itemIdsBySet = {};
+        for (const item of items) (itemIdsBySet[item.item_set] ??= []).push(item.item_id);
+        ({ rows, columns } = toWide(longRows, itemIdsBySet));
       }
     }
 

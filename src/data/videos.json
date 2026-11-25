@@ -6,14 +6,52 @@
     "play: \"youtube\" หรือ \"s3\" — เลือกแหล่งที่ให้เล่นจริง ถ้าไม่ใส่ ระบบเลือก s3 ก่อนเมื่อมีลิงก์ s3 ไม่เช่นนั้นใช้ youtube",
     "skip: true = ข้ามคลิปแล้วไปเกมเลย (ใช้ตอนคลิปยังไม่พร้อม)",
     "showClipIntro: true = โชว์หน้าชื่อคลิปก่อนเล่น (โหมด Flow) — บทแรกใช้หน้า Start Menu อยู่แล้วจึงเป็น false",
-    "thumbnail: (ไม่บังคับ) ภาพปกคลิปในรายการวิดีโอโหมดอิสระ — path ใต้ public/ เช่น /images/lessons/thumbnails/topic-1.jpg หรือ URL เต็ม; ถ้าไม่ใส่/โหลดไม่ได้ ใช้ภาพปกจาก YouTube แล้วค่อยไอคอนวิดีโอกลาง"
+    "thumbnail: (ไม่บังคับ) ภาพปกคลิปในรายการวิดีโอโหมดอิสระ — path ใต้ public/ เช่น /images/lessons/thumbnails/topic-1.jpg หรือ URL เต็ม; ถ้าไม่ใส่/โหลดไม่ได้ ใช้ภาพปกจาก YouTube แล้วค่อยไอคอนวิดีโอกลาง",
+    "freeModeOnly: true = คลิปเดี่ยวที่ไม่มีเกมผูก โชว์เฉพาะรายการวิดีโอโหมดอิสระ ไม่อยู่ในลำดับบทของโหมด Facilitator (เช่น มิวสิควิดีโอ, ละครชุดรู้ทันสื่อ)",
+    "category: หมวดของคลิป (id จาก videoCategories ด้านล่าง) — กำหนดป้ายมุมล่างซ้ายและสีการ์ดในรายการวิดีโอโหมดอิสระ; ถ้าไม่ใส่ การ์ดใช้สีเทาและป้าย lessonNum แทน",
+    "videoCategories: รายการหมวด { id, label ข้อความบนป้าย, bg สีพื้นการ์ด, edge สีขอบล่างการ์ด } — เปลี่ยนชื่อ/สีหมวดที่นี่ได้เลย"
   ],
   "fallbackLessonId": "topic-1",
+  "videoCategories": [
+    {
+      "id": "music-video",
+      "label": "มิวสิควิดีโอ",
+      "bg": "#D2ECCB",
+      "edge": "#8CC484"
+    },
+    {
+      "id": "media-ai",
+      "label": "รู้ทันสื่อ รู้ทันเอไอ",
+      "bg": "#FCEDB0",
+      "edge": "#E0C25C"
+    },
+    {
+      "id": "online-scam",
+      "label": "รู้ทันภัยหลอกลวงออนไลน์",
+      "bg": "#E6DAF7",
+      "edge": "#B39BD9"
+    }
+  ],
   "videos": [
+    {
+      "lessonId": "mv-stop-think-ask-act",
+      "lessonNum": "มิวสิควิดีโอ",
+      "title": "มิวสิควิดีโอ “หยุด คิด ถาม ทำ” | คาถา 4 คำ รู้ทันมิจฉาชีพยุค AI",
+      "category": "music-video",
+      "clipIntro": "หยุด คิด ถาม ทำ คาถา 4 คำ รู้ทันมิจฉาชีพยุค AI",
+      "showClipIntro": false,
+      "skip": false,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=1ETOxkUwV3g",
+      "s3": "",
+      "script": "มิวสิควิดีโอ “หยุด คิด ถาม ทำ” คาถา 4 คำสำหรับรับมือมิจฉาชีพยุค AI — เมื่อเจอข้อความหรือสายเร่งเร้าให้โอนเงิน ให้หยุดก่อน คิดทบทวน ถามคนใกล้ชิดหรือหน่วยงานจริง แล้วค่อยทำ",
+      "freeModeOnly": true
+    },
     {
       "lessonId": "topic-1",
       "lessonNum": "บทที่ 1",
       "title": "วิธีสังเกตข่าวปลอมและโพสต์ลวงโลก",
+      "category": "media-ai",
       "clipIntro": "ยุคโซเชียลมีเดีย ใคร ๆ ก็ทำสื่อได้",
       "showClipIntro": true,
       "skip": false,
@@ -38,6 +76,7 @@
       "lessonId": "topic-6",
       "lessonNum": "บทที่ 3",
       "title": "จับสัญญาณมิจในแชทจำลอง (G6)",
+      "category": "media-ai",
       "clipIntro": "ข่าวที่เห็น “น่าเชื่อ” แต่อาจไม่ได้เป็นเรื่องจริงเสมอไป",
       "showClipIntro": true,
       "skip": false,
@@ -62,6 +101,7 @@
       "lessonId": "topic-3",
       "lessonNum": "บทที่ 5",
       "title": "ตาเห็น อาจไม่ใช่เรื่องจริง! รู้ทันสื่อปลอมจาก AI",
+      "category": "media-ai",
       "clipIntro": "ตาเห็น อาจไม่ใช่เรื่องจริง! รู้ทันสื่อปลอมจาก AI",
       "showClipIntro": true,
       "skip": false,
@@ -69,6 +109,90 @@
       "youtube": "https://www.youtube.com/watch?v=sQbYRUQKJKI",
       "s3": "",
       "script": "สวัสดี วันนี้เราจะมาคุยกันเรื่องเทคโนโลยีสุดล้ำอย่าง 'สื่อสังเคราะห์จากปัญญาประดิษฐ์ หรือ AI' มิจฉาชีพยุคนี้เก่งมาก สามารถปลอมภาพใบหน้า ปลอมเสียงพูด หรือโคลนนิ่งเสียงลูกหลานโทรมาขอยืมเงิน วิธีสังเกตสื่อ AI คือ รายละเอียดของภาพมักจะผิดธรรมชาติ เช่น หูแหว่ง ใบหน้าฟุ้ง ขอบผมไม่เรียบเนียน หรือจำนวนนิ้วมือแปลกๆ รวมถึงเสียงพูดจะไม่มีอารมณ์หรือคำเว้นวรรคที่ไม่เป็นธรรมชาติ ชวนสังเกตเพื่อช่วยป้องกันภัยกัน"
+    },
+    {
+      "lessonId": "drama-ep-1",
+      "lessonNum": "ละครสั้น EP.1",
+      "title": "ละครชุดรู้ทันสื่อ EP.1 ตอน “เมื่ออวดหลานออนไลน์ กลายเป็นการให้ข้อมูลส่วนตัวกับมิจฉาชีพ”",
+      "category": "online-scam",
+      "clipIntro": "เมื่ออวดหลานออนไลน์ กลายเป็นการให้ข้อมูลส่วนตัวกับมิจฉาชีพ",
+      "showClipIntro": true,
+      "skip": false,
+      "freeModeOnly": true,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=7_9G6HSwXO4",
+      "s3": "",
+      "script": ""
+    },
+    {
+      "lessonId": "drama-ep-2",
+      "lessonNum": "ละครสั้น EP.2",
+      "title": "ละครชุดรู้ทันสื่อ EP.2 ตอน “คาถากันกลโกงมิจฉาชีพออนไลน์”",
+      "category": "online-scam",
+      "clipIntro": "คาถากันกลโกงมิจฉาชีพออนไลน์",
+      "showClipIntro": false,
+      "skip": false,
+      "freeModeOnly": true,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=tUhlLAbWA1k",
+      "s3": "",
+      "script": ""
+    },
+    {
+      "lessonId": "drama-ep-3",
+      "lessonNum": "ละครสั้น EP.3",
+      "title": "ละครชุดรู้ทันสื่อ EP.3 ตอน “เมื่อสายที่โทรมาเป็นมิจจี้สวมรอยเป็นเพื่อนเก่า”",
+      "category": "online-scam",
+      "clipIntro": "เมื่อสายที่โทรมาเป็นมิจจี้สวมรอยเป็นเพื่อนเก่า",
+      "showClipIntro": false,
+      "skip": false,
+      "freeModeOnly": true,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=C7LFxXxeTcM",
+      "s3": "",
+      "script": ""
+    },
+    {
+      "lessonId": "drama-ep-4",
+      "lessonNum": "ละครสั้น EP.4",
+      "title": "ละครชุดรู้ทันสื่อ EP.4 ตอน “ถูกมิจฉาชีพหลอก ไม่ใช่เรื่องน่าอาย! รู้วิธีรับมือและดูแลใจ”",
+      "category": "online-scam",
+      "clipIntro": "ถูกมิจฉาชีพหลอก ไม่ใช่เรื่องน่าอาย! รู้วิธีรับมือและดูแลใจ",
+      "showClipIntro": false,
+      "skip": false,
+      "freeModeOnly": true,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=km8aDVWeVe8",
+      "s3": "",
+      "script": ""
+    },
+    {
+      "lessonId": "drama-ep-5",
+      "lessonNum": "ละครสั้น EP.5",
+      "title": "ละครชุดรู้ทันสื่อ EP.5 ตอน “แต่งภาพสนุก ใช้เอไอย่างระวัง อย่าละเมิดสิทธิผู้อื่น!”",
+      "category": "online-scam",
+      "clipIntro": "แต่งภาพสนุก ใช้เอไอย่างระวัง อย่าละเมิดสิทธิผู้อื่น!",
+      "showClipIntro": true,
+      "skip": false,
+      "freeModeOnly": true,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=np_1TYQANN4",
+      "s3": "",
+      "script": ""
+    },
+    {
+      "lessonId": "drama-ep-6",
+      "lessonNum": "ละครสั้น EP.6",
+      "title": "ละครชุดรู้ทันสื่อ EP.6 ตอน “หมอจริงหรือหมอปลอมที่สร้างจากเอไอในโฆษณายา!”",
+      "category": "online-scam",
+      "clipIntro": "หมอจริงหรือหมอปลอมที่สร้างจากเอไอในโฆษณายา!",
+      "showClipIntro": true,
+      "skip": false,
+      "freeModeOnly": true,
+      "play": "youtube",
+      "youtube": "https://www.youtube.com/watch?v=UdH4iidRh6Y",
+      "s3": "",
+      "script": ""
     }
   ]
 }

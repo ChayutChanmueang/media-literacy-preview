@@ -12,7 +12,7 @@
 
 ### 1.1 แบบทดสอบที่ใช้จริงในโหมดวิจัย
 - หน้าจอ: `src/app/self-assessment/[phase]/` — `phase` = `pre` | `post` (intro → `questions` → `complete`)
-- ข้อคำถาม: `src/data/self-assessment-items.json` — 12 ข้อ (`sa-01` … `sa-12`) เป็น **ข้อความให้ประเมินตนเอง (Likert 5 ระดับ)** 1 = ไม่เห็นด้วยอย่างยิ่ง … 5 = เห็นด้วยอย่างยิ่ง — ไม่มีคำตอบถูก/ผิด
+- ข้อคำถาม: `src/data/self-assessment-items.json` — ก่อนเรียน 12 ข้อ (`sa-01` … `sa-12`, ชุด `sa-v1`); หลังเรียน 15 ข้อ = 12 ข้อนั้น + ข้อประเมินกิจกรรม `sa-13` … `sa-15` (`"postOnly": true`, ชุด `sa-v1-post`, เพิ่ม 2026-11-25 — สลับลำดับปนกับข้ออื่น และนับรวมใน `post_total`) เป็น **ข้อความให้ประเมินตนเอง (Likert 5 ระดับ)** 1 = ไม่เห็นด้วยอย่างยิ่ง … 5 = เห็นด้วยอย่างยิ่ง — ไม่มีคำตอบถูก/ผิด
 - ชุดคำถามเดียวกันทั้ง pre และ post, **สลับลำดับใหม่ทุกครั้งที่เปิดหน้า**
 - คำตอบถูกเก็บโดยใช้ **รหัสข้อเป็น key** อยู่แล้ว (`answers[statement.id]`, event `self_assessment_answer` ส่ง `statement_id`) — การสลับลำดับไม่ทำให้รู้ไม่ได้ว่าตอบข้อไหน ดูข้อ 5.4
 - จุดเข้า:
@@ -246,8 +246,9 @@ export const selfAssessmentSubmissionSchema = z.object({
 ### 7.1 ค่าคงที่ชุดคำถาม — `src/lib/selfAssessmentPhase.ts`
 ```ts
 /** เปลี่ยนทุกครั้งที่แก้ข้อความ/เพิ่ม/ลบข้อใน src/data/self-assessment-items.json */
-export const SELF_ASSESSMENT_ITEM_SET = "sa-v1";
+export const SELF_ASSESSMENT_ITEM_SET_BY_PHASE = { pre: "sa-v1", post: "sa-v1-post" };
 ```
+> **2026-11-25:** เดิมเป็นค่าเดียว `SELF_ASSESSMENT_ITEM_SET = "sa-v1"` ใช้ทั้งก่อน/หลังเรียน — แยกต่อ phase เมื่อเพิ่มข้อ `sa-13`…`sa-15` เฉพาะหลังเรียน (`selfAssessmentItemsFor(phase)` คืนรายการข้อของ phase นั้น) ดู [10 ข้อ 6.1](./10-research-pre-post-backend.md#61-ชุดหลังเรียน-sa-v1-post-2026-11-25)
 
 ### 7.2 Service ใหม่ — `src/services/selfAssessmentService.ts`
 เขียนใหม่ (ไม่ต่อเติม `loggingService`) เพราะกติกาคิวต่างกันโดยสิ้นเชิง: ห้ามทิ้ง, ห้ามมีเพดาน, ต้องอยู่รอดการล้าง localStorage

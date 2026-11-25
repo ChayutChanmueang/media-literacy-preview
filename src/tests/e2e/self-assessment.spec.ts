@@ -64,10 +64,11 @@ async function mockApi(page: Page, onSubmit?: (route: Route, body: SubmissionBod
   return submissions;
 }
 
-/** Answers every statement with 4 and returns the item ids in on-screen order. */
-async function answerAll(page: Page) {
+/** Answers every statement with 4 and returns the item ids in on-screen order.
+ *  Pre shows 12 statements (sa-v1); post shows 15 (sa-v1-post adds sa-13…sa-15). */
+async function answerAll(page: Page, count = 12) {
   const groups = page.getByRole("radiogroup");
-  await expect(groups).toHaveCount(12);
+  await expect(groups).toHaveCount(count);
   const order = await groups.evaluateAll((els) => els.map((el) => el.getAttribute("aria-labelledby")!.replace(/-text$/, "")));
   for (let i = 0; i < order.length; i++) await groups.nth(i).getByRole("radio", { name: /^4 / }).click();
   return order;
@@ -143,8 +144,11 @@ test.describe("Research pre/post self-assessment", () => {
     await addSession(context);
     await mockApi(page);
     await page.goto("/self-assessment/post/questions");
-    await answerAll(page);
+    const order = await answerAll(page, 15);
+    expect(order).toEqual(expect.arrayContaining(["sa-13", "sa-14", "sa-15"]));
+    const request = page.waitForRequest((r) => r.url().includes("/api/self-assessment") && r.method() === "POST");
     await page.getByRole("button", { name: "ต่อไป" }).click();
+    expect((await request).postDataJSON()).toMatchObject({ phase: "post", item_set: "sa-v1-post", item_order: order });
     await expect(page).toHaveURL(/\/self-assessment\/post\/complete$/);
 
     await page.goto("/self-assessment/post");
@@ -171,13 +175,13 @@ test.describe("Research pre/post self-assessment", () => {
     expect(pending).toBe(1);
   });
 
-  test("menu has no reset button", async ({ page, context }) => {
+  test("menu shows the reset button in research mode", async ({ page, context }) => {
     await addSession(context);
     await mockApi(page);
     await page.goto("/self-assessment/pre");
     await page.getByRole("button", { name: "เปิดเมนู" }).click();
     await expect(page.getByRole("button", { name: "ไปหน้าแรก" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "รีเซ็ตข้อมูล" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "รีเซ็ตข้อมูล" })).toBeVisible();
   });
 
   test("a stale isTestingGroup session never reaches the old multiple-choice tests", async ({ page, context }) => {

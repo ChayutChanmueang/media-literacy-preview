@@ -4,7 +4,7 @@
  * a cookie copy, because these answers are the research data (docs/software/10-research-pre-post-backend.md).
  */
 import pkg from "../../package.json";
-import { SELF_ASSESSMENT_ITEM_SET, type SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
+import { SELF_ASSESSMENT_ITEM_SET_BY_PHASE, type SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
 import type { SelfAssessmentStatus } from "@/lib/selfAssessmentStore";
 import type { SelfAssessmentSubmissionInput } from "@/lib/validations";
 import { apiClient, ApiHttpError } from "./apiClient";
@@ -105,7 +105,7 @@ export const selfAssessmentService = {
       submission_uuid: generateUUID(),
       session_id: session.sessionId,
       phase: input.phase,
-      item_set: SELF_ASSESSMENT_ITEM_SET,
+      item_set: SELF_ASSESSMENT_ITEM_SET_BY_PHASE[input.phase],
       answers: { ...input.answers },
       item_order: [...input.itemOrder],
       ...(input.startedAt ? { started_at: input.startedAt } : {}),

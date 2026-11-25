@@ -8,9 +8,8 @@ import { loggingService } from "@/services/loggingService";
 import { selfAssessmentService } from "@/services/selfAssessmentService";
 import { useDevSkip } from "@/lib/devSkip";
 import { useSelfAssessmentDoneGuard } from "@/lib/useSelfAssessmentDoneGuard";
-import type { SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
+import { selfAssessmentItemsFor, type SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
 import Button3D from "@/components/Button3D";
-import ITEMS from "@/data/self-assessment-items.json";
 
 // Figma: Component 72 / Component 66 (2454:8936). Unselected = pastel face on a color edge;
 // selected = solid color face on a darker edge; pressed = face drops 4px over the edge.
@@ -39,7 +38,8 @@ export default function SelfAssessmentQuestionsPage() {
   const { phase } = useParams<{ phase: SelfAssessmentPhase }>();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   // Order is random per visit; render it only on the client so SSR and hydration never disagree.
-  const [statements] = useState(() => shuffle(ITEMS));
+  // Post adds the program-feedback items (sa-13…sa-15), shuffled in with the rest.
+  const [statements] = useState(() => shuffle(selfAssessmentItemsFor(phase)));
   const [startedAt] = useState(() => new Date().toISOString());
   // Set on the first submit: blocks a second tap (each submit() is a new submission) and pauses the done-guard.
   const [submitting, setSubmitting] = useState(false);

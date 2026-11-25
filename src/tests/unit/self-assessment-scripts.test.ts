@@ -12,7 +12,8 @@ const { buildBackfillRows, writeBackfillRows } = require(path.join(root, "script
 const { longQuery, toWide, toCsv } = require(path.join(root, "scripts/export-self-assessment.cjs"));
 const { readMigrationSql } = require(path.join(root, "scripts/migrate-self-assessment.cjs"));
 
-const ids = ITEMS.map((item) => item.id);
+// backfilled logs are sa-v1: the 12 items shared by pre and post (not the postOnly sa-13…sa-15)
+const ids = ITEMS.filter((item) => !item.postOnly).map((item) => item.id);
 const S1 = "b6209be8-a9be-46ed-8ed5-db73912a8fd3";
 const S2 = "35b245bb-c642-43eb-8c66-e9a693a3bedf";
 const all = (value: number) => Object.fromEntries(ids.map((id) => [id, value]));
@@ -105,6 +106,17 @@ describe("backfill → export on the real schema (PGlite)", () => {
     expect(byId[S1]).toMatchObject({ pre_total: 45, post_total: 48, diff_total: 3, has_pair: true, demographics_unknown: false });
     expect(byId[S2]).toMatchObject({ pre_total: 60, post_total: 60, has_pair: true, demographics_unknown: true });
     expect(columns).toContain("pre_sa-12");
+    // pre on sa-v1 (12) and post on sa-v1-post (15): each phase is totalled over its own set and still pairs
+    const postIds = ITEMS.map((item) => item.id);
+    const S3 = "33333333-3333-4333-8333-333333333333";
+    const mixed = [
+      ...ids.map((id) => ({ session_id: S3, phase: "pre", item_set: "sa-v1", source: "client", item_id: id, value: 3 })),
+      ...postIds.map((id) => ({ session_id: S3, phase: "post", item_set: "sa-v1-post", source: "client", item_id: id, value: 4 })),
+    ];
+    const wide = toWide(mixed, { "sa-v1": ids, "sa-v1-post": postIds });
+    expect(wide.rows[0]).toMatchObject({ pre_total: 36, post_total: 60, has_pair: true, diff_total: 24 });
+    expect(wide.columns).toContain("post_sa-15");
+    expect(wide.columns).not.toContain("pre_sa-13");
     expect(toCsv(rows, columns).split("\n")[0]).toBe(columns.join(","));
 
     const everything = (await db.query(longQuery({ includeDevSkip: true, allAttempts: true }), [null, null])).rows;

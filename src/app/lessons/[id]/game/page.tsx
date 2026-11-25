@@ -9,7 +9,15 @@ import { apiClient } from "@/services/apiClient";
 import { leaderboardScoreService } from "@/services/leaderboardScoreService";
 import { leaderboardPlayerService } from "@/services/leaderboardPlayerService";
 import { selfAssessmentService } from "@/services/selfAssessmentService";
-import { FLOW_G13_ID, FLOW_POST_TEST_ID, FLOW_POST_TEST_PATH, nextFlowLessonAfterGame } from "@/lib/flow";
+import {
+  FLOW_G13_ID,
+  FLOW_POST_TEST_ID,
+  FLOW_POST_TEST_PATH,
+  flowStepPath,
+  isStepTrack,
+  nextFlowLessonAfterGame,
+  nextFlowStep,
+} from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 import { TEMP_AWARDED_STARS } from "@/lib/gameScore";
 import { getLeaderboardGame } from "@/lib/leaderboard";
@@ -155,7 +163,18 @@ export default function GameShellPage() {
       return;
     }
 
-    if (learningMode === "flow") {
+    // สายแบบลำดับสเตป ("รู้ทันภัยหลอกลวงออนไลน์" / โหมดวิจัย ใน src/lib/flow.ts): ไปสเตปถัดไป (คลิป/การ์ดหัวข้อ/เกม) —
+    // ด่านสุดท้ายของทั้งสองสาย (G19 / G13) เข้าบล็อกกระดานคะแนนด้านบนไปแล้ว แล้วจบผ่าน finishFunGame
+    const stepTrack = learningMode === "flow" && isStepTrack(progress?.flowTrack) ? progress.flowTrack : null;
+    const stepNext = stepTrack ? nextFlowStep(stepTrack, "game", lessonId) : null;
+    if (stepNext) {
+      progressService.saveProgress({ ...withStars, currentStep: stepNext.kind, currentLessonId: stepNext.id });
+      goToScore(flowStepPath(stepNext));
+    } else if (stepTrack) {
+      // เกมสุดท้ายที่ไม่ได้ส่ง score (กันไว้) → หน้าจบคอร์ส
+      progressService.saveProgress({ ...withStars, currentStep: "complete", currentLessonId: undefined });
+      goToScore("/lessons/complete");
+    } else if (learningMode === "flow") {
       // US-CF-32: flow ไม่มีหน้าสรุปคะแนนคั่นแล้ว → จบเกมไป "หน้าชื่อคลิป" ของบทถัดไปเลย (video intro) หรือด่านปิดท้าย
       const nextId = nextFlowLessonAfterGame(lessonId);
       if (nextId === FLOW_POST_TEST_ID) {
@@ -213,11 +232,8 @@ export default function GameShellPage() {
       // stacked on top: the game-over and "เก็บคะแนนไหม?" popups stay open underneath
       setNameEntryOpen(true);
     } else {
-      leaderboardScoreService.clearPendingScore(scorePrompt.gid);
-      const progress = progressService.getProgress();
-      const manual = progress?.learningMode === "manual";
-      progressService.saveProgress({ ...progress, currentStep: manual ? "lessons" : "complete", currentLessonId: undefined });
-      router.push(manual ? "/lessons" : "/lessons/complete");
+      // ที่เดียวกับปุ่มจบบนกระดาน (finishFunGame ล้าง pending score + เลือกปลายทาง รวมแบบประเมินหลังเรียนของโหมดวิจัย)
+      router.push(finishFunGame(scorePrompt.gid));
     }
   };
 
