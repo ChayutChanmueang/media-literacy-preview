@@ -4,6 +4,7 @@ import {
   SCAM_FLOW_STEPS,
   SECTION_CARDS,
   firstIncompleteResearchStep,
+  researchResumeTarget,
   flowStepPath,
   isStepTrack,
   nextFlowLessonAfterGame,
@@ -119,5 +120,42 @@ describe("research flow track", () => {
     expect(id(allGames)).toBe("flow-g13");
     // G13 has no stars: done once the post-test is done → replay from the start
     expect(id(allGames, true)).toBe("section-media-ai");
+  });
+});
+
+describe("researchResumeTarget (returning to /lessons in research mode)", () => {
+  const allGames = { g16: 3, "topic-3": 3, g15: 3, "topic-1": 3, "topic-6": 3 };
+
+  it("sends a player who left during the pre-test back to it, whatever their progress", () => {
+    expect(researchResumeTarget({ stars: {} }, { pre: false, post: false })).toEqual({
+      path: "/self-assessment/pre",
+      step: null,
+    });
+    expect(researchResumeTarget({ stars: allGames }, { pre: false, post: false }).path).toBe("/self-assessment/pre");
+  });
+
+  it("sends a player who left during the post-test back to it instead of replaying G13", () => {
+    const target = researchResumeTarget({ stars: allGames, currentStep: "post-test" }, { pre: true, post: false });
+    expect(target).toEqual({ path: "/self-assessment/post", step: null });
+  });
+
+  it("sends a player who left on G13's leaderboard to the post-test", () => {
+    const progress = { stars: allGames, currentStep: "leaderboard", currentLessonId: "flow-g13" };
+    expect(researchResumeTarget(progress, { pre: true, post: false }).path).toBe("/self-assessment/post");
+  });
+
+  it("goes to the course-complete page once the post-test is submitted", () => {
+    const target = researchResumeTarget({ stars: allGames, currentStep: "post-test" }, { pre: true, post: true });
+    expect(target.path).toBe("/lessons/complete");
+  });
+
+  it("otherwise resumes the research track as before", () => {
+    expect(researchResumeTarget({ stars: {} }, { pre: true, post: false })).toEqual({
+      path: "/lessons/section-media-ai/section",
+      step: { kind: "section", id: "section-media-ai" },
+    });
+    expect(researchResumeTarget({ stars: { g16: 3 }, currentStep: "game" }, { pre: true, post: false }).path).toBe(
+      "/lessons/topic-3/game",
+    );
   });
 });

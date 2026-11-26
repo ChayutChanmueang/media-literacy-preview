@@ -137,3 +137,27 @@ export function firstIncompleteResearchStep(stars: Record<string, number> = {}, 
   }
   return steps[0];
 }
+
+/** หน้าแบบประเมินก่อนเรียน (โหมดวิจัย) */
+export const RESEARCH_PRE_TEST_PATH = "/self-assessment/pre";
+
+/**
+ * โหมดวิจัย: กลับเข้ามาที่ /lessons (หน้าแรก/ลิงก์ LINE/รีเฟรช ล้วนพามาที่นี่) แล้วต้องไปไหนต่อ
+ * - ยังไม่ส่งแบบประเมินก่อนเรียน → กลับไปทำก่อน (เดิมข้ามไปเกมเลยถ้าออกกลางแบบประเมิน — ข้อมูลวิจัยหาย)
+ * - เล่น G13 จบแล้ว (currentStep = "post-test" หรือค้างที่กระดานคะแนนของ G13) แต่ยังไม่ส่งแบบประเมินหลังเรียน
+ *   → กลับไปแบบประเมินหลังเรียน (เดิมต้องเล่น G13 ซ้ำ เพราะ G13 ไม่บันทึกดาว)
+ * - ส่งแบบประเมินหลังเรียนแล้วแต่ยังไม่ผ่านหน้าจบ → หน้าจบคอร์ส
+ * - นอกนั้น → resume สเตปที่ค้างในสาย (firstIncompleteResearchStep)
+ */
+export function researchResumeTarget(
+  progress: { stars?: Record<string, number>; currentStep?: string; currentLessonId?: string } | null | undefined,
+  done: { pre: boolean; post: boolean },
+): { path: string; step: FlowStep | null } {
+  if (!done.pre) return { path: RESEARCH_PRE_TEST_PATH, step: null };
+  const finishedLastGame =
+    progress?.currentStep === "post-test" ||
+    (progress?.currentStep === "leaderboard" && progress?.currentLessonId === FLOW_G13_ID);
+  if (finishedLastGame) return { path: done.post ? "/lessons/complete" : FLOW_POST_TEST_PATH, step: null };
+  const step = firstIncompleteResearchStep(progress?.stars || {}, done.post);
+  return { path: flowStepPath(step), step };
+}

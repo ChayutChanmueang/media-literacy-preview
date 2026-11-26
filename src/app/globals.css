@@ -256,6 +256,15 @@ body {
   to { width: 100%; }
 }
 
+/* Button3D cooldownMs: fade from the disabled grey ("Def-def") to the button's own colours — no "to" frame,
+   so each ends on the colour its classes set (primary face #00A3E0 / side #0078A8) */
+@keyframes button3dCooldownFace {
+  from { background-color: #A5A5A5; }
+}
+@keyframes button3dCooldownBase {
+  from { background-color: #7F7F7F; }
+}
+
 /* Default type for bare headings and the shared .btn / .option-item / .select-input = the text styles (07-typography.md); a text-* utility on the element wins */
 h1 {
   font-family: var(--font-sans);

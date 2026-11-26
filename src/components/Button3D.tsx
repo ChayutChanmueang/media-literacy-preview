@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 interface Button3DProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
@@ -9,6 +9,10 @@ interface Button3DProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   onAutoAdvance?: () => void;
   /** Hold the countdown (US-UX-07: while the player is reading/scrolling the explanation) */
   autoAdvancePaused?: boolean;
+  /** Cooldown after mount: the button is disabled while a fill bar runs across its face for this many ms and
+   *  its colours fade from the disabled grey to the active colours, then it becomes pressable.
+   *  Unlike autoAdvanceMs it never presses itself. */
+  cooldownMs?: number;
   /** Grey like disabled but still pressable — e.g. a form that highlights what is missing when pressed.
    *  Announced as unavailable (aria-disabled) while onClick still fires. */
   inactive?: boolean;
@@ -23,8 +27,9 @@ interface Button3DProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 // Sizes are px, not rem: the app's root font-size is 20px.
 export default function Button3D({
   children,
-  disabled,
+  disabled: disabledProp,
   className = "",
+  cooldownMs,
   autoAdvanceMs,
   onAutoAdvance,
   autoAdvancePaused = false,
@@ -33,6 +38,20 @@ export default function Button3D({
   size = "lg",
   ...props
 }: Button3DProps) {
+  // Cooldown runs once, from mount; while it runs the button is disabled (clicks do nothing)
+  const [coolingDown, setCoolingDown] = useState(() => !!cooldownMs && cooldownMs > 0);
+  useEffect(() => {
+    if (!coolingDown) return;
+    const timer = setTimeout(() => setCoolingDown(false), cooldownMs);
+    return () => clearTimeout(timer);
+  }, [coolingDown, cooldownMs]);
+  const disabled = disabledProp || coolingDown;
+  // during the cooldown the colours lerp grey → active (keyframes button3dCooldownFace/Base in globals.css
+  // give only the "from" grey, so the animation ends on the colour the classes set)
+  const lerping = coolingDown && !disabledProp && !inactive;
+  const lerpStyle = (keyframes: string) =>
+    lerping ? { animation: `${keyframes} ${cooldownMs}ms linear both` } : undefined;
+
   const secondary = variant === "secondary";
   const md = size === "md";
   // side = outer − face height (primary 8px, secondary 6px, md 4px); the face's press slide below must match it
@@ -57,7 +76,7 @@ export default function Button3D({
 
   const counting = !!autoAdvanceMs && !disabled && !inactive;
   // grey = Figma "Def-def" colours: disabled (no press) or inactive (grey but still slides when pressed)
-  const grey = disabled || inactive;
+  const grey = (disabled || inactive) && !lerping;
   const pressBase = "transition-opacity duration-0 group-active:opacity-0 group-active:delay-[90ms]";
   const pressFace = `transition-transform duration-[90ms] ease-out ${
     md
@@ -90,6 +109,7 @@ export default function Button3D({
       {...props}
       disabled={disabled}
       aria-disabled={inactive || undefined}
+      aria-busy={coolingDown || undefined}
       className={`group relative block ${outerSize} w-full shrink-0 cursor-pointer disabled:cursor-not-allowed ${className}`}
     >
       {/* Base (the dark "side"): its own layer at the bottom, so pressing never swaps colours mid-frame.
@@ -98,14 +118,16 @@ export default function Button3D({
       <span
         aria-hidden="true"
         className={`absolute inset-x-0 bottom-0 ${faceSize} ${
-          disabled ? "bg-[#7F7F7F]" : `${grey ? "bg-[#7F7F7F]" : baseColour} ${pressBase}`
+          lerping ? baseColour : disabled ? "bg-[#7F7F7F]" : `${grey ? "bg-[#7F7F7F]" : baseColour} ${pressBase}`
         }`}
+        style={lerpStyle("button3dCooldownBase")}
       />
       {/* Face: slides down by the base height (× --gp-s): 8px = gp-h-104 − gp-h-96, secondary 6px = gp-h-64 − gp-h-58 */}
       <span
         className={`absolute inset-x-0 top-0 flex ${faceSize} items-center justify-center overflow-clip ${faceText} ${
           grey ? "bg-[#A5A5A5] text-white" : faceColour
         } ${disabled ? "" : pressFace}`}
+        style={lerpStyle("button3dCooldownFace")}
       >
         {counting && (
           <span
@@ -115,6 +137,14 @@ export default function Button3D({
               animation: `autoAdvanceProgress ${autoAdvanceMs}ms linear forwards`,
               animationPlayState: autoAdvancePaused ? "paused" : "running",
             }}
+          />
+        )}
+        {coolingDown && (
+          <span
+            aria-hidden="true"
+            data-testid="button-cooldown-bar"
+            className="pointer-events-none absolute inset-y-0 left-0 bg-white/35"
+            style={{ animation: `autoAdvanceProgress ${cooldownMs}ms linear forwards` }}
           />
         )}
         <span className="relative">{children}</span>

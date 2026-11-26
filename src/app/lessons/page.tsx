@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { progressService, type UserProgress } from "@/services/progressService";
 import { loggingService } from "@/services/loggingService";
-import { SCAM_FLOW_STEPS, firstIncompleteFlowLesson, firstIncompleteResearchStep, flowStepPath } from "@/lib/flow";
+import { SCAM_FLOW_STEPS, firstIncompleteFlowLesson, flowStepPath, researchResumeTarget } from "@/lib/flow";
 import { selfAssessmentService } from "@/services/selfAssessmentService";
 import { useIsClient } from "@/lib/useIsClient";
 import CustomScrollArea from "@/components/CustomScrollArea";
@@ -305,8 +305,17 @@ export default function LessonSelectorPage() {
 
     // โหมดวิจัย: ไม่มีหน้าเลือกโหมด/โหมดอิสระ/เกมสนุก — เข้าสายโหมดวิจัย (RESEARCH_FLOW_STEPS: การ์ดหัวข้อ + เกม ไม่มีคลิป)
     // อัตโนมัติเสมอ resume จากสเตปที่ค้าง; ด่านสุดท้าย G13 ไม่บันทึกดาว จึงนับว่าผ่านเมื่อทำแบบประเมินหลังเรียนแล้ว
+    // ออกกลางแบบประเมินก่อน/หลังเรียนแล้วกลับเข้ามา → พากลับไปทำแบบประเมินให้เสร็จก่อน (researchResumeTarget)
     if (progressService.getAppMode() === "research") {
-      const step = firstIncompleteResearchStep(currentProgress?.stars || {}, selfAssessmentService.hasCompleted("post"));
+      const { path, step } = researchResumeTarget(currentProgress, {
+        pre: selfAssessmentService.hasCompleted("pre"),
+        post: selfAssessmentService.hasCompleted("post"),
+      });
+      if (!step) {
+        loggingService.logEvent("research_resume", { target: path, current_step: currentProgress?.currentStep });
+        router.replace(path);
+        return;
+      }
       loggingService.logEvent("select_lesson", { lesson_id: step.id, mode: "flow", flow_track: "research" });
       progressService.saveProgress({
         ...currentProgress,

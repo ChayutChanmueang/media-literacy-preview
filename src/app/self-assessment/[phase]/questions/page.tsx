@@ -11,7 +11,7 @@ import { useSelfAssessmentDoneGuard } from "@/lib/useSelfAssessmentDoneGuard";
 import { selfAssessmentItemsFor, type SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
 import Button3D from "@/components/Button3D";
 
-// Figma: Component 72 / Component 66 (2454:8936). Unselected = pastel face on a color edge;
+// Figma: Component 73 / 74 in "Test without stroke" (2632:9374) — no white stroke on the face. Unselected = pastel face on a color edge;
 // selected = solid color face on a darker edge; pressed = face drops 4px over the edge.
 const SCALE = [
   { value: 1, label: ["ไม่เห็นด้วย", "อย่างยิ่ง"], color: "#C81F2A", pale: "#FBE3DE", dark: "#7D141B" },
@@ -134,7 +134,7 @@ export default function SelfAssessmentQuestionsPage() {
                               aria-hidden="true"
                             />
                             <span
-                              className="relative flex aspect-square w-full items-center justify-center rounded-[8px] border-2 border-solid border-white text-[max(20px,6.667cqw)] font-semibold leading-[1.5] text-black group-active:translate-y-[4px] group-active:border-transparent"
+                              className="relative flex aspect-square w-full items-center justify-center rounded-[8px] text-[max(20px,6.667cqw)] font-semibold leading-[1.5] text-black group-active:translate-y-[4px]"
                               style={{ backgroundColor: isSelected ? opt.color : opt.pale }}
                             >
                               {opt.value}

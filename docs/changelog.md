@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-11-26
+
+### Added
+- การ์ดหัวข้อ (`/lessons/<id>/section`, สายโหมดวิจัย): ปุ่ม "ต่อไป" มี cooldown 5 วินาทีตอนเข้าหน้า (`SECTION_CONTINUE_COOLDOWN_MS`) — ปุ่มกดไม่ได้ มีแถบโหลดวิ่งในปุ่ม และสีค่อย ๆ เปลี่ยนจากเทาเป็นสีปุ่มปกติจนเต็มแถบ (prop ใหม่ `cooldownMs` ของ `Button3D`, keyframes `button3dCooldownFace/Base` ใน `globals.css`); กดปุ่มแล้วขึ้น popup "ต้องการไปเล่นเกมต่อเลยหรือไม่?" ใช่ = เข้าเกม / ไม่ = อยู่หน้าเดิม (event `section_card_confirm_open` / `section_card_confirm_cancel`) — ข้อความยังเป็น placeholder
+- `src/components/ConfirmPopup.tsx`: popup ถามใช่/ไม่ ที่ใช้ซ้ำได้ (แยกจาก `SaveScorePopup` ซึ่งตอนนี้เรียก `ConfirmPopup` แทน หน้าตา/การทำงานเหมือนเดิม)
+
+### Fixed
+- โหมดวิจัย: ผู้เล่นที่ออกกลางแบบประเมินก่อน/หลังเรียนแล้วกลับเข้ามา ถูกข้ามแบบประเมินไป (ก่อนเรียน: เข้าเกมเลย ข้อมูลก่อนเรียนไม่ถูกเก็บ; หลังเรียน: ต้องเล่น G13 ซ้ำก่อนถึงแบบประเมินเพราะ G13 ไม่บันทึกดาว) — `/lessons` ตัดสินจุดกลับเข้าผ่าน `researchResumeTarget()` ใน `src/lib/flow.ts`: ยังไม่ส่งแบบประเมินก่อนเรียน → `/self-assessment/pre`; เล่น G13 จบแล้ว (`currentStep` = `post-test` หรือค้างที่กระดานคะแนน G13) แต่ยังไม่ส่งหลังเรียน → `/self-assessment/post`; ส่งหลังเรียนแล้วแต่ยังไม่ผ่านหน้าจบ → `/lessons/complete`; ยิง event `research_resume`
+
+**Bump rationale:** แก้บั๊กแบบประเมินก่อน/หลังเรียนถูกข้ามเมื่อออกแล้วกลับเข้ามา (ข้อมูลวิจัยหาย) และปรับปุ่ม "ต่อไป" ของการ์ดหัวข้อ (cooldown + popup ยืนยัน) — ไม่เปลี่ยน API/schema จึงอัปเดต PATCH จาก `0.30.0` เป็น `0.30.1` ตามที่ผู้ใช้กำหนด
+
 ## [0.30.0] - 2026-11-25
 
 ### Added

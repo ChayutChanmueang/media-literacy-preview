@@ -1,23 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { loggingService } from "@/services/loggingService";
 import { progressService } from "@/services/progressService";
 import ClipTitleCard from "@/components/ClipTitleCard";
 import Button3D from "@/components/Button3D";
+import ConfirmPopup from "@/components/ConfirmPopup";
 import { SECTION_CARDS, flowStepPath, isStepTrack, nextFlowStep } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 
 // การ์ดหัวข้อ (สายโหมดวิจัย RESEARCH_FLOW_STEPS ใน src/lib/flow.ts) — บอกผู้เล่นว่าเข้าหัวข้อใหม่แล้ว
 // และเว้นจังหวะให้ดูคลิป/เนื้อหาบนจอใหญ่ร่วมกัน (เล่นเป็นกลุ่มในวงประชุม จึงไม่มีคลิปในเครื่อง)
 // เลย์เอาต์เดียวกับหน้าชื่อคลิป (intro) ของหน้าคลิป แต่ไม่มี auto-advance — รอผู้เล่นกด "ต่อไป" เอง
+// แล้วถามยืนยันอีกครั้ง (popup) ก่อนเข้าเกม กันกดเลยไปก่อนเนื้อหาบนจอใหญ่จบ
 // PLACEHOLDER: ข้อความ/หน้าตายังไม่ใช่ฉบับจริง
+
+/** ปุ่ม "ต่อไป" เป็นสีเทากดไม่ได้ช่วงนี้ (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ */
+const SECTION_CONTINUE_COOLDOWN_MS = 5000;
+
 export default function SectionCardPage() {
   const params = useParams();
   const router = useRouter();
   const sectionId = params.id as string;
   const card = SECTION_CARDS[sectionId];
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     const session = progressService.getOrCreateSession();
@@ -41,6 +48,17 @@ export default function SectionCardPage() {
     router.push(flowStepPath(next));
   };
 
+  const handleAskConfirm = () => {
+    loggingService.logEvent("section_card_confirm_open", { section_id: sectionId });
+    setConfirmOpen(true);
+  };
+
+  const handleCancelConfirm = () => {
+    loggingService.logEvent("section_card_confirm_cancel", { section_id: sectionId });
+    setConfirmOpen(false);
+  };
+
+  // dev skip ข้ามทั้ง cooldown และ popup
   useDevSkip(handleNext);
 
   return (
@@ -57,8 +75,14 @@ export default function SectionCardPage() {
       </div>
 
       <div className="shrink-0 px-[24px] pb-action-bar pt-[24px]">
-        <Button3D onClick={handleNext}>ต่อไป</Button3D>
+        <Button3D onClick={handleAskConfirm} cooldownMs={SECTION_CONTINUE_COOLDOWN_MS}>
+          ต่อไป
+        </Button3D>
       </div>
+
+      {confirmOpen && (
+        <ConfirmPopup title="ต้องการไปเล่นเกมต่อเลยหรือไม่?" onYes={handleNext} onNo={handleCancelConfirm} />
+      )}
     </div>
   );
 }
