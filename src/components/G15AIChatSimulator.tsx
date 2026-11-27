@@ -13,8 +13,9 @@ import ITEMS from "@/data/g15-chat-items.json";
  * Mock of a generic AI chatbot screen (no real brand). Player taps one of 3
  * suggested questions drawn from the pool; the "AI" thinks, then streams a
  * scripted answer that mirrors what a real assistant would say. The asked chip
- * is replaced by an unseen question so 3 choices stay on screen. After 3 asks the player
- * gets READING_MS to read, then the end page with a button back to the hub.
+ * is replaced by an unseen question so 3 choices stay on screen. After 3 asks a continue button
+ * fills over READING_MS (paused while the player holds/scrolls the chat) and presses itself, or the
+ * player taps it early; then the end page with a button back to the hub.
  * Dev-hub only, not wired into GameShell/lesson flow.
  */
 
@@ -211,14 +212,12 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
     return () => clearTimeout(t);
   }, [stage, revealed, currentId, parsed, asked.length, logEvent, queue]);
 
-  // reading time after the last answer → end page. Counts down only while not
-  // paused; each pause banks the time already spent in readingLeft.
+  // The continue button's auto-advance (Button3D) does the actual countdown; this only tracks the
+  // time left for the pause/resume log — each pause banks the time already spent in readingLeft.
   useEffect(() => {
     if (stage !== "reading" || readingPaused) return;
     const startedAt = performance.now();
-    const t = setTimeout(() => setStage("end"), readingLeft.current);
     return () => {
-      clearTimeout(t);
       readingLeft.current = Math.max(0, readingLeft.current - (performance.now() - startedAt));
     };
   }, [stage, readingPaused]);
@@ -282,6 +281,13 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
 
   const handlePointerDown = () => {
     if (stage === "reading") setHolding(true);
+  };
+
+  // auto = the button's progress fill ran out; otherwise the player tapped it early
+  const handleReadingDone = (auto: boolean) => {
+    if (stage !== "reading") return;
+    logEvent("reading_complete", { game_id: "G15", auto });
+    setStage("end");
   };
 
   const handleAsk = (item: ChatItem) => {
@@ -407,24 +413,24 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
       </SlidePanel>
 
       <SlidePanel open={stage === "reading"}>
-        {/* Mounted only in "reading": the bar's CSS animation starts on mount, so it must mount
-            together with the READING_MS timer — mounted earlier (hidden) it would already be full */}
+        {/* Mounted only in "reading": the button's fill animation and auto-advance timer start on
+            mount — mounted earlier (hidden) they would already be running. Holding/scrolling the chat
+            pauses both; tapping the button goes on right away. */}
         {stage === "reading" && (
-          <div className="px-[24px] gp-pt-20 gp-pb-action-bar flex flex-col gp-gap-12" role="status">
-            <p className="text-center gp-type-button text-[#4B4B4B]">
+          <div className="px-[24px] gp-pt-20 gp-pb-action-bar flex flex-col gp-gap-12">
+            <p className="text-center gp-type-button text-[#4B4B4B]" role="status">
               {readingPaused
                 ? "หยุดเวลาไว้ให้แล้ว อ่านได้ตามสบายค่ะ"
                 : "ถามครบแล้ว ค่อยๆ อ่านคำตอบได้เลยค่ะ (แตะค้างหรือเลื่อนจอเพื่อหยุดเวลา)"}
             </p>
-            <div className="h-2 rounded-full bg-white overflow-hidden" aria-hidden="true">
-              <div
-                className="h-full bg-[#00A3E0] rounded-full"
-                style={{
-                  animation: `g15-reading ${READING_MS}ms linear forwards`,
-                  animationPlayState: readingPaused ? "paused" : "running",
-                }}
-              />
-            </div>
+            <Button3D
+              onClick={() => handleReadingDone(false)}
+              autoAdvanceMs={READING_MS}
+              onAutoAdvance={() => handleReadingDone(true)}
+              autoAdvancePaused={readingPaused}
+            >
+              กดเพื่อไปต่อ
+            </Button3D>
           </div>
         )}
       </SlidePanel>
@@ -432,8 +438,6 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
       {viewerImage && (
         <FullscreenImageViewer src={viewerImage.src} alt={viewerImage.alt} caption={null} onClose={closeViewer} />
       )}
-
-      <style>{`@keyframes g15-reading { from { width: 0% } to { width: 100% } }`}</style>
     </div>
   );
 }
