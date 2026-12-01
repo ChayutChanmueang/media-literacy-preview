@@ -15,7 +15,7 @@ test.describe("Media Literacy Interactive E2E User Journey", () => {
     await expect(page.getByText("โปรดเลือกช่วงอายุท่าน")).toBeVisible();
 
     // 4. Choose an age range, then continue to step 2
-    await page.getByRole("radio", { name: "61 ถึง 69" }).click();
+    await page.getByRole("radio", { name: "60 ถึง 69" }).click();
     await page.getByRole("button", { name: "กดเพื่อไปต่อ" }).click();
 
     // 5. Step 2 (address): pick province / district / subdistrict
