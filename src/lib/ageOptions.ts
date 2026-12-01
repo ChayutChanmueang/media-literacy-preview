@@ -5,7 +5,7 @@ export const AGE_OPTIONS = [
   { value: "50-59", label: "50 ถึง 59" },
   { value: "60-69", label: "60 ถึง 69" },
   { value: "70-79", label: "70 ถึง 79" },
-  { value: "80+", label: "มากกว่าหรือเท่ากับ 80" },
+  { value: "80+", label: "80 ขึ้นไป" },
 ] as const;
 
 export type AgeGroup = (typeof AGE_OPTIONS)[number]["value"];
