@@ -95,7 +95,7 @@ export default function G3AIOrNot({ onFinish, logEvent }) {
       <GameIntro
         containerClassName="bg-white gp-compact"
         title="เอไอ หรือ ของจริง"
-        objective="ดูภาพแล้วช่วยกันสังเกตว่าเป็นภาพถ่ายจริง หรือภาพที่ AI สร้างขึ้น"
+        objective="ดูภาพแล้วช่วยกันสังเกตว่าเป็นภาพถ่ายจริง หรือภาพที่ เอไอ สร้างขึ้น"
         choices="จริง · ปลอม · ไม่แน่ใจ"
         imageSrc="/assets/icons/g3-ai-o-fake.jpg"
         onStart={() => {
@@ -163,10 +163,10 @@ export default function G3AIOrNot({ onFinish, logEvent }) {
             banner={isCurrentCorrect ? 'ถูกต้อง' : selected === 'unsure' ? 'รอบคอบมาก' : 'ไม่ถูกต้อง'}
             heading={
               currentQuestion.isAi
-                ? /* US-GAME-03-R2: บอกชัดว่าปลอมแบบไหน — AI สร้าง หรือ ภาพตัดต่อ */
+                ? /* US-GAME-03-R2: บอกชัดว่าปลอมแบบไหน — เอไอ สร้าง หรือ ภาพตัดต่อ */
                   currentQuestion.category === 'edited'
                   ? 'ทำไมภาพนี้ถึงเป็นภาพตัดต่อ?'
-                  : 'ทำไมภาพนี้ถึงเป็นภาพที่ AI สร้าง?'
+                  : 'ทำไมภาพนี้ถึงเป็นภาพที่ เอไอ สร้าง?'
                 : 'ทำไมภาพนี้เป็นของจริง'
             }
             onReadingChange={setAutoPaused}

@@ -81,7 +81,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "G3",
-    title: "AI หรือ ของจริง",
+    title: "เอไอ หรือ ของจริง",
     lesson: "บทที่ 5 (topic-3)",
     note: "ตรวจ 6 โจทย์ขึ้นไป, จุดสังเกตเฉลย, ป้าย ai_disclosure",
     status: "qa",
@@ -178,16 +178,16 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "GP1",
-    title: "ขอ AI ให้ถูกคำ",
+    title: "ขอ เอไอ ให้ถูกคำ",
     lesson: "ยังไม่ผูกบทเรียน (prototype นอก pipeline G-number)",
-    note: "ลาก/แตะเติมคำสั่งขอภาพจาก AI 4 ช่อง — สอนใช้ AI เชิงบวก + ห้ามใส่ข้อมูลส่วนตัว",
+    note: "ลาก/แตะเติมคำสั่งขอภาพจาก เอไอ 4 ช่อง — สอนใช้ เอไอ เชิงบวก + ห้ามใส่ข้อมูลส่วนตัว",
     status: "prototype",
     component: GP1PromptBuilder,
     designDoc: "docs/gdd/prototype/design-ai-prompt-builder.md",
   },
   {
     id: "GP2",
-    title: "ขอ AI ให้ถูกคำ (ลากลงกล่อง)",
+    title: "ขอ เอไอ ให้ถูกคำ (ลากลงกล่อง)",
     lesson: "ยังไม่ผูกบทเรียน (prototype นอก pipeline G-number)",
     note: "เนื้อหา/เฉลยเดียวกับ GP1 แต่เปลี่ยนกลไก — ลาก/แตะคำที่ใช่ลงกล่องวางคำเดียว ทำซ้ำ 4 รอบ",
     status: "prototype",
@@ -196,9 +196,9 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "G15",
-    title: "ลองถาม AI",
+    title: "ลองถาม เอไอ",
     lesson: "โหมดอิสระ › เกมเพื่อการเรียนรู้ (g15)",
-    note: "จำลองหน้าแชท AI — เลือกถาม 3 เรื่อง (ระยะทาง / รูปต้นไม้ / รูปลอตเตอรี่) ดู AI ตอบ แล้วให้เวลาอ่าน 15 วิ ก่อนหน้าจบ",
+    note: "จำลองหน้าแชท เอไอ — เลือกถาม 3 เรื่อง (ระยะทาง / รูปต้นไม้ / รูปลอตเตอรี่) ดู เอไอ ตอบ แล้วให้เวลาอ่าน 15 วิ ก่อนหน้าจบ",
     status: "qa",
     component: G15AIChatSimulator,
     designDoc: "docs/gdd/design-g15-ai-chat.md",
@@ -216,7 +216,7 @@ const GAMES: GameEntry[] = [
     id: "GP5",
     title: "คลิปจริง หรือ คลิปปลอม",
     lesson: "ยังไม่ผูกบทเรียน (prototype นอก pipeline G-number)",
-    note: "เลย์เอาต์เดียวกับ G3 แต่โจทย์เป็นคลิปวิดีโอ (AI / Deepfake / จริง) 6 คลิปฝังจาก YouTube (ปลอม 3 จริง 3) สลับลำดับทุกรอบ",
+    note: "เลย์เอาต์เดียวกับ G3 แต่โจทย์เป็นคลิปวิดีโอ (เอไอ / Deepfake / จริง) 6 คลิปฝังจาก YouTube (ปลอม 3 จริง 3) สลับลำดับทุกรอบ",
     status: "prototype",
     component: GP5RealOrFakeVideo,
     designDoc: "docs/gdd/prototype/design-gp5-real-or-fake-video.md",
@@ -225,7 +225,7 @@ const GAMES: GameEntry[] = [
     id: "G17",
     title: "โล่กันโกง",
     lesson: "โหมดอิสระ › เกมเพื่อการเรียนรู้ (g17)",
-    note: "เกมเด้งลูกทำลายบล็อก (brick breaker) — ลากแถบรับลูกบอลให้เด้งไปทำลายบล็อก 3 ด่านบนกริด (มีกำแพงทึบด่าน 2–3) แต่ละด่านบล็อกต่อกันเป็นภาพ 1 ภาพจากคลัง G3 จบด่านเฉลยว่าภาพจริง/AI/ตัดต่อ ไม่มีจับเวลา/แพ้",
+    note: "เกมเด้งลูกทำลายบล็อก (brick breaker) — ลากแถบรับลูกบอลให้เด้งไปทำลายบล็อก 3 ด่านบนกริด (มีกำแพงทึบด่าน 2–3) แต่ละด่านบล็อกต่อกันเป็นภาพ 1 ภาพจากคลัง G3 จบด่านเฉลยว่าภาพจริง/เอไอ/ตัดต่อ ไม่มีจับเวลา/แพ้",
     status: "qa",
     component: G17ScamBreaker,
     designDoc: "docs/gdd/design-g17-scam-breaker.md",
@@ -365,7 +365,7 @@ export default function DevGameHubClient() {
                   ))}
                 </div>
                 <p className="text-[22px] text-slate-500 mb-5">
-                  โหมดทดสอบ — ไม่ได้บันทึกดาวหรือความคืบหน้าใดๆ ลงระบบจริง
+                  โหมดทดสอบ — ไม่ได้บันทึกดาวหรือความคืบหน้าใด ๆ ลงระบบจริง
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -397,7 +397,7 @@ export default function DevGameHubClient() {
         <h2 className="text-xl font-bold text-slate-800">หน้ารวมเกมสำหรับทดสอบ</h2>
         <p className="text-sm text-slate-500 mt-1">
           เครื่องมือภายในทีม (US-03-R4) — เข้าเล่นเกมได้ทันทีโดยไม่ต้องผ่านหน้ายินยอม
-          และ<strong>ไม่บันทึกข้อมูลใดๆ ลงระบบจริง</strong> event ทั้งหมดถูก mock ไว้ดูบนหน้าจอเท่านั้น
+          และ<strong>ไม่บันทึกข้อมูลใด ๆ ลงระบบจริง</strong> event ทั้งหมดถูก mock ไว้ดูบนหน้าจอเท่านั้น
         </p>
       </header>
 

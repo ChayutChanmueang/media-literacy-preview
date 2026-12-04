@@ -9,13 +9,14 @@ import RichText from './RichText';
  *
  * ผู้ส่ง/เวลาเลือกแบบ deterministic จาก `seed` (index ของโจทย์)
  * เพื่อให้คงที่ระหว่าง re-render แต่หลากหลายข้ามโจทย์
+ * ถ้าโจทย์ระบุ `sender` (เช่น ข่าวจริงจากหน่วยงาน) จะแสดงชื่อนั้นแทนเบอร์สุ่ม
  */
 
 const SENDERS = ['+66 82 471 9083', '099-274-1550', '081-903-6624', '02-118-4420', '+66 12 345 6789'];
 const TIMES = ['9:30', '10:15', '08:47', '11:02', '11:12'];
 
-export default function NewsMessageView({ claim, seed = 0, className = '' }) {
-  const sender = SENDERS[seed % SENDERS.length];
+export default function NewsMessageView({ claim, sender: senderOverride, seed = 0, className = '' }) {
+  const sender = senderOverride || SENDERS[seed % SENDERS.length];
   const time = TIMES[seed % TIMES.length];
 
   return (
@@ -23,10 +24,11 @@ export default function NewsMessageView({ claim, seed = 0, className = '' }) {
       className={`flex flex-col overflow-hidden rounded-t-[24px] border-2 border-solid border-[#D9D9D9] bg-white shadow-[0px_2px_0px_0px_#D9D9D9] ${className}`}
     >
       {/* แถบผู้ส่ง */}
-      <div className="flex h-[54px] shrink-0 items-center justify-center gap-[8px] border-b-2 border-solid border-[#D9D9D9]">
+      <div className="flex h-[54px] shrink-0 items-center justify-center gap-[8px] border-b-2 border-solid border-[#D9D9D9] px-[16px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/games/chat-avatar.svg" alt="" aria-hidden="true" className="size-[32px] shrink-0" />
-        <span className="text-button text-[#4B4B4B]">{sender}</span>
+        {/* ชื่อหน่วยงานยาว ๆ (เช่น สำนักงานหลักประกันสุขภาพ) บนจอแคบ: ตัดเป็น … แทนการล้นกรอบ */}
+        <span className="min-w-0 truncate text-button text-[#4B4B4B]" title={sender}>{sender}</span>
       </div>
 
       {/* ข้อความที่ถูกแชร์เข้ามา */}

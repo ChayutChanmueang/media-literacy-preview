@@ -38,7 +38,7 @@ export default function SelfAssessmentQuestionsPage() {
   const { phase } = useParams<{ phase: SelfAssessmentPhase }>();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   // Order is random per visit; render it only on the client so SSR and hydration never disagree.
-  // Post adds the program-feedback items (sa-13…sa-15), shuffled in with the rest.
+  // Post adds the program-feedback items (sa2-14…sa2-17), shuffled in with the rest.
   const [statements] = useState(() => shuffle(selfAssessmentItemsFor(phase)));
   const [startedAt] = useState(() => new Date().toISOString());
   // Set on the first submit: blocks a second tap (each submit() is a new submission) and pauses the done-guard.

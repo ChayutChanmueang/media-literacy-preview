@@ -367,7 +367,7 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 **กลุ่ม `self_assessment` — แบบประเมินตนเองก่อน/หลังเรียน** (โหมดวิจัยเท่านั้น; logic เดียวกับ `scripts/export-self-assessment.cjs`: ไม่รวม dev-skip, ใช้ submission แรกต่อ session ต่อ phase — port `longQuery`/`toWide` เป็น TypeScript และ test เทียบผลกับสคริปต์)
 | คอลัมน์ | ความหมาย |
 |---|---|
-| `sa_item_set` | ชุดคำถาม (ปัจจุบัน `sa-v1`) |
+| `sa_item_set` | ชุดคำถาม (ปัจจุบัน `sa-v2` / `sa-v2-post`; ข้อมูลเก่าเป็น `sa-v1` / `sa-v1-post`) |
 | `sa_pre_submitted_at`, `sa_pre_duration_sec`, `sa_pre_total`, `sa_pre_straight_line` | ก่อนเรียน: เวลาส่ง, เวลาที่ใช้, คะแนนรวม, ตอบค่าเดียวกันทุกข้อหรือไม่ |
 | `sa_post_submitted_at`, `sa_post_duration_sec`, `sa_post_total`, `sa_post_straight_line` | หลังเรียน |
 | `sa_diff` | `sa_post_total − sa_pre_total` (ว่างถ้าไม่ครบคู่) |

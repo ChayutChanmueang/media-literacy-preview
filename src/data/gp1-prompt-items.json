@@ -1,7 +1,7 @@
 [
   {
     "id": "prompt-01-good-morning",
-    "character_thought": "วันนี้อยากได้ภาพสวัสดีตอนเช้าสวยๆ ไปแชร์ในไลน์กลุ่มครอบครัว",
+    "character_thought": "วันนี้อยากได้ภาพสวัสดีตอนเช้าสวย ๆ ไปแชร์ในไลน์กลุ่มครอบครัว",
     "prompt_template": "สร้างภาพบรรยากาศ {slot1} มี {slot2} พร้อมข้อความอวยพรว่า \"{slot3}\" ลงท้ายด้วย \"{slot4}\"",
     "slots": [
       {
@@ -11,7 +11,7 @@
         "choices": [
           { "text": "เช้าสดใส อบอุ่น", "type": "correct" },
           { "text": "มืดมัว น่ากลัว", "type": "wrong_context" },
-          { "text": "หน้าตาเหมือนดาราคนนี้จริงๆ", "type": "sensitive_pii", "category": "real-person-likeness" }
+          { "text": "หน้าตาเหมือนดาราคนนี้จริง ๆ", "type": "sensitive_pii", "category": "real-person-likeness" }
         ]
       },
       {
@@ -48,6 +48,6 @@
     "result_asset": "/images/gproto/good-morning-result.png",
     "result_caption": "สวัสดีตอนเช้า ขอให้มีความสุขทั้งวันนะคะ — จากยาย ด้วยความคิดถึง",
     "ai_disclosure": true,
-    "safety_tip": "ไม่บอกข้อมูลส่วนตัว เช่น เลขบัตร ที่อยู่ เบอร์โทร หรือหน้าคนจริง กับ AI นะคะ"
+    "safety_tip": "ไม่บอกข้อมูลส่วนตัว เช่น เลขบัตร ที่อยู่ เบอร์โทร หรือหน้าคนจริง กับ เอไอ นะคะ"
   }
 ]

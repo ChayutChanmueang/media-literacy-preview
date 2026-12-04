@@ -77,7 +77,7 @@ const youtubeSrc = (id: string) =>
   "&playsinline=1&controls=0&rel=0&modestbranding=1&enablejsapi=1";
 
 const HEADING: Record<Category, string> = {
-  ai: "ทำไมคลิปนี้ถึงเป็นคลิปที่ AI สร้าง?",
+  ai: "ทำไมคลิปนี้ถึงเป็นคลิปที่ เอไอ สร้าง?",
   deepfake: "ทำไมคลิปนี้ถึงเป็นคลิปปลอมหน้า-เสียง (Deepfake)?",
   edited: "ทำไมคลิปนี้ถึงเป็นคลิปตัดต่อ?",
   real: "ทำไมคลิปนี้เป็นของจริง",
@@ -165,7 +165,7 @@ export default function GP5RealOrFakeVideo({ onFinish, logEvent }: Props) {
       <GameIntro
         containerClassName="bg-white gp-compact"
         title="คลิปจริง หรือ คลิปปลอม"
-        objective="ดูคลิปวิดีโอแล้วช่วยกันสังเกตว่าเป็นคลิปที่ถ่ายจริง หรือคลิปที่ AI สร้าง/ปลอมหน้าและเสียงขึ้นมา"
+        objective="ดูคลิปวิดีโอแล้วช่วยกันสังเกตว่าเป็นคลิปที่ถ่ายจริง หรือคลิปที่ เอไอ สร้าง/ปลอมหน้าและเสียงขึ้นมา"
         choices="จริง · ปลอม · ไม่แน่ใจ"
         icon={Clapperboard}
         onStart={() => {

@@ -187,7 +187,7 @@ export default function G4ShareOrNot({ onFinish, logEvent }: Props) {
           {/* AI disclosure badge — shows once real assets set ai_disclosure=true */}
           {item.ai_disclosure && (
             <div className="absolute top-3 left-3 bg-[rgba(15,23,42,0.85)] text-white px-3 py-1.5 rounded-[var(--radius-pill)] gp-type-caption border border-white/20">
-              ⚠️ สื่อนี้สร้างโดย AI เพื่อการเรียนรู้
+              ⚠️ สื่อนี้สร้างโดย เอไอ เพื่อการเรียนรู้
             </div>
           )}
         </div>

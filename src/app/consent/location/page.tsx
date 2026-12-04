@@ -13,7 +13,7 @@ import Button3D from "@/components/Button3D";
 import CustomScrollArea from "@/components/CustomScrollArea";
 import { LIST_SCROLL_TRACK_CLASS, PAGE_SCROLL_TRACK_CLASS, SCROLL_THUMB_CLASS } from "@/lib/scrollbarStyles";
 
-// US-CF-23: จังหวัด "อื่นๆ" (เผื่อผู้เล่นจังหวัดอื่น) — ไม่ต้องเลือกอำเภอ/ตำบลต่อ
+// US-CF-23: จังหวัด "อื่น ๆ" (เผื่อผู้เล่นจังหวัดอื่น) — ไม่ต้องเลือกอำเภอ/ตำบลต่อ
 const OTHER_PROVINCE = "อื่น ๆ";
 const subscribeNoop = () => () => {};
 

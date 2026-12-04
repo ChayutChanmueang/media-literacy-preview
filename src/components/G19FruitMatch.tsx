@@ -1115,7 +1115,7 @@ export default function G19FruitMatch({ onFinish, logEvent, resultPopupCovered =
       <GameIntro
         containerClassName="bg-white gp-compact"
         title="เรียงผลไม้"
-        objective="ลากผลไม้สลับกับช่องข้างๆ ให้ผลไม้ชนิดเดียวกันติดกัน 3 ผลขึ้นไป"
+        objective="ลากผลไม้สลับกับช่องข้าง ๆ ให้ผลไม้ชนิดเดียวกันติดกัน 3 ผลขึ้นไป"
         choices={`สลับได้ ${MOVES_PER_RUN} ครั้ง ไม่จับเวลา`}
         imageSrc="/assets/icons/g19-fruit-match.png"
         onStart={() => {

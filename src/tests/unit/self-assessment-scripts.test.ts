@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import ITEMS from "@/data/self-assessment-items.json";
+import ITEMS from "@/data/self-assessment-items-v1.json";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(__dirname, "../../..");

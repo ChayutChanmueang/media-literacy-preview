@@ -95,8 +95,8 @@ export default function G15AIChatSimulator(props: Props) {
     return (
       <GameIntro
         containerClassName="bg-white gp-compact"
-        title="ลองถาม AI"
-        objective="เลือกคำถามที่อยากรู้ แล้วดูว่า AI ตอบอย่างไร เรียนรู้ว่า AI ช่วยอะไรได้ และต้องระวังอะไรบ้าง"
+        title="ลองถาม เอไอ"
+        objective="เลือกคำถามที่อยากรู้ แล้วดูว่า เอไอ ตอบอย่างไร เรียนรู้ว่า เอไอ ช่วยอะไรได้ และต้องระวังอะไรบ้าง"
         choices="เลือกถาม 3 เรื่อง"
         imageSrc="/assets/icons/g15-ask-ai.png"
         onStart={() => {
@@ -314,7 +314,7 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
   if (stage === "end") {
     return (
       <div className="gp-compact flex min-h-0 flex-1 flex-col bg-white">
-        <GameSolutionCard tone="correct" banner="ถามครบแล้ว" heading="สิ่งที่ได้เรียนรู้จาก AI">
+        <GameSolutionCard tone="correct" banner="ถามครบแล้ว" heading="สิ่งที่ได้เรียนรู้จาก เอไอ">
           <ul className="flex flex-col gp-gap-12">
             {asked.map((id) => {
               const item = POOL.find((i) => i.id === id);
@@ -349,7 +349,7 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
       />
       {/* Header — generic chatbot name, no real brand. Figma caption is 18px; 20px here per the AGENT.md minimum. */}
       <p className="shrink-0 gp-pt-40 gp-pb-12 px-[24px] text-center gp-type-body">
-        <span className="text-[#4B4B4B]">AI ผู้ช่วยแอป</span> <span className="text-[#A5A5A5]">AI (จำลอง)</span>
+        <span className="text-[#4B4B4B]">เอไอ ผู้ช่วยแอป</span> <span className="text-[#A5A5A5]">เอไอ (จำลอง)</span>
       </p>
 
       {/* Conversation */}
@@ -421,7 +421,7 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
             <p className="text-center gp-type-button text-[#4B4B4B]" role="status">
               {readingPaused
                 ? "หยุดเวลาไว้ให้แล้ว อ่านได้ตามสบายค่ะ"
-                : "ถามครบแล้ว ค่อยๆ อ่านคำตอบได้เลยค่ะ (แตะค้างหรือเลื่อนจอเพื่อหยุดเวลา)"}
+                : "ถามครบแล้ว ค่อย ๆ อ่านคำตอบได้เลยค่ะ (แตะค้างหรือเลื่อนจอเพื่อหยุดเวลา)"}
             </p>
             <Button3D
               onClick={() => handleReadingDone(false)}

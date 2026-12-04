@@ -98,11 +98,11 @@
   {
     "id": "g13-good-009",
     "type": "good",
-    "label": "รู้เท่าทัน AI 🤖",
+    "label": "รู้เท่าทัน เอไอ 🤖",
     "color": "sodacream",
     "icon": "✓",
     "category": "good-ai",
-    "feedback_catch": "ดี! รู้จัก AI ไว้ไม่ต้องกลัว",
+    "feedback_catch": "ดี! รู้จัก เอไอ ไว้ไม่ต้องกลัว",
     "feedback_miss": "ไม่เป็นไร โอกาสหน้ามีอีก",
     "special": null,
     "ai_disclosure": false

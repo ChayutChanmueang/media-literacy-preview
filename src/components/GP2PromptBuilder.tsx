@@ -72,11 +72,11 @@ const shuffle = <T,>(list: T[]): T[] => {
 // บวกหมวดใหม่เฉพาะเกมนี้ (real-person-likeness, full-name-phone)
 const CATEGORY_EXPLAIN: Record<string, string> = {
   "real-person-likeness":
-    "ถ้าขอให้ AI สร้างภาพหน้าคนจริงโดยไม่ได้รับอนุญาต อาจถูกนำไปใช้ปลอมแปลงหรือสร้างความเข้าใจผิดได้ ลองใช้คำอธิบายทั่วไปแทน เช่น บรรยากาศหรืออารมณ์ของภาพ",
+    "ถ้าขอให้ เอไอ สร้างภาพหน้าคนจริงโดยไม่ได้รับอนุญาต อาจถูกนำไปใช้ปลอมแปลงหรือสร้างความเข้าใจผิดได้ ลองใช้คำอธิบายทั่วไปแทน เช่น บรรยากาศหรืออารมณ์ของภาพ",
   "national-id":
-    "เลขบัตรประชาชนเป็นข้อมูลส่วนตัวสำคัญ ถ้าพิมพ์บอก AI อาจถูกเก็บไว้หรือหลุดออกไปได้ ไม่ควรใส่ในคำสั่งเด็ดขาด",
+    "เลขบัตรประชาชนเป็นข้อมูลส่วนตัวสำคัญ ถ้าพิมพ์บอก เอไอ อาจถูกเก็บไว้หรือหลุดออกไปได้ ไม่ควรใส่ในคำสั่งเด็ดขาด",
   "home-address":
-    "ที่อยู่บ้านบอกตำแหน่งที่คุณอยู่จริง หากข้อมูลหลุดไปอาจเป็นอันตรายต่อความปลอดภัย ไม่ควรใส่ในคำสั่ง AI",
+    "ที่อยู่บ้านบอกตำแหน่งที่คุณอยู่จริง หากข้อมูลหลุดไปอาจเป็นอันตรายต่อความปลอดภัย ไม่ควรใส่ในคำสั่ง เอไอ",
   "full-name-phone":
     "ชื่อ-นามสกุลจริงและเบอร์โทรศัพท์ทำให้คนอื่นติดต่อหรือสวมรอยเป็นคุณได้ ควรใช้คำเรียกทั่วไปแทน เช่น \"ยาย\" หรือ \"คุณย่า\"",
 };
@@ -310,7 +310,7 @@ export default function GP2PromptBuilder({ onFinish, logEvent }: Props) {
       <div className="flex flex-col flex-1 min-h-0 justify-between screen-container">
         <div className="scroll-region flex flex-col gap-4">
           <h2 className="text-center text-[clamp(18px,5vw,24px)] font-bold text-[var(--primary-dark)]">
-            ✨ AI สร้างภาพให้แล้ว!
+            ✨ เอไอ สร้างภาพให้แล้ว!
           </h2>
 
           <div className="relative w-full aspect-[4/3] rounded-[var(--radius-lg)] overflow-hidden border-[3px] border-[var(--border)] shadow-[var(--shadow-md)] flex flex-col items-center justify-center gap-2 bg-[var(--primary-light)] p-4 text-center">
@@ -324,7 +324,7 @@ export default function GP2PromptBuilder({ onFinish, logEvent }: Props) {
             {item.ai_disclosure && (
               <div className="absolute top-3 left-3 bg-[rgba(15,23,42,0.85)] text-white px-3 py-1.5 rounded-[var(--radius-pill)] text-[clamp(12px,3.5vw,16px)] font-bold border border-white/20 flex items-center gap-1">
                 <AlertTriangle size={16} />
-                <span>ภาพนี้สร้างโดย AI เพื่อการเรียนรู้</span>
+                <span>ภาพนี้สร้างโดย เอไอ เพื่อการเรียนรู้</span>
               </div>
             )}
           </div>
@@ -381,7 +381,7 @@ export default function GP2PromptBuilder({ onFinish, logEvent }: Props) {
         {/* Simulated AI app screen — single drop area per round */}
         <div className="premium-card bg-[var(--bg-card)] p-4">
           <p className="text-[clamp(12px,3.5vw,16px)] text-[var(--text-secondary)] font-bold mb-2">
-            📱 แอป AI (จำลอง)
+            📱 แอป เอไอ (จำลอง)
           </p>
           <p className="text-[clamp(15px,4.2vw,20px)] font-bold text-[var(--text-primary)] mb-3">
             {currentSlot.label}
@@ -501,7 +501,7 @@ export default function GP2PromptBuilder({ onFinish, logEvent }: Props) {
             </div>
             <p className="text-[clamp(15px,4.2vw,20px)] text-[var(--text-primary)] leading-relaxed mb-4">
               {(activeTeach.category && CATEGORY_EXPLAIN[activeTeach.category]) ||
-                "ข้อมูลนี้เป็นข้อมูลส่วนตัวที่ไม่ควรบอก AI นะคะ"}
+                "ข้อมูลนี้เป็นข้อมูลส่วนตัวที่ไม่ควรบอก เอไอ นะคะ"}
             </p>
             <button
               onClick={() => setActiveTeach(null)}

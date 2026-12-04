@@ -175,7 +175,7 @@ const LEARNING_GAMES = [
   { id: "topic-1", icon: "/assets/icons/g1-right-o-wrong.jpg", label: "เกมจริงหรือมั่ว" },
   { id: "topic-6", icon: "/assets/icons/g6-line-sim.jpg", label: "เกมจำลองแชทไลน์" },
   { id: "topic-3", icon: "/assets/icons/g3-ai-o-fake.jpg", label: "เอไอ หรือ ของจริง" },
-  { id: "g15", icon: "/assets/icons/g15-ask-ai.png", label: "ลองถาม AI" },
+  { id: "g15", icon: "/assets/icons/g15-ask-ai.png", label: "ลองถาม เอไอ" },
   { id: "g16", icon: "/assets/icons/g16-posting.png", label: "คิดก่อนโพสต์" },
   { id: "g17", icon: "/assets/icons/g17-breaker.png", label: "โล่กันโกง" },
 ];
@@ -238,7 +238,7 @@ function VideoCard({
       >
         {/* ภาพปกชิดขอบขวา/บน/ล่างของการ์ด (มุมโค้งตามการ์ด) กว้าง 36% จางจากซ้ายเข้าหาสีพื้นตามภาพอ้างอิง
             ช่วงจาง = 40% แรกของภาพ (~45px บนจอ 390) — ข้อความกินเข้าไปแค่ 16px แรกที่ยังแทบโปร่งใส
-            คลิปทุกตัวตอนนี้เป็นแนวตั้ง: ภาพปก YouTube (hqdefault 4:3) มีภาพจริงแค่แถบกลาง 9:16 ข้างๆ เป็นภาพเบลอสีเข้ม
+            คลิปทุกตัวตอนนี้เป็นแนวตั้ง: ภาพปก YouTube (hqdefault 4:3) มีภาพจริงแค่แถบกลาง 9:16 ข้าง ๆ เป็นภาพเบลอสีเข้ม
             (คลิปแนวนอนในอนาคตจะถูกตัดซ้าย/ขวา — ใส่ field "thumbnail" ใน videos.json เป็นภาพแนวตั้งแทน) */}
         <div
           className="absolute inset-y-0 right-0 w-[36%] overflow-hidden"
@@ -349,7 +349,7 @@ function LessonSelector() {
   const [progress, setProgress] = useState<UserProgress>(() => progressService.getProgress());
   const [leaderboardPickerOpen, setLeaderboardPickerOpen] = useState(false);
   // เคยเลือกโหมดอิสระค้างไว้ → กลับเข้าหน้าหมวดหมู่เลย ไม่ต้องเลือกโหมดซ้ำ
-  // ?view=videos (ปุ่ม "กลับ" บนหน้าคลิปโหมดอิสระ) → เปิดหน้ารายการวิดีโอตรงๆ
+  // ?view=videos (ปุ่ม "กลับ" บนหน้าคลิปโหมดอิสระ) → เปิดหน้ารายการวิดีโอตรง ๆ
   // ต้องใช้ useSearchParams ไม่ใช่ window.location: ตอน render แรกหลัง router.push URL ของเบราว์เซอร์ยังเป็นหน้าเดิม
   // (component นี้ render ฝั่ง client เท่านั้น จึงไม่ทำให้ prerender ต้องมี Suspense)
   const viewParam = useSearchParams().get("view");
@@ -379,7 +379,7 @@ function LessonSelector() {
     router.push(`/lessons/${lessonId}/video`);
   };
 
-  // โหมดอิสระ (เกมเพื่อการเรียนรู้): เข้าเกมตรงๆ ไม่ผ่านหน้าคลิปนำก่อน
+  // โหมดอิสระ (เกมเพื่อการเรียนรู้): เข้าเกมตรง ๆ ไม่ผ่านหน้าคลิปนำก่อน
   const handleLearningGameClick = (lessonId: string) => {
     loggingService.logEvent("select_lesson", { lesson_id: lessonId, mode: "manual" });
     const updatedProgress: UserProgress = {

@@ -16,7 +16,7 @@ const VIDEO_MAP = {
   },
   'topic-3': {
     videoId: 'ZXQeMwJcWFg', // Requested YouTube Shorts video
-    title: 'เท่าทันภัยภาพและเสียงสังเคราะห์จาก AI',
+    title: 'เท่าทันภัยภาพและเสียงสังเคราะห์จาก เอไอ',
     lessonNum: 'บทที่ 3'
   }
 };

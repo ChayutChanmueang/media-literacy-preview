@@ -23,7 +23,7 @@ export default function LessonCompletePage() {
 
   const handleBackHome = () => {
     // โหมดวิจัย: ไม่มีหน้าหมวดหมู่ "/lessons" ให้กลับ (เข้าไปจะเจอ auto-redirect เข้าบทเรียนซ้ำ)
-    // จึงกลับไปหน้าแรกของแอปแทน ต่างจากโหมดปกติที่ "/lessons" คือหน้าหลักจริงๆ
+    // จึงกลับไปหน้าแรกของแอปแทน ต่างจากโหมดปกติที่ "/lessons" คือหน้าหลักจริง ๆ
     const isResearch = progressService.getAppMode() === "research";
     const progress = progressService.getProgress();
     progressService.saveProgress({

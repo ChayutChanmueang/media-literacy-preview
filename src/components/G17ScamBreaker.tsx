@@ -233,7 +233,7 @@ const ITEM_TYPES = Object.keys(ITEM_INFO) as ItemType[];
 
 // level-clear verdict — icon + words, never colour alone
 const VERDICTS = {
-  ai: { label: "ภาพนี้สร้างด้วย AI", icon: Bot, boxClass: "border-[#FECACA] bg-[#FEF2F2]", textClass: "text-[#991B1B]" },
+  ai: { label: "ภาพนี้สร้างด้วย เอไอ", icon: Bot, boxClass: "border-[#FECACA] bg-[#FEF2F2]", textClass: "text-[#991B1B]" },
   edited: { label: "ภาพนี้เป็นภาพตัดต่อ", icon: Scissors, boxClass: "border-[#FECACA] bg-[#FEF2F2]", textClass: "text-[#991B1B]" },
   real: { label: "ภาพนี้เป็นภาพถ่ายจริง", icon: Camera, boxClass: "border-[#BBF7D0] bg-[#F0FDF4]", textClass: "text-[#166534]" },
 };
@@ -1326,7 +1326,7 @@ export default function G17ScamBreaker({ onFinish, logEvent }: Props) {
       <GameIntro
         containerClassName="bg-white gp-compact"
         title="โล่กันโกง"
-        objective="ลากแถบด้านล่างไปซ้าย-ขวา รับโล่ให้เด้งไปทำลายกล่องภาพให้หมด แล้วมาดูกันว่าภาพนั้นเป็นภาพจริงหรือภาพ AI"
+        objective="ลากแถบด้านล่างไปซ้าย-ขวา รับโล่ให้เด้งไปทำลายกล่องภาพให้หมด แล้วมาดูกันว่าภาพนั้นเป็นภาพจริงหรือภาพ เอไอ"
         choices="ของช่วย: 🪄 โล่แยกเป็น 3 อัน · 🍄 โล่ใหญ่ขึ้น · 🐢 โล่ช้าลง · ↔️ แถบรับยาวขึ้น"
         imageSrc="/assets/icons/g17-breaker.png"
         onStart={() => {

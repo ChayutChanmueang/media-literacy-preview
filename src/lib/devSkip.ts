@@ -6,10 +6,14 @@ export const DEV_SKIP_ENABLED =
   process.env.NODE_ENV === "development" ||
   process.env.NEXT_PUBLIC_ENABLE_DEV_HUB === "true";
 
-let current: (() => void) | null = null;
+/** `direct`: go straight to the next step, without in-between popups (the research staff skip asks for this). */
+export type SkipOptions = { direct?: boolean };
+type SkipHandler = (options?: SkipOptions) => void;
+
+let current: SkipHandler | null = null;
 const listeners = new Set<() => void>();
 
-const setHandler = (handler: (() => void) | null) => {
+const setHandler = (handler: SkipHandler | null) => {
   current = handler;
   listeners.forEach((notify) => notify());
 };
@@ -21,17 +25,18 @@ const subscribe = (notify: () => void) => {
   };
 };
 
-/** Register what the header's dev "skip" button does on this page (usually: go to the next step). */
-export function useDevSkip(handler: () => void) {
+/** Register what "skip" does on this page (usually: go to the next step) — the dev header button and the research staff skip. */
+export function useDevSkip(handler: SkipHandler) {
   const handlerRef = useRef(handler);
 
   useEffect(() => {
     handlerRef.current = handler;
   });
 
+  // Registered in every build: the dev header button is still gated by DEV_SKIP_ENABLED, but the research-mode
+  // staff "ข้ามขั้นตอนนี้" in the ☰ drawer (AppLayout) runs the same handler in production too.
   useEffect(() => {
-    if (!DEV_SKIP_ENABLED) return;
-    const run = () => handlerRef.current();
+    const run: SkipHandler = (options) => handlerRef.current(options);
     setHandler(run);
     return () => {
       if (current === run) setHandler(null);

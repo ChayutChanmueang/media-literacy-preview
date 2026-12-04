@@ -1,4 +1,6 @@
 import ITEMS from "@/data/self-assessment-items.json";
+// Frozen copy of the retired sa-v1 / sa-v1-post wording — only to validate submissions sent with those sets.
+import ITEMS_V1 from "@/data/self-assessment-items-v1.json";
 
 export const SELF_ASSESSMENT_PHASES = {
   pre: { title: "แบบทดสอบก่อนเรียน" },
@@ -7,25 +9,31 @@ export const SELF_ASSESSMENT_PHASES = {
 
 export type SelfAssessmentPhase = keyof typeof SELF_ASSESSMENT_PHASES;
 
-/** Items shown in a phase: the pre-test skips the `postOnly` items (program feedback, sa-13…sa-15). */
-export const selfAssessmentItemsFor = (phase: SelfAssessmentPhase) =>
-  phase === "pre" ? ITEMS.filter((item) => !item.postOnly) : ITEMS;
+type Item = { id: string; text: string; postOnly?: boolean };
+const forPhase = (items: Item[], phase: SelfAssessmentPhase): Item[] =>
+  phase === "pre" ? items.filter((item) => !item.postOnly) : items;
+const idsOf = (items: readonly Item[]) => items.map((item) => item.id);
+
+/** Items shown in a phase: the pre-test skips the `postOnly` items (program feedback, sa2-14…sa2-17). */
+export const selfAssessmentItemsFor = (phase: SelfAssessmentPhase) => forPhase(ITEMS, phase);
 
 /**
- * Item set each phase submits. Pre = the 12 shared items (sa-v1); post = those 12 plus the postOnly items
- * (sa-v1-post, 15). Change these whenever src/data/self-assessment-items.json changes (text, items added
+ * Item set each phase submits. Pre = the 13 shared items (sa-v2); post = those 13 plus the postOnly items
+ * (sa-v2-post, 17). Change these whenever src/data/self-assessment-items.json changes (text, items added
  * or removed), and add matching rows to self_assessment_item_sets / self_assessment_items.
  */
 export const SELF_ASSESSMENT_ITEM_SET_BY_PHASE: Readonly<Record<SelfAssessmentPhase, string>> = {
-  pre: "sa-v1",
-  post: "sa-v1-post",
+  pre: "sa-v2",
+  post: "sa-v2-post",
 };
 
 /** Item ids of every set the server still accepts — keep old sets so queued offline submissions still save
- *  (posts queued before sa-v1-post existed were sent as sa-v1). */
+ *  (posts queued before sa-v1-post existed were sent as sa-v1; anything queued before sa-v2 uses sa-v1*). */
 export const SELF_ASSESSMENT_ITEM_SETS: Readonly<Record<string, readonly string[]>> = {
-  "sa-v1": selfAssessmentItemsFor("pre").map((item) => item.id),
-  "sa-v1-post": selfAssessmentItemsFor("post").map((item) => item.id),
+  "sa-v1": idsOf(forPhase(ITEMS_V1, "pre")),
+  "sa-v1-post": idsOf(forPhase(ITEMS_V1, "post")),
+  "sa-v2": idsOf(selfAssessmentItemsFor("pre")),
+  "sa-v2-post": idsOf(selfAssessmentItemsFor("post")),
 };
 
 export const isSelfAssessmentPhase = (value: unknown): value is SelfAssessmentPhase =>

@@ -65,8 +65,8 @@ async function mockApi(page: Page, onSubmit?: (route: Route, body: SubmissionBod
 }
 
 /** Answers every statement with 4 and returns the item ids in on-screen order.
- *  Pre shows 12 statements (sa-v1); post shows 15 (sa-v1-post adds sa-13…sa-15). */
-async function answerAll(page: Page, count = 12) {
+ *  Pre shows 13 statements (sa-v2); post shows 17 (sa-v2-post adds sa2-14…sa2-17). */
+async function answerAll(page: Page, count = 13) {
   const groups = page.getByRole("radiogroup");
   await expect(groups).toHaveCount(count);
   const order = await groups.evaluateAll((els) => els.map((el) => el.getAttribute("aria-labelledby")!.replace(/-text$/, "")));
@@ -91,7 +91,7 @@ test.describe("Research pre/post self-assessment", () => {
 
     expect(body.phase).toBe("pre");
     expect(Object.keys(body.answers).sort()).toEqual([...order].sort());
-    expect(Object.keys(body.answers).every((id) => /^sa-\d{2}$/.test(id))).toBe(true);
+    expect(Object.keys(body.answers).every((id) => /^sa2-\d{2}$/.test(id))).toBe(true);
     expect(Object.values(body.answers).every((v) => v === 4)).toBe(true);
     expect(body.item_order).toEqual(order);
     expect(body.is_dev_skip).toBe(false);
@@ -144,11 +144,11 @@ test.describe("Research pre/post self-assessment", () => {
     await addSession(context);
     await mockApi(page);
     await page.goto("/self-assessment/post/questions");
-    const order = await answerAll(page, 15);
-    expect(order).toEqual(expect.arrayContaining(["sa-13", "sa-14", "sa-15"]));
+    const order = await answerAll(page, 17);
+    expect(order).toEqual(expect.arrayContaining(["sa2-14", "sa2-15", "sa2-16", "sa2-17"]));
     const request = page.waitForRequest((r) => r.url().includes("/api/self-assessment") && r.method() === "POST");
     await page.getByRole("button", { name: "ต่อไป" }).click();
-    expect((await request).postDataJSON()).toMatchObject({ phase: "post", item_set: "sa-v1-post", item_order: order });
+    expect((await request).postDataJSON()).toMatchObject({ phase: "post", item_set: "sa-v2-post", item_order: order });
     await expect(page).toHaveURL(/\/self-assessment\/post\/complete$/);
 
     await page.goto("/self-assessment/post");

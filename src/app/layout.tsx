@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import AppLayout from "@/components/AppLayout";
 import AudioProvider from "@/components/AudioProvider";
+import ThaiWordJoiner from "@/components/ThaiWordJoiner";
 import { DEV_APP_MODE_COOKIE, getServerAppMode } from "@/lib/appMode";
 import { notoLoopedThai } from "@/lib/fonts";
 
@@ -74,6 +75,8 @@ export default async function RootLayout({
       <body className="min-h-full flex justify-center bg-[#f8fafc]">
         {/* ระบบเสียงกลางระบบเดียว (docs/software/11) — mount ครั้งเดียว อยู่ข้ามทุก route */}
         <AudioProvider />
+        {/* กันคำประสมภาษาไทยถูกตัดขึ้นบรรทัดใหม่กลางคำ (ผู้ | อื่น) ทุกหน้า — src/lib/thaiWordJoin.ts */}
+        <ThaiWordJoiner />
         <AppLayout initialTheme={theme} appMode={getServerAppMode(cookieStore.get(DEV_APP_MODE_COOKIE)?.value)}>
           {children}
         </AppLayout>

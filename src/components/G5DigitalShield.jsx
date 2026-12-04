@@ -408,7 +408,7 @@ export default function G5DigitalShield({ onFinish, logEvent }) {
           </div>
 
           <button
-            onClick={() => handleSpeak("บทเรียนนี้ให้ผู้เรียนสังเกตและแตะข้อความที่ค่อยๆ ร่วงหล่นลงมาเพื่อสะกัดสแกมเมอร์ ด้วยการเปิดเกราะกำบังโล่กู้ชีพ")}
+            onClick={() => handleSpeak("บทเรียนนี้ให้ผู้เรียนสังเกตและแตะข้อความที่ค่อย ๆ ร่วงหล่นลงมาเพื่อสะกัดสแกมเมอร์ ด้วยการเปิดเกราะกำบังโล่กู้ชีพ")}
             className={`px-3 py-2 rounded-[var(--radius-pill)] border border-[var(--border)] text-[var(--text-secondary)] cursor-pointer gp-type-button flex items-center gap-1 ${speaking ? 'bg-[var(--primary-light)]' : 'bg-[#f8fafc]'}`}
           >
             {speaking ? <VolumeX size={16} /> : <Volume2 size={16} />}

@@ -13,7 +13,7 @@ import { readCounts, readDbFacts, type Queryable } from "@/lib/export/queries";
 import { DATASETS } from "@/lib/export/registry";
 import { buildReadme, datasetAvailability, dbMatchesMode, ExportError, runExport } from "@/lib/export/run";
 import { dataExportRequestSchema, type DataExportRequest } from "@/lib/validations";
-import ITEMS from "@/data/self-assessment-items.json";
+import ITEMS from "@/data/self-assessment-items-v1.json";
 import { authorizeExporter } from "../../../supabase/functions/ml_functions/auth";
 
 const require = createRequire(import.meta.url);

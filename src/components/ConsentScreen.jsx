@@ -185,7 +185,7 @@ export default function ConsentScreen({ session, onSave }) {
           ยินดีต้อนรับสู่วิชาเรียนรู้เท่าทันสื่อ
         </h2>
         <p className="text-lead text-center mb-2 text-[18px]">
-          กรุณากรอกข้อมูลสั้นๆ ด้านล่างเพื่อเริ่มกิจกรรม
+          กรุณากรอกข้อมูลสั้น ๆ ด้านล่างเพื่อเริ่มกิจกรรม
         </p>
 
         {/* 1. Age Range Selection */}

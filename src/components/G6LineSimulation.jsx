@@ -29,8 +29,9 @@ const RESPONSES = {
   }
 };
 
-const CYBER_POLICE = { hotlineNumber: '1441', hotlineLabel: 'ตำรวจไซเบอร์' };
-const FDA_HOTLINE = { hotlineNumber: '1556', hotlineLabel: 'สายด่วน อย.' };
+// ลิงก์ท้ายการ์ดเฉลยเปิดเว็บไซต์ทางการของหน่วยงาน (แท็บใหม่) — เบอร์สายด่วนยังแสดงเป็นข้อความประกอบ
+const CYBER_POLICE = { hotlineNumber: '1441', hotlineLabel: 'ตำรวจไซเบอร์', hotlineUrl: 'https://www.thaipoliceonline.go.th/' };
+const FDA_HOTLINE = { hotlineNumber: '1556', hotlineLabel: 'อย.', hotlineUrl: 'https://www.fda.moph.go.th/' };
 
 // ชุดเนื้อหาใหม่ 10 สถานการณ์ — reasons = "ทำไมแชทนี้ถึงอันตราย", summary = "เกราะป้องกันภัย"
 const SCENARIOS = [
@@ -567,11 +568,13 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
           <p className="mt-[8px]">{scenario.summary}</p>
 
           <a
-            href={`tel:${scenario.hotlineNumber}`}
-            onClick={() => logEvent('click_hotline', { game_id: 'G6', scenario_id: scenario.id, hotline: scenario.hotlineNumber })}
+            href={scenario.hotlineUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => logEvent('click_hotline', { game_id: 'G6', scenario_id: scenario.id, hotline: scenario.hotlineNumber, url: scenario.hotlineUrl })}
             className="mt-[16px] inline-block font-semibold text-[#0078A8] underline"
           >
-            โทรแจ้ง{scenario.hotlineLabel} โทร. {scenario.hotlineNumber}
+            เว็บไซต์ทางการ{scenario.hotlineLabel} (สายด่วน {scenario.hotlineNumber})
           </a>
         </GameSolutionCard>
       )}

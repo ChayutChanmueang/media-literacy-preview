@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Home, RotateCcw, Trophy, X, SkipForward, FlaskConical, ArrowLeft } from "lucide-react";
+import { Menu, Home, RotateCcw, Trophy, X, SkipForward, FlaskConical, ArrowLeft, ClipboardCheck } from "lucide-react";
 import { DEV_APP_MODE_COOKIE } from "@/lib/appMode";
 import { progressService, type AppMode, type UserSession } from "@/services/progressService";
 import { loggingService } from "@/services/loggingService";
-// Imported for its side effect: the pending pre/post queue syncs on load and on "online" from every page.
-import "@/services/selfAssessmentService";
+// Also needed for its side effect: the pending pre/post queue syncs on load and on "online" from every page.
+import { selfAssessmentService } from "@/services/selfAssessmentService";
+import { FLOW_POST_TEST_PATH } from "@/lib/flow";
 import LeaderboardGamePicker from "@/components/LeaderboardGamePicker";
 import { AudioSettingsPanel } from "@/components/AudioToggle";
 import { clearAudioSettings } from "@/lib/audio/audioSettings";
@@ -178,6 +179,36 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
     router.push("/");
   };
 
+  // โหมดวิจัย: ปุ่มสำหรับเจ้าหน้าที่ใน drawer — ช่วยผู้เล่นที่ติดอยู่ (เกมมีบั๊ก/เล่นไม่ผ่าน)
+  // ไม่แสดงในหน้าลงทะเบียน (/consent, /consent/location) และหน้าแบบประเมินก่อน/หลังเรียน (ข้อมูลวิจัย ห้ามข้าม)
+  const isRegisterPage = pathname === "/consent" || pathname.startsWith("/consent/");
+  const isPrePostPage =
+    pathname.startsWith("/self-assessment/") || pathname === "/pretest" || pathname === "/posttest";
+  const showStaffSkip = appMode === "research" && !isRegisterPage && !isPrePostPage;
+  // ข้ามไปแบบประเมินหลังเรียนได้เมื่อส่งแบบประเมินก่อนเรียนแล้วเท่านั้น (ไม่งั้นข้อมูลหลังเรียนไม่มีคู่)
+  const preDone = menuOpen && showStaffSkip && selfAssessmentService.hasCompleted("pre");
+
+  // ข้ามขั้นตอนปัจจุบัน — ใช้ handler เดียวกับปุ่ม DEV ข้าม ที่แต่ละหน้าลงทะเบียนไว้ (useDevSkip)
+  // เช่น หน้าเกม: จบเกมแล้วไปสเตปถัดไปเลย (ได้ดาวเหมือนเล่นจบ แต่ไม่ขึ้น popup คะแนน/จบเกม); หน้าที่ไม่มีขั้นตอนให้ข้ามจะกดไม่ได้
+  const handleStaffSkip = () => {
+    if (!devSkip) return;
+    if (!window.confirm("สำหรับเจ้าหน้าที่: ข้ามขั้นตอนนี้แล้วไปขั้นตอนถัดไป ยืนยันหรือไม่?")) return;
+    setMenuOpen(false);
+    loggingService.logEvent("staff_skip_step", { pathname });
+    devSkip({ direct: true });
+  };
+
+  // ข้ามไปแบบประเมินหลังเรียน — บันทึกจุด resume เป็น post-test เหมือนเล่นเกมสุดท้ายจบ (researchResumeTarget ใน flow.ts)
+  const handleStaffSkipToPostTest = () => {
+    if (!preDone) return;
+    if (!window.confirm("สำหรับเจ้าหน้าที่: ข้ามเกมที่เหลือทั้งหมดแล้วไปทำแบบประเมินหลังเรียน ยืนยันหรือไม่?")) return;
+    setMenuOpen(false);
+    loggingService.logEvent("staff_skip_to_post_test", { pathname });
+    const current = progressService.getProgress();
+    if (current) progressService.saveProgress({ ...current, currentStep: "post-test", currentLessonId: undefined });
+    router.push(FLOW_POST_TEST_PATH);
+  };
+
   // US-FLOW-02: progress bar แบบ flow-aware (ดูค่าคงที่ FLOW_STEP_ORDER ด้านบน)
   const getProgressPercentage = () => {
     if (pathname === "/certificate" || pathname === "/posttest" || pathname === "/lessons/complete") return 100;
@@ -187,7 +218,7 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
 
     // US-CF-XX: หน้าคะแนน (/lessons/<id>/score) แทรกอยู่หลัง "เกม" ของบทนั้นเสมอ — แต่ตอนนี้
     // progress.currentLessonId ถูกอัปเดตเป็นบทถัดไปแล้วก่อนเข้าหน้านี้ (ดู game/page.tsx: goToScore
-    // เกิดหลัง saveProgress) จึงต้องอ่าน lessonId จาก URL ตรงๆ แทนการพึ่ง flowMeta.lessonId
+    // เกิดหลัง saveProgress) จึงต้องอ่าน lessonId จาก URL ตรง ๆ แทนการพึ่ง flowMeta.lessonId
     const scoreMatch = pathname.match(/^\/lessons\/([^/]+)\/score$/);
     if (scoreMatch) {
       const fi = FLOW_STEP_ORDER.indexOf(`game:${scoreMatch[1]}`);
@@ -266,6 +297,23 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
         >
           <SkipForward size={18} aria-hidden="true" />
           DEV ข้าม
+        </button>
+      )}
+
+      {/* โหมดวิจัย: หน้าที่ซ่อน top bar (หน้าแรก / หน้าเล่นเกม / กระดานคะแนนหลังเกม) ยังเปิด drawer ได้
+          ผ่านปุ่ม ☰ ลอยมุมซ้ายบน (มุมขวาบนเป็นที่ของปุ่ม DEV ข้าม) — โหมดปกติไม่มีปุ่มนี้ */}
+      {hideHeader && appMode === "research" && (
+        <button
+          type="button"
+          onClick={() => {
+            loggingService.logEvent("nav_open_drawer_floating", { pathname });
+            setMenuOpen(true);
+          }}
+          aria-label="เปิดเมนู"
+          data-testid="floating-menu-button"
+          className="fixed top-2 left-2 z-40 flex size-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)]/90 text-[var(--text-secondary)] shadow-[var(--shadow-md)] hover:bg-[var(--bg-app)] active:bg-[var(--bg-app)] cursor-pointer select-none"
+        >
+          <Menu size={26} aria-hidden="true" />
         </button>
       )}
 
@@ -419,7 +467,35 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
               <RotateCcw size={24} className="shrink-0" />
               <span>รีเซ็ตข้อมูล</span>
             </button>
-            {DEV_SKIP_ENABLED && (
+          </nav>
+
+          {/* โหมดวิจัย: ปุ่มสำหรับเจ้าหน้าที่ (ดู showStaffSkip) — แยกกลุ่มชัดเจน และกดแล้วต้องยืนยันอีกครั้ง */}
+          {showStaffSkip && (
+            <section aria-label="สำหรับเจ้าหน้าที่" className="flex flex-col gap-1 border-t border-[var(--border)] p-2">
+              <h2 className="px-4 pt-1 text-small text-[var(--text-secondary)]">สำหรับเจ้าหน้าที่</h2>
+              <button
+                onClick={handleStaffSkip}
+                disabled={!devSkip}
+                data-testid="staff-skip-step"
+                className="flex items-center gap-3 min-h-14 px-4 rounded-xl text-button text-[var(--text-primary)] hover:bg-[var(--bg-app)] cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+              >
+                <SkipForward size={24} className="shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                <span>ข้ามขั้นตอนนี้</span>
+              </button>
+              <button
+                onClick={handleStaffSkipToPostTest}
+                disabled={!preDone}
+                data-testid="staff-skip-to-post-test"
+                className="flex items-center gap-3 min-h-14 px-4 rounded-xl text-button text-[var(--text-primary)] hover:bg-[var(--bg-app)] cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+              >
+                <ClipboardCheck size={24} className="shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                <span>ข้ามไปแบบประเมินหลังเรียน</span>
+              </button>
+            </section>
+          )}
+
+          {DEV_SKIP_ENABLED && (
+            <nav className="flex flex-col gap-1 p-2">
               <button
                 onClick={() => {
                   setMenuOpen(false);
@@ -434,8 +510,8 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
                   {appMode === "research" ? "ปกติ" : "วิจัย"})
                 </span>
               </button>
-            )}
-          </nav>
+            </nav>
+          )}
 
           {/* เปิด/ปิดเพลงประกอบและเสียงเอฟเฟกต์ + ความดัง (docs/software/11 ข้อ 6.7) */}
           <AudioSettingsPanel />

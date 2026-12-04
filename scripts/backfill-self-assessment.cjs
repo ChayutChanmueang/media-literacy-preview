@@ -15,7 +15,7 @@ require("dotenv").config();
 
 const ITEM_SET = "sa-v1";
 const ITEM_IDS = JSON.parse(
-  fs.readFileSync(path.join(__dirname, "..", "src", "data", "self-assessment-items.json"), "utf8"),
+  fs.readFileSync(path.join(__dirname, "..", "src", "data", "self-assessment-items-v1.json"), "utf8"),
 )
   // backfilled logs predate the post-only items (sa-13…sa-15, set sa-v1-post) — sa-v1 is the 12 shared ones
   .filter((item) => !item.postOnly)

@@ -103,7 +103,8 @@ export default function GameShellPage() {
   }, [lessonId, router]);
 
   // score: คะแนนสำหรับกระดานคะแนน — ส่งมาเฉพาะเกมที่มีกระดาน (G18–G20 ส่งสถิติดีที่สุด)
-  const handleFinishGame = async (starsEarned: number, score?: number) => {
+  // `direct` (ปุ่ม "ข้ามขั้นตอนนี้" ของเจ้าหน้าที่ในโหมดวิจัย): ไม่ขึ้น popup คะแนน ไปปลายทางเลย
+  const handleFinishGame = async (starsEarned: number, score?: number, direct = false) => {
     const session = progressService.getOrCreateSession();
     const sessionId = session?.sessionId || "";
     const progress = progressService.getProgress();
@@ -118,12 +119,33 @@ export default function GameShellPage() {
 
     // US-CF-XX: ทุกเกมโชว์ popup คะแนน (LearningScorePopup) ก่อนไปต่อ — `next` คือปลายทางจริงที่คำนวณไว้ด้านล่าง
     const goToScore = (next: string) => {
+      if (direct) {
+        router.push(next);
+        return;
+      }
       loggingService.logEvent("game_score_view", { lesson_id: lessonId, stars: TEMP_AWARDED_STARS });
       setScorePopupNext(next);
     };
 
+    // โหมดวิจัยไม่เก็บคะแนนเข้ากระดานคะแนน: ไม่เก็บ pending score ไม่ถาม "ต้องการเก็บคะแนนหรือไม่?"
+    // ไปที่เดียวกับปุ่ม "ไม่" เลย (finishFunGame: Flow → แบบทดสอบหลังเรียน/หน้าจบ, โหมดอิสระ → หน้าหมวดหมู่)
+    const skipLeaderboard = (gid: string, gameScore: number) => {
+      loggingService.logEvent("leaderboard_save_skipped", {
+        game_id: gid,
+        lesson_id: lessonId,
+        score: gameScore,
+        reason: "research_mode",
+      });
+      router.push(finishFunGame(gid));
+    };
+    const research = progressService.getAppMode() === "research";
+
     // G13 ใช้ความสูงหอเป็นคะแนน เก็บไว้ชั่วคราวจนผู้เล่นยืนยันชื่อบน Leaderboard (คนละความหมายกับดาว จึงไม่ทับด้วย TEMP_AWARDED_STARS)
     if (lessonId === FLOW_G13_ID) {
+      if (research) {
+        skipLeaderboard("G13", starsEarned);
+        return;
+      }
       leaderboardScoreService.savePendingScore("G13", starsEarned);
       progressService.saveProgress({
         ...progress,
@@ -157,6 +179,11 @@ export default function GameShellPage() {
     // ⚠️ เกมในสาย Flow ที่จะเริ่มส่ง score ต้องดูข้อ 4.3 ใน docs/software/08-leaderboard-add-game.md ก่อน
     const leaderboardGame = getLeaderboardGame(lessonId);
     if (leaderboardGame && typeof score === "number") {
+      if (research) {
+        progressService.saveProgress(withStars); // ดาวยังบันทึกตามปกติ — ไม่เก็บแค่คะแนนกระดาน
+        skipLeaderboard(leaderboardGame.gid, score);
+        return;
+      }
       leaderboardScoreService.savePendingScore(leaderboardGame.gid, score);
       progressService.saveProgress({ ...withStars, currentStep: "leaderboard", currentLessonId: lessonId });
       setScorePrompt({ gid: leaderboardGame.gid, score });
@@ -208,7 +235,7 @@ export default function GameShellPage() {
     router.push(scorePopupNext);
   };
 
-  useDevSkip(() => (scorePopupNext ? handleScoreContinue() : handleFinishGame(0)));
+  useDevSkip((options) => (scorePopupNext ? handleScoreContinue() : handleFinishGame(0, undefined, options?.direct)));
 
   // "ใช่" → หน้ากรอกชื่อเพื่อเก็บคะแนน (Figma 3157:15657) เก็บเสร็จแล้วไปกระดานคะแนน
   // "ไม่" → ทิ้งคะแนนรอบนี้ แล้วข้ามกระดานคะแนน ไปที่เดียวกับปุ่มจบบนกระดาน: โหมดอิสระกลับหน้าหมวดหมู่ / Flow (G13) ไปหน้าจบคอร์ส

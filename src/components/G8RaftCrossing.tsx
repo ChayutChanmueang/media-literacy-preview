@@ -450,7 +450,7 @@ export default function G8RaftCrossing({ onFinish, logEvent }: Props) {
           </p>
           <p className="gp-type-h3 text-center mb-2">เรือกู้ภัยมารับแล้ว!</p>
           <p className="gp-type-body mb-4">
-            มิจฉาชีพสมัยนี้เนียนมากจริงๆ มาพักที่ศาลาริมน้ำแล้วทบทวนจุดสังเกตกันอีกรอบ
+            มิจฉาชีพสมัยนี้เนียนมากจริง ๆ มาพักที่ศาลาริมน้ำแล้วทบทวนจุดสังเกตกันอีกรอบ
             แล้วค่อยไปต่อนะ
           </p>
 
@@ -514,7 +514,7 @@ export default function G8RaftCrossing({ onFinish, logEvent }: Props) {
           </div>
           <p className="gp-type-body text-center mb-5">
             สุดยอด! คุณข้ามทะเลสาบได้สำเร็จด้วยสายตาที่รู้ทันมิจฉาชีพ
-            ทีนี้ SMS หรือเบอร์แปลกๆ ก็หลอกคุณไม่ได้แล้ว
+            ทีนี้ SMS หรือเบอร์แปลก ๆ ก็หลอกคุณไม่ได้แล้ว
           </p>
           <button
             onClick={() => onFinish(stars)}

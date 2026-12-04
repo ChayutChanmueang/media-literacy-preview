@@ -219,7 +219,7 @@ export default function G11StopTheFinger({ onFinish, logEvent }: Props) {
             <div className="text-6xl mb-4" data-type-exempt="emoji" aria-hidden>👇</div>
             <h2 className="gp-type-h2 mb-3 text-[var(--primary-dark)]">หยุดนิ้ว! คิดก่อนกด</h2>
             <p className="gp-type-body mb-6">
-              เมื่อมีข้อความหรือข่าวสารส่งมาที่มือถือ จะมี <strong>&quot;นิ้ว&quot;</strong> ค่อยๆ เลื่อนขึ้นไปกด
+              เมื่อมีข้อความหรือข่าวสารส่งมาที่มือถือ จะมี <strong>&quot;นิ้ว&quot;</strong> ค่อย ๆ เลื่อนขึ้นไปกด
             </p>
             <div className="bg-slate-50 p-4 rounded-xl mb-6 text-left border border-slate-200">
               <ul className="space-y-3 gp-type-body">

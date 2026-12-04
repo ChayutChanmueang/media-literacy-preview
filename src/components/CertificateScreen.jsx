@@ -99,7 +99,7 @@ export default function CertificateScreen({ onBackToDashboard }) {
 
               <p className="text-[16px] leading-relaxed text-[#451a03] font-bold">
                 ได้ผ่านการศึกษาอบรมและทดสอบเกณฑ์สมรรถนะครบ 3 บทเรียน <br />
-                มีความสามารถจับสังเกตข่าวปลอม สัญญาณสแกม และสื่อ AI <br />
+                มีความสามารถจับสังเกตข่าวปลอม สัญญาณสแกม และสื่อ เอไอ <br />
                 เพียบพร้อมสำหรับการรู้เท่าทันสื่ออย่างดีเด่น
               </p>
 

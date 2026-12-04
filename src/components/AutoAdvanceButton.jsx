@@ -47,7 +47,7 @@ export default function AutoAdvanceButton({
 
   return (
     <button onClick={onClick} className={`overflow-hidden ${className}`}>
-      {/* แถบ progress ค่อยๆ เต็มจนครบเวลาแล้วปุ่มจะทำงานเอง — หยุดค้างเมื่อ paused */}
+      {/* แถบ progress ค่อย ๆ เต็มจนครบเวลาแล้วปุ่มจะทำงานเอง — หยุดค้างเมื่อ paused */}
       <span
         aria-hidden
         className={`absolute left-0 top-0 bottom-0 pointer-events-none ${progressClassName}`}

@@ -112,7 +112,7 @@ function pickPlay(entry: VideoRecord): VideoPlaySource {
 }
 
 /** ภาพปกที่ YouTube สร้างให้ทุกคลิป — hqdefault (480×360) มีเสมอ (maxresdefault ไม่มีในบางคลิป)
- *  คลิปแนวตั้ง (Shorts/ละครชุด) ภาพจริงอยู่แถบกลาง 9:16 เต็มความสูง ข้างๆ เป็นภาพเบลอสีเข้ม — การ์ดวิดีโอครอปเฉพาะแถบกลาง */
+ *  คลิปแนวตั้ง (Shorts/ละครชุด) ภาพจริงอยู่แถบกลาง 9:16 เต็มความสูง ข้าง ๆ เป็นภาพเบลอสีเข้ม — การ์ดวิดีโอครอปเฉพาะแถบกลาง */
 export function youtubeThumbnailUrl(youtubeId: string): string {
   return `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
 }

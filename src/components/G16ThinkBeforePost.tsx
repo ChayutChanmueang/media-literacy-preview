@@ -275,7 +275,7 @@ export default function G16ThinkBeforePost({ onFinish, logEvent }: Props) {
           {/* นโยบาย ai_disclosure — แจ้งหลังหน้าเฉลยเสมอ (docs/gdd/00-concept.md §5) */}
           {item.photo?.ai_disclosure && (
             <p className="gp-mt-20 rounded-[12px] bg-[#F3F4F6] gp-px-12 gp-py-8 gp-type-body text-[#4B4B4B]">
-              ⚠️ รูปในโพสต์นี้สร้างโดย AI เพื่อการเรียนรู้ บุคคลและชื่อในรูปไม่มีอยู่จริง
+              ⚠️ รูปในโพสต์นี้สร้างโดย เอไอ เพื่อการเรียนรู้ บุคคลและชื่อในรูปไม่มีอยู่จริง
             </p>
           )}
         </GameSolutionCard>

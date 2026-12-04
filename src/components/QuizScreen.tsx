@@ -198,14 +198,14 @@ export default function QuizScreen({ testType, title, onComplete }: QuizScreenPr
             <h1 className="text-h1 mb-2">{title}</h1>
             <p className="text-body-lg text-[var(--text-secondary)] mt-2">
               แบบทดสอบนี้จัดทำขึ้นเพื่อทดสอบทักษะและความเข้าใจในการรู้เท่าทันสื่อดิจิทัลของท่าน
-              โดยมีโจทย์คำถามทั้งหมด <strong>{questions.length} ข้อ</strong> ใช้เวลาสั้นๆ ในการทำ
+              โดยมีโจทย์คำถามทั้งหมด <strong>{questions.length} ข้อ</strong> ใช้เวลาสั้น ๆ ในการทำ
             </p>
           </div>
           <div className="bg-[var(--bg-app)] border border-[var(--border)] rounded-2xl p-4 text-left text-caption text-[var(--text-secondary)] flex flex-col gap-2">
             <span className="font-bold text-[var(--text-primary)]">💡 คำแนะนำสำหรับผู้สูงอายุ:</span>
             <span>• สัมผัสเลือกคำตอบที่ท่านคิดว่าถูกต้องที่สุด</span>
             <span>• กดปุ่ม 🔊 เพื่อฟังเสียงอ่านโจทย์ช่วยประกอบการทำข้อสอบได้</span>
-            <span>• ค่อยๆ ทำ ไม่ต้องรีบร้อนนะ ไม่มีเวลาจำกัด</span>
+            <span>• ค่อย ๆ ทำ ไม่ต้องรีบร้อนนะ ไม่มีเวลาจำกัด</span>
           </div>
         </div>
         <BottomActionButton

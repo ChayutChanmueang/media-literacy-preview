@@ -22,7 +22,7 @@ import {
 } from "@/services/selfAssessmentService";
 
 const save = vi.mocked(apiClient.saveSelfAssessment);
-const ids = ITEMS.map((item) => item.id);
+const ids = ITEMS.filter((item) => !item.postOnly).map((item) => item.id);
 const answers = Object.fromEntries(ids.map((id) => [id, 3]));
 
 const clearCookies = () => {
@@ -52,7 +52,7 @@ describe("selfAssessmentService queue", () => {
     expect(sent).toMatchObject({
       session_id: progressService.getOrCreateSession()!.sessionId,
       phase: "pre",
-      item_set: "sa-v1",
+      item_set: "sa-v2",
       item_order: [...ids].reverse(),
       started_at: "2026-10-28T03:00:00.000Z",
       is_dev_skip: false,

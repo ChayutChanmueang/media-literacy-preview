@@ -66,7 +66,10 @@ describe("videos.json catalog", () => {
   it("resolves known lessons from the local db", () => {
     const topic1 = getVideoByLessonId("topic-1");
     expect(topic1.play).toBe("youtube");
-    expect(topic1.youtubeId).toBe("y5ii-ANYibk");
+    expect(topic1.youtubeId).toBe("5w2QZZtBC8s");
+
+    const topic6 = getVideoByLessonId("topic-6");
+    expect(topic6.youtubeId).toBe("6SajSQA-1Vo");
 
     const topic3 = getVideoByLessonId("topic-3");
     expect(topic3.play).toBe("youtube");
