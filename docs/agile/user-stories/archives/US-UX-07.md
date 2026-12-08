@@ -1,7 +1,7 @@
 # User Story: US-UX-07 - หน้าเฉลย: ยืดเวลา auto-advance เป็น 30 วิ และหยุดนับเมื่อผู้ใช้แตะ/เลื่อนเนื้อหา
 
 **Status:** 🟢 Done (code) 2026-08-04 — `AutoAdvanceButton` รับ prop `paused`, `CustomScrollArea` รับ `onActiveChange`, wire ใน G1/G3 (`delayMs={30000}` + `paused`); `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — UX polish (กลุ่มเดียวกับ [US-UX-06](./US-UX-06.md))
+**Epic:** [Product Backlog](../../01-product-backlog.md) — UX polish (กลุ่มเดียวกับ [US-UX-06](./US-UX-06.md))
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** S
@@ -54,7 +54,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Component ที่ใช้ร่วม: `AutoAdvanceButton`, `CustomScrollArea`
 - เกมที่เกี่ยวข้อง: [US-GAME-01](./US-GAME-01.md), [US-GAME-03](./US-GAME-03.md)
 - UX polish อื่น: [US-UX-06](./US-UX-06.md)

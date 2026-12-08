@@ -25,16 +25,16 @@ gantt
 ## 📋 Committed Stories & Tasks
 | ID | Story / Task | Estimate | Status |
 |----|--------------|----------|--------|
-| [US-GAME-01](../user-stories/archives/US-GAME-01.md) | เกม "จริงหรือมั่ว?" (G1) | M | [x] |
-| [US-GAME-02](../user-stories/archives/US-GAME-02.md) | เกม "จับสัญญาณมิจ" (G2 - Content-Focused Quiz) | M | [x] |
-| [US-GAME-03](../user-stories/US-GAME-03.md) | เกม "AI หรือ คน?" (G3) — พัฒนาโค้ดแล้ว (QA ใน Sprint 03) | L | [x] |
-| [US-GAME-06](../user-stories/US-GAME-06.md) | เกมจำลองแชท LINE (G6) — พัฒนาโค้ดแล้ว (QA ใน Sprint 03) | L | [x] |
-| [US-REWARD-01](../user-stories/archives/US-REWARD-01.md) | ได้ดาวเมื่อจบแต่ละบท | S | [x] |
-| [US-LEAD-01](../user-stories/archives/US-LEAD-01.md) | แชร์ลิงก์บทเรียนเข้ากลุ่ม LINE ได้ในแตะเดียว | S | [x] |
-| [US-UX-01](../user-stories/archives/US-UX-01.md) | ตัวหนังสือใหญ่ ปุ่มใหญ่ และขั้นตอนน้อย (Accessibility) | M | [x] |
-| [US-DATA-02](../user-stories/archives/US-DATA-02.md) | เก็บประวัติและเวลาการกดใช้งานฟังก์ชันต่างๆ (Action Logs) | M | [x] |
+| [US-GAME-01](../../user-stories/archives/US-GAME-01.md) | เกม "จริงหรือมั่ว?" (G1) | M | [x] |
+| [US-GAME-02](../../user-stories/archives/US-GAME-02.md) | เกม "จับสัญญาณมิจ" (G2 - Content-Focused Quiz) | M | [x] |
+| [US-GAME-03](../../user-stories/archives/US-GAME-03.md) | เกม "AI หรือ คน?" (G3) — พัฒนาโค้ดแล้ว (QA ใน Sprint 03) | L | [x] |
+| [US-GAME-06](../../user-stories/archives/US-GAME-06.md) | เกมจำลองแชท LINE (G6) — พัฒนาโค้ดแล้ว (QA ใน Sprint 03) | L | [x] |
+| [US-REWARD-01](../../user-stories/archives/US-REWARD-01.md) | ได้ดาวเมื่อจบแต่ละบท | S | [x] |
+| [US-LEAD-01](../../user-stories/archives/US-LEAD-01.md) | แชร์ลิงก์บทเรียนเข้ากลุ่ม LINE ได้ในแตะเดียว | S | [x] |
+| [US-UX-01](../../user-stories/archives/US-UX-01.md) | ตัวหนังสือใหญ่ ปุ่มใหญ่ และขั้นตอนน้อย (Accessibility) | M | [x] |
+| [US-DATA-02](../../user-stories/archives/US-DATA-02.md) | เก็บประวัติและเวลาการกดใช้งานฟังก์ชันต่างๆ (Action Logs) | M | [x] |
 
-| [US-UX-04](../user-stories/archives/US-UX-04.md) | รูปแบบการเรียนรู้ 2 หมวด (Flow และ Manual) | S | [x] |
+| [US-UX-04](../../user-stories/archives/US-UX-04.md) | รูปแบบการเรียนรู้ 2 หมวด (Flow และ Manual) | S | [x] |
 
 ## 🛠 Sprint Specifics
 - **Definition of Done:**

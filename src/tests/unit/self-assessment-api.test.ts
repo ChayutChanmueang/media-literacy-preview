@@ -6,17 +6,13 @@ import { NextRequest } from "next/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import ITEMS from "@/data/self-assessment-items.json";
 import { findItemSetProblem, SELF_ASSESSMENT_ITEM_SET_BY_PHASE, SELF_ASSESSMENT_ITEM_SETS } from "@/lib/selfAssessmentPhase";
+import { bindTestQuery } from "@/lib/dataApi";
 import {
   getSelfAssessmentStatus,
   saveSelfAssessmentSubmission,
   type DbPool,
 } from "@/lib/selfAssessmentStore";
 import { selfAssessmentSubmissionSchema, type SelfAssessmentSubmissionInput } from "@/lib/validations";
-
-// The route reads the pool through getDatabasePool(); point it at the PGlite database below.
-vi.mock("@/lib/database", () => ({
-  getDatabasePool: () => (globalThis as { __selfAssessmentTestPool?: DbPool }).__selfAssessmentTestPool,
-}));
 
 // Most cases use the pre set (sa-v2, 13 items); the post set (sa-v2-post) adds the postOnly items sa2-14…sa2-17.
 const SELF_ASSESSMENT_ITEM_SET = SELF_ASSESSMENT_ITEM_SET_BY_PHASE.pre;
@@ -115,10 +111,11 @@ describe("self-assessment store and API (real schema on PGlite)", () => {
     await db.exec(fs.readFileSync(path.resolve(__dirname, "../../../docs/supabase-schema.sql"), "utf8"));
     const query = (text: string, values?: unknown[]) => db.query(text, values) as never;
     pool = { query, connect: async () => ({ query, release: () => {} }) };
-    (globalThis as { __selfAssessmentTestPool?: DbPool }).__selfAssessmentTestPool = pool;
+    bindTestQuery(query);
   });
 
   afterAll(async () => {
+    bindTestQuery(null);
     await db.close();
   });
 

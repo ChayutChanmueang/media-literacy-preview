@@ -27,35 +27,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มเกม G11] --> ShowPhone[แสดงโทรศัพท์จำลอง + ข้อมูลบนหน้าจอ]
-    ShowPhone --> HandRise[มือ+นิ้วชี้เริ่มเลื่อนขึ้นจากด้านล่าง]
-    HandRise --> Decision{ผู้เล่นตัดสินใจ}
+![G11 · Core gameplay loop](./diagrams/g11-core-loop.png)
 
-    Decision -- แตะที่มือ --> HandRetract[มือหดกลับลงใต้จอ + เสียง 'หยุด!']
-    Decision -- ปล่อยให้นิ้วกด --> FingerPress[นิ้วกดปุ่มบนโทรศัพท์ + เสียงกดปุ่ม]
-
-    HandRetract --> CheckRetract{ข้อมูลนั้นเป็นของจริงหรือหลอก?}
-    FingerPress --> CheckPress{ข้อมูลนั้นเป็นของจริงหรือหลอก?}
-
-    CheckRetract -- หลอก/ปลอม --> Correct1["✓ ถูกต้อง! ดีมากค่ะ หยุดได้ทัน"]
-    CheckRetract -- จริง/น่าเชื่อถือ --> Wrong1["✗ ข้อมูลนี้เชื่อถือได้ กดได้เลยค่ะ"]
-
-    CheckPress -- จริง/น่าเชื่อถือ --> Correct2["✓ ถูกต้อง! ข้อมูลนี้เชื่อถือได้"]
-    CheckPress -- หลอก/ปลอม --> Wrong2["✗ ระวังนะคะ ข้อมูลนี้ไม่น่าเชื่อถือ"]
-
-    Correct1 --> Feedback[แสดงการ์ดเฉลย + คำอธิบาย + เพิ่มดาวความมั่นใจ]
-    Correct2 --> Feedback
-    Wrong1 --> Feedback
-    Wrong2 --> Feedback
-
-    Feedback --> TapNext[แตะ 'ข้อต่อไป']
-    TapNext --> HasMore{มีโจทย์ถัดไป?}
-
-    HasMore -- มี --> ShowPhone
-    HasMore -- หมด --> Summary[หน้าสรุปผลเชิงบวก + ดาว]
-```
+📊 แก้ไขใน draw.io: [g11-core-loop.drawio](./diagrams/g11-core-loop.drawio) · [PNG](./diagrams/g11-core-loop.png)
 
 ### สรุปลูปเล่น
 
@@ -388,4 +362,4 @@ logEvent('game_complete',  { game_id: 'g11', stars: 3, total_items: 10, correct_
 - กติกา UI/UX บังคับ: [Art Direction](./03-art-direction.md)
 - เกม Format 3 พี่น้อง: [G5 กางโล่กู้ชีพ](./design-g5.md)
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
-- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

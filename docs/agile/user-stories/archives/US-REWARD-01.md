@@ -1,7 +1,7 @@
 # User Story: US-REWARD-01 - ระบบสะสมดาวความสำเร็จ (Star & Progress System)
 
 **Status:** ✅ Done
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-15
 
@@ -29,5 +29,5 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- GDD: [Core Mechanics](../../gdd/01-mechanics.md) (ระบบสะสมคะแนน/ดาว)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- GDD: [Core Mechanics](../../../gdd/01-mechanics.md) (ระบบสะสมคะแนน/ดาว)

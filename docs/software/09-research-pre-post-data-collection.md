@@ -12,9 +12,9 @@
 
 ### 1.1 แบบทดสอบที่ใช้จริงในโหมดวิจัย
 - หน้าจอ: `src/app/self-assessment/[phase]/` — `phase` = `pre` | `post` (intro → `questions` → `complete`)
-- ข้อคำถาม: `src/data/self-assessment-items.json` — ตั้งแต่ 2026-12-03 ก่อนเรียน 13 ข้อ (`sa2-01` … `sa2-13`, ชุด `sa-v2`); หลังเรียน 17 ข้อ = 13 ข้อนั้น + ข้อประเมินกิจกรรมและแอป `sa2-14` … `sa2-17` (`"postOnly": true`, ชุด `sa-v2-post` — สลับลำดับปนกับข้ออื่น และนับรวมใน `post_total`); ชุดเดิม `sa-v1` (12 ข้อ) / `sa-v1-post` (15 ข้อ) แช่แข็งไว้ที่ `src/data/self-assessment-items-v1.json` — ดู [10 §6.2](./10-research-pre-post-backend.md) เป็น **ข้อความให้ประเมินตนเอง (Likert 5 ระดับ)** 1 = ไม่เห็นด้วยอย่างยิ่ง … 5 = เห็นด้วยอย่างยิ่ง — ไม่มีคำตอบถูก/ผิด
-- ชุดคำถามเดียวกันทั้ง pre และ post, **สลับลำดับใหม่ทุกครั้งที่เปิดหน้า**
-- คำตอบถูกเก็บโดยใช้ **รหัสข้อเป็น key** อยู่แล้ว (`answers[statement.id]`, event `self_assessment_answer` ส่ง `statement_id`) — การสลับลำดับไม่ทำให้รู้ไม่ได้ว่าตอบข้อไหน ดูข้อ 5.4
+- ข้อคำถาม: `src/data/self-assessment-items.json` — ตั้งแต่ 2026-12-03 ก่อนเรียน 13 ข้อ (`sa2-01` … `sa2-13`, ชุด `sa-v2`); หลังเรียน 17 ข้อ = 13 ข้อนั้น + ข้อประเมินกิจกรรมและแอป `sa2-14` … `sa2-17` (`"postOnly": true`, ชุด `sa-v2-post` — แสดงต่อท้าย 13 ข้อ และนับรวมใน `post_total`); ชุดเดิม `sa-v1` (12 ข้อ) / `sa-v1-post` (15 ข้อ) แช่แข็งไว้ที่ `src/data/self-assessment-items-v1.json` — ดู [10 §6.2](./10-research-pre-post-backend.md) เป็น **ข้อความให้ประเมินตนเอง (Likert 5 ระดับ)** 1 = ไม่เห็นด้วยอย่างยิ่ง … 5 = เห็นด้วยอย่างยิ่ง — ไม่มีคำตอบถูก/ผิด
+- ชุดคำถามเดียวกันทั้ง pre และ post, **แสดงลำดับคงที่ตามไฟล์** (`sa2-01` → `sa2-13`, หลังเรียนต่อด้วย `sa2-14` → `sa2-17`) — ปิดการสลับลำดับเมื่อ 2026-12-08 (ก่อนหน้านั้นสลับใหม่ทุกครั้งที่เปิดหน้า)
+- คำตอบถูกเก็บโดยใช้ **รหัสข้อเป็น key** อยู่แล้ว (`answers[statement.id]`, event `self_assessment_answer` ส่ง `statement_id`) — แม้ลำดับจะเปลี่ยน (ข้อมูลก่อน 2026-12-08 ที่ยังสลับลำดับ) ก็ยังรู้ว่าตอบข้อไหน ดูข้อ 5.4
 - จุดเข้า:
   - **Pre:** หลังยืนยันพื้นที่ใน `src/app/consent/location/page.tsx` → `/self-assessment/pre` (เฉพาะ `research`)
   - **Post:** จบเกมสุดท้ายในสาย Flow (`src/app/lessons/[id]/game/page.tsx`, `FLOW_POST_TEST_PATH`) → `/self-assessment/post` (เฉพาะ `research`)
@@ -87,13 +87,13 @@ sequenceDiagram
 | ตารางเก็บคำตอบ | `quiz_attempts` / `quiz_answers` | ❌ **สร้างตารางใหม่** | `quiz_answers.selected_option_id` เป็น FK ไป `quiz_options` (ปรนัย มีถูก/ผิด) ไม่เข้ากับ Likert; `quiz_attempts` มี `UNIQUE (session_id, test_type)` + upsert ทับ → ทำซ้ำแล้วข้อมูลรอบแรกหาย; ค่า `test_type` เป็น `pretest`/`posttest` ซึ่งปะปนกับข้อมูลชุดเก่า |
 | กันส่งซ้ำ | `attempt_uuid` สร้างฝั่ง client + `ON CONFLICT (attempt_uuid) DO NOTHING` + ตอบ `{ duplicate: true }` ใน `src/app/api/game-results/route.ts` | ✅ **ใช้ pattern เดิม** | พิสูจน์แล้วกับ Leaderboard; ใช้ชื่อ `submission_uuid` |
 | ตรวจข้อมูลขาเข้า | zod schema ใน `src/lib/validations.ts` + `safeParse` → 400 (แบบ `leaderboardResultSchema`) | ✅ **ใช้ pattern เดิม** | เพิ่ม `selfAssessmentSubmissionSchema` ในไฟล์เดียวกัน |
-| ต่อ DB | `getDatabasePool()` จาก `src/lib/database.ts` | ✅ ใช้ตรงๆ | |
+| ต่อ DB | `callRpc("save_self_assessment_submission")` ใน `src/lib/dataApi.ts` | ✅ ฟังก์ชันในฐานข้อมูล เว็บไม่เปิด `pg` | ดู [13](./13-supabase-api-instead-of-pooler.md) |
 | กัน FK พังเมื่อแถว session ยังไม่ขึ้น | `INSERT INTO sessions … ON CONFLICT (id) DO NOTHING` ใน `src/app/api/action-logs/route.ts` | ✅ **ใช้ logic เดิม แต่แยกเป็น helper** | จะมี 2 route ใช้แล้ว → ย้ายไป `src/lib/sessionRows.ts` (`ensureSessionRow(pool, id)`) แล้วให้ `action-logs` เรียกตัวเดียวกัน |
 | ส่งจาก client | `apiClient.post` ใน `src/services/apiClient.ts` | ✅ เพิ่มเมธอด `saveSelfAssessment()` | `post` โยน error เมื่อไม่ใช่ 2xx อยู่แล้ว ใช้ตัดสินว่าส่งสำเร็จหรือไม่ได้ |
 | คิวส่งใหม่เมื่อออฟไลน์ | คิว + FIFO sync + trigger `online`/หน่วง 3 วิ ใน `src/services/loggingService.ts` | ⚠️ **ใช้โครง trigger เดิม แต่เขียนคิวใหม่** | คิวเดิมมีเพดาน 500 + ทิ้งตัวเก่า และอยู่ใน localStorage อย่างเดียว (ข้อ 1.3) — คิวใหม่ต้อง **ไม่ทิ้งเลย** และเก็บใน `progressService` ซึ่งมี cookie สำรอง |
 | เก็บสถานะฝั่ง client | `progressService` (hybrid localStorage + cookie) | ✅ ใช้ เพิ่ม field ใหม่ | ทนการล้าง storage ของ LINE ได้ดีที่สุดในโปรเจกต์ |
 | Rate limit | `isRateLimited()` ใน `game-results/route.ts` | ➖ ไม่จำเป็นในรอบแรก | idempotency กันซ้ำอยู่แล้ว และตารางนี้ไม่มีอันดับให้ปั่น ถ้าต้องการภายหลังให้ย้ายฟังก์ชันไป `src/lib/rateLimit.ts` ก่อนใช้ร่วม |
-| สคริปต์ export | `scripts/export-action-logs.cjs` (`parseArgs`, `csvEscape`, `toCsv`, `--from/--to/--format/--out`) | ✅ **ใช้โครงเดิม** | สร้าง `scripts/export-self-assessment.cjs` ด้วยรูปแบบ argument เดียวกัน |
+| สคริปต์ export | `scripts/export/export-action-logs.cjs` (`parseArgs`, `csvEscape`, `toCsv`, `--from/--to/--format/--out`) | ✅ **ใช้โครงเดิม** | สร้าง `scripts/export/export-self-assessment.cjs` ด้วยรูปแบบ argument เดียวกัน |
 | Event log | `self_assessment_*` events | ✅ คงไว้ + เพิ่ม field | เพิ่ม `submission_uuid` ใน payload ของ `self_assessment_submitted` เพื่ออ้างไขว้กับตารางใหม่ |
 
 ---
@@ -184,11 +184,11 @@ CREATE TABLE IF NOT EXISTS public.self_assessment_answers (
 ### 5.3 Migration
 - DDL ทั้งหมด + seed `sa-v1` อยู่ท้าย `docs/supabase-schema.sql` — รันซ้ำได้ (`IF NOT EXISTS` / `CREATE OR REPLACE` / `ON CONFLICT DO NOTHING`) ทดสอบกับ Postgres (PGlite) แล้ว: รันซ้ำ 2 รอบ, กันส่งซ้ำ, กันทำซ้ำต่อ phase, ปฏิเสธค่า/รหัสข้อ/ชุดผิด, ลบ session ไม่ได้, anon อ่านตารางและ view ไม่ได้
 - **สร้างแล้วบน DB self-host `100.75.146.233` (โหมดวิจัย) เมื่อ 2026-10-28** — ยังไม่สร้างบน Supabase หลัก (cloud) และ `100.75.225.202`
-- สคริปต์ `scripts/migrate-self-assessment.cjs` (รูปแบบ `scripts/migrate-db.cjs`) สำหรับ DB อื่นที่ต้องใช้ภายหลัง
+- สคริปต์ `scripts/db/migrate-self-assessment.cjs` (รูปแบบ `scripts/db/migrate-db.cjs`) สำหรับ DB อื่นที่ต้องใช้ภายหลัง
 - อัปเดต [03 — Data Schema](./03-data-schema.md) ให้มีตารางเหล่านี้
 
-### 5.4 การผูกคำตอบกับข้อคำถาม (เมื่อสลับลำดับ)
-เนื่องจากหน้าแบบทดสอบสลับลำดับข้อทุกครั้ง ข้อมูลต้องบอกได้เสมอว่า "ค่านี้ตอบข้อไหน" — กติกาคือ:
+### 5.4 การผูกคำตอบกับข้อคำถาม (รองรับลำดับที่เปลี่ยนได้)
+ข้อมูลก่อน 2026-12-08 สลับลำดับข้อทุกครั้ง (ตอนนี้ลำดับคงที่ แต่ยังใช้กติกาเดิม) ข้อมูลจึงต้องบอกได้เสมอว่า "ค่านี้ตอบข้อไหน" — กติกาคือ:
 
 1. **key ของ `answers` คือรหัสข้อ (`sa-01` … `sa-12`) ไม่ใช่ตำแหน่งบนจอ** — `{"sa-07": 4}` แปลว่าข้อ sa-07 ได้ 4 ไม่ว่า sa-07 จะแสดงเป็นข้อที่เท่าไร (โค้ดปัจจุบันทำแบบนี้อยู่แล้ว: `answers[statement.id]`)
 2. **ลำดับที่แสดงเก็บเป็นข้อมูลเสริม** — client ส่ง `item_order` มา แล้ว server แปลงเป็น `shown_position` ของแต่ละแถวใน `self_assessment_answers` สำหรับตรวจผลของลำดับ (order effect) หรือคนที่ตอบเลขเดียวกันรวดทั้งหน้า ไม่ใช่ตัวบอกว่าตอบข้อไหน
@@ -318,7 +318,7 @@ async saveSelfAssessment(submission: SelfAssessmentSubmission) {
 
 ## 8. Backfill และ Export
 
-### 8.1 `scripts/backfill-self-assessment.cjs` — ดึงข้อมูลที่เก็บไปแล้วจาก `action_logs`
+### 8.1 `scripts/db/backfill-self-assessment.cjs` — ดึงข้อมูลที่เก็บไปแล้วจาก `action_logs`
 - อ่าน `action_logs` ที่ `event_name = 'self_assessment_submitted'`
 - `submission_uuid` = `source_log_id` = `action_logs.id` (uuid เดิม) → รันซ้ำได้ไม่เกิดแถวซ้ำ (`ON CONFLICT DO NOTHING`)
 - คำตอบรายข้อจาก `payload.answers`, `shown_position` จากตำแหน่งใน `payload.order`; `phase` จาก `payload.phase`; `client_meta` จาก `payload.userAgent` / `payload.screenSize`
@@ -331,10 +331,10 @@ async saveSelfAssessment(submission: SelfAssessmentSubmission) {
 - ⚠️ ข้อจำกัดที่ต้องบอกทีมวิจัย: เวลาของ log ที่เคยค้างคิวออฟไลน์คือเวลาที่ซิงค์ ไม่ใช่เวลาทำจริง (ข้อ 1.3 (4)) และข้อมูลที่หลุดจากคิวเต็ม/storage ถูกล้างกู้ไม่ได้
 - ณ `0.23.1` ไฟล์คำถามมี commit เดียว (`ace7281`) จึงใช้ `sa-v1` ได้ทั้งหมด — ก่อนรันให้เช็ค `git log -- src/data/self-assessment-items.json` อีกครั้ง ถ้ามีการแก้ข้อความหลังจากนี้ ต้องแบ่ง `item_set` ตามช่วงเวลา
 
-### 8.2 `scripts/export-self-assessment.cjs` — ส่งออกให้ทีมวิจัย
-ใช้โครง `parseArgs` / `csvEscape` / `toCsv` และ argument แบบ `scripts/export-action-logs.cjs`:
+### 8.2 `scripts/export/export-self-assessment.cjs` — ส่งออกให้ทีมวิจัย
+ใช้โครง `parseArgs` / `csvEscape` / `toCsv` และ argument แบบ `scripts/export/export-action-logs.cjs`:
 ```
-node scripts/export-self-assessment.cjs [--from=2026-11-01] [--to=2026-11-30] [--shape=long|wide]
+node scripts/export/export-self-assessment.cjs [--from=2026-11-01] [--to=2026-11-30] [--shape=long|wide]
                                         [--include-dev-skip] [--all-attempts] [--format=csv|json] [--out=path]
 ```
 - `--shape=long` (ค่าเริ่มต้น): `self_assessment_answers` JOIN `self_assessment_primary` (+ ข้อความจาก `self_assessment_items`)
@@ -369,12 +369,12 @@ node scripts/export-self-assessment.cjs [--from=2026-11-01] [--to=2026-11-30] [-
 
 ## 10. งานที่ต้องทำ (Implementation checklist)
 
-> ติดตามงานที่ [US-DATA-03](../agile/user-stories/US-DATA-03.md) ([Sprint 06](../agile/sprint-backlog/sprint-06.md)) — แตกเป็น Task-DATA03-00…20 รวมเรื่องที่ต้องตัดสินก่อนเริ่มและข้อแก้ DDL จากการตรวจ 2026-10-28 (view `security_invoker`, FK `RESTRICT`, CHECK) — รายการด้านล่างคงไว้เป็นภาพรวม ให้ติ๊กที่ US-DATA-03
+> ติดตามงานที่ [US-DATA-03](../agile/user-stories/archives/US-DATA-03.md) ([Sprint 06](../agile/sprint-backlog/sprint-06.md)) — แตกเป็น Task-DATA03-00…20 รวมเรื่องที่ต้องตัดสินก่อนเริ่มและข้อแก้ DDL จากการตรวจ 2026-10-28 (view `security_invoker`, FK `RESTRICT`, CHECK) — รายการด้านล่างคงไว้เป็นภาพรวม ให้ติ๊กที่ US-DATA-03
 
 **ฐานข้อมูล**
 - [x] DDL ตาราง + index + view + seed `sa-v1` (ข้อ 5) ใน `docs/supabase-schema.sql` — ทดสอบกับ PGlite แล้ว
 - [x] สร้างบน DB โหมดวิจัย `100.75.146.233` (2026-10-28 ผ่าน MCP)
-- [x] `scripts/migrate-self-assessment.cjs` สำหรับ DB อื่นภายหลัง ✅ 2026-10-28
+- [x] `scripts/db/migrate-self-assessment.cjs` สำหรับ DB อื่นภายหลัง ✅ 2026-10-28
 
 **Server**
 - [x] `selfAssessmentSubmissionSchema` ใน `src/lib/validations.ts` ✅ 2026-10-28
@@ -392,8 +392,8 @@ node scripts/export-self-assessment.cjs [--from=2026-11-01] [--to=2026-11-30] [-
 - [ ] ตัดเส้นทางปรนัยเก่า: branch `isTestingGroup` ในหน้า complete + ข้าม guard `proxy.ts` ในโหมดวิจัย (ข้อ 7.7)
 
 **สคริปต์**
-- [x] `scripts/backfill-self-assessment.cjs` แล้วรัน 1 ครั้งกับ DB จริง (เก็บจำนวนแถวที่ได้/ตัดซ้ำ/dev skip ไว้ในรายงาน) — สคริปต์ ✅ 2026-10-28; รันบน `100.75.146.233` แล้ว (5 ชุด / 60 คำตอบ)
-- [x] `scripts/export-self-assessment.cjs` ✅ 2026-10-28
+- [x] `scripts/db/backfill-self-assessment.cjs` แล้วรัน 1 ครั้งกับ DB จริง (เก็บจำนวนแถวที่ได้/ตัดซ้ำ/dev skip ไว้ในรายงาน) — สคริปต์ ✅ 2026-10-28; รันบน `100.75.146.233` แล้ว (5 ชุด / 60 คำตอบ)
+- [x] `scripts/export/export-self-assessment.cjs` ✅ 2026-10-28
 
 **Test** (`npm test`, `npm run test:e2e`)
 - [x] Unit — schema: ผ่านเมื่อครบ 12 ข้อค่า 1–5; ไม่ผ่านเมื่อค่า 0/6/ทศนิยม, ขาดข้อ, เกินข้อ, key ไม่ใช่รหัสข้อ (เช่น `"0"`, `"1"`), uuid ผิด ✅ 2026-10-28

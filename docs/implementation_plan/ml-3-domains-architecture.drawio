@@ -1,0 +1,117 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T08:05:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="ml-3-domains" name="3-Domain Architecture &amp; App Modes">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="760" background="#f5f5f5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Page Header -->
+        <mxCell id="eyebrow" value="ARCHITECTURE · MEDIA LITERACY (NAPLAB)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#4f5d75;fontFamily=Courier New;letterSpacing=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="600" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="3-Domain Topology, App Modes &amp; Database Audit" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=0;fontColor=#2d3142;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="40" y="36" width="760" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ZONES (drawn before nodes) ==================== -->
+        <mxCell id="zone-camt" value="1 · CAMT PRODUCTION" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="40" y="96" width="264" height="144" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zone-vercel" value="2 · VERCEL RESEARCH" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="264" height="144" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zone-supa" value="3 · SUPABASE SELF-HOSTED (ML-RESEARCH-APP.KOHTNAS.COM)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="408" y="96" width="672" height="328" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== NODES ==================== -->
+        <mxCell id="n-camt" value="&lt;font style=&quot;font-size:9px;color:#5a6580&quot;&gt;NORMAL · PORTAINER :10980&lt;/font&gt;&lt;br&gt;&lt;b&gt;ageconnect.camt.cmu.ac.th&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;APP_MODE=normal · Leaderboard&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2d3142;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="64" y="136" width="216" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n-vercel" value="&lt;font style=&quot;font-size:9px;color:#5a6580&quot;&gt;RESEARCH · HTTP 200&lt;/font&gt;&lt;br&gt;&lt;b&gt;media-literacy.vercel.app&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;Pre/Post · Staff Skip · /admin&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2d3142;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="64" y="320" width="216" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n-kong" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;API GATEWAY · FOCAL&lt;/font&gt;&lt;br&gt;&lt;b&gt;Kong Gateway&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;HTTPS :443 · ml-research-app&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="440" y="224" width="168" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n-core" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;CORE SERVICES&lt;/font&gt;&lt;br&gt;&lt;b&gt;PostgREST + GoTrue&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;service_role · 6 RPC&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="656" y="224" width="176" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n-db" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;DATA STORE · FOCAL&lt;/font&gt;&lt;br&gt;&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;14 tables + RLS&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="880" y="224" width="168" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Editorial Callouts (max 2) -->
+        <mxCell id="callout-1" value="Audit risk: &quot;1 Deployment = 1 DB&quot; — sessions table lacks app_mode / source_domain" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontStyle=2;fontColor=#bf4520;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="440" y="152" width="592" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="callout-2" value="Fix: Isolate DB per environment or run scripts/migrate-supabase-api.cjs for 6 RPCs" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontStyle=2;fontColor=#4f5d75;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="440" y="344" width="592" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CONNECTORS ==================== -->
+        <mxCell id="e-camt-kong" value="HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.5;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" edge="1" parent="1" source="n-camt" target="n-kong">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="352" y="172" />
+              <mxPoint x="352" y="249" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-vercel-kong" value="SHARED DB RISK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.3;dashed=1;dashPattern=4 3;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.65;" edge="1" parent="1" source="n-vercel" target="n-kong">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="352" y="356" />
+              <mxPoint x="352" y="271" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-kong-core" value="AUTH" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#4f5d75;fontSize=9;labelBackgroundColor=#ececec;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n-kong" target="n-core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-core-db" value="PG" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#4f5d75;fontSize=9;labelBackgroundColor=#ececec;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n-core" target="n-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LEGEND STRIP ==================== -->
+        <mxCell id="leg-bg" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d8dae0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="456" width="1040" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-box" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="64" y="470" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-box-t" value="Focal shared backend (Kong + PostgreSQL)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="88" y="466" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-line1" value="Production HTTPS API (service_role)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2e5aa8;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="400" y="466" width="240" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-line2" value="- - - Shared-DB risk if not isolated" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#bf4520;fontStyle=1;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="688" y="466" width="260" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== SUMMARY CARDS (varied widths: 376 / 344 / 288) ==================== -->
+        <mxCell id="card-1" value="&lt;b&gt;1. CAMT Production (Normal Mode)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#5a6580&quot;&gt;GitLab CI (main) → Portainer :10980&lt;/font&gt;&lt;br&gt;&lt;br&gt;• โหมดทั่วไป: เลือกเนื้อเรื่อง / อิสระได้เอง&lt;br&gt;• ไม่มี Pre/Post Self-Assessment&lt;br&gt;• บันทึกคะแนน Leaderboard หลังจบเกมสนุก" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d8dae0;strokeWidth=1;fontColor=#2d3142;fontSize=11;align=left;verticalAlign=top;spacingLeft=14;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="528" width="376" height="168" as="geometry" />
+        </mxCell>
+
+        <mxCell id="card-2" value="&lt;b&gt;2. Vercel Research (Testing Mode)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#5a6580&quot;&gt;_deploy.sh / _deploy.ps1 · Preview URL&lt;/font&gt;&lt;br&gt;&lt;br&gt;• บังคับ Pre-Test → เนื้อเรื่อง → Post-Test&lt;br&gt;• มีปุ่มลอย Staff Skip สำหรับทีมวิจัย&lt;br&gt;• เปิดหน้า /admin/data-export (3 Supabase keys)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d8dae0;strokeWidth=1;fontColor=#2d3142;fontSize=11;align=left;verticalAlign=top;spacingLeft=14;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="432" y="528" width="344" height="168" as="geometry" />
+        </mxCell>
+
+        <mxCell id="card-3" value="&lt;b&gt;3. CTO Audit Action&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#bf4520&quot;&gt;14 tables · RLS · 6 RPCs&lt;/font&gt;&lt;br&gt;&lt;br&gt;• แยก Supabase DB คนละก้อนระหว่าง CAMT กับ Research&lt;br&gt;• หรือเพิ่ม app_mode / source_domain ใน sessions&lt;br&gt;• รัน migrate-supabase-api.cjs ให้ครบ" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#bf4520;strokeWidth=1.2;fontColor=#2d3142;fontSize=11;align=left;verticalAlign=top;spacingLeft=14;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="792" y="528" width="288" height="168" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

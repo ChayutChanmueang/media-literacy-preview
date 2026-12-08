@@ -6,5 +6,6 @@ dist-ssr
 .env
 .env.local
 *.log
-docs
+docs/*
+!docs/supabase-schema.sql
 .claude

@@ -34,18 +34,30 @@ services:
       - DATABASE_URL=${DATABASE_URL}
       # เปิด /dev/games บน production ได้โดยไม่ต้อง rebuild (อ่านฝั่ง server ตอน runtime)
       - APP_MODE=${APP_MODE:-normal}
-      # หน้าดึงข้อมูลเจ้าหน้าที่ /admin (docs/software/12) — Supabase Auth ของเครื่องนี้; ไม่ตั้ง = ปิดหน้า
-      - SUPABASE_URL=${SUPABASE_URL:-}
-      - SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
-      # true เฉพาะตอนที่ยังไม่ deploy Edge Function — ปกติปล่อยว่างเพื่อให้ดึงผ่าน ml_functions
-      - DATA_EXPORT_DIRECT=${DATA_EXPORT_DIRECT:-}
+      - RESEARCH_ACCESS_CODE=${RESEARCH_ACCESS_CODE:-research}
+      - STAFF_MODE_PIN=${STAFF_MODE_PIN:-}
+      # คุยกับ Supabase Kong ภายใน Docker Network (supabase_default)
+      - SUPABASE_URL=${SUPABASE_URL:-http://kong:8000}
+      - SUPABASE_INTERNAL_URL=${SUPABASE_INTERNAL_URL:-}
+      # หน้า /admin ใช้คู่เดียวกับเว็บ: URL + anon key ของ Supabase เครื่องนี้ (อ่านตอน runtime)
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      # เขียนข้อมูลและหน้า /admin เรียก Supabase API — ห้ามใส่คีย์นี้ในตัวแปรที่เบราว์เซอร์อ่านได้
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - ANALYTICS_EXPORT_KEY=${ANALYTICS_EXPORT_KEY:-}
       - ENABLE_DEV_HUB=${ENABLE_DEV_HUB:-false}
       - NEXT_PUBLIC_ENABLE_DEV_HUB=${NEXT_PUBLIC_ENABLE_DEV_HUB:-false}
+    networks:
+      - supabase_default
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/"]
       interval: 30s
       timeout: 3s
       retries: 3
+
+networks:
+  supabase_default:
+    external: true
 
 # volumes:
 #   postgres_data:

@@ -35,26 +35,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มเกม] --> Scene1["ฉากที่ 1: มุมมองบุคคลที่ 3 — ตัวละครนั่งถือมือถือ + ฟองความคิดลอยเหนือหัว (สิ่งที่อยากได้จาก AI)"]
-    Scene1 --> Scene2["ฉากที่ 2: หน้าจอมือถือซ้อนขึ้นมา แสดงแอป AI จำลอง + คำสั่ง (prompt) ที่มีช่องว่างเรียงลำดับ"]
-    Scene2 --> ShowWords[แสดงคำให้เลือก 3 คำ สำหรับ 'ช่องว่างปัจจุบัน' เท่านั้น ช่องถัดไปยังล็อกอยู่]
-    ShowWords --> Pick{ผู้เล่นลาก/แตะเลือกคำ}
+![AI Prompt Builder · Core gameplay loop](./../diagrams/ai-prompt-builder-core-loop.png)
 
-    Pick -- คำถูกบริบท --> Fill[✓ คำเติมลงช่อง + ล็อกช่องนี้ถาวร + ปลดล็อกช่องถัดไป]
-    Pick -- คำผิดบริบท ไม่อ่อนไหว --> Bounce[✗ คำเด้งกลับ + คำใบ้นุ่มนวล ลองใหม่ได้ไม่จำกัด]
-    Pick -- ข้อมูลส่วนตัว/อ่อนไหว --> Teach[🛡️ คำเด้งกลับ + การ์ดสอนพิเศษ อธิบายทำไมไม่ควรบอก AI]
-
-    Bounce --> ShowWords
-    Teach --> ShowWords
-    Fill --> More{ยังมีช่องว่างเหลือไหม?}
-
-    More -- มี --> ShowWords
-    More -- หมด --> Typing["ฉากที่ 3: แอนิเมชันตัวละครพิมพ์/กดส่งบนมือถือ (สั้น ~1.5-2 วิ)"]
-    Typing --> Result["ฉากที่ 4: แสดงผลลัพธ์ที่ AI 'สร้าง' ให้ (asset สำเร็จรูป) + ป้าย ai_disclosure"]
-    Result --> Complete[หน้าสรุปเชิงบวก + เคล็ดลับความปลอดภัย + ส่งดาวให้ GameShell ผ่าน onFinish]
-```
+📊 แก้ไขใน draw.io: [ai-prompt-builder-core-loop.drawio](./../diagrams/ai-prompt-builder-core-loop.drawio) · [PNG](./../diagrams/ai-prompt-builder-core-loop.png)
 
 ---
 

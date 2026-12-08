@@ -2,7 +2,7 @@
 
 > **อ่านก่อนเริ่ม:** ตอนนี้ G13 และ G18–G20K ต่อ Leaderboard บนฐานข้อมูลครบทุกจุด (G13 ยังเป็นกรณีพิเศษที่เขียนเช็ค `FLOW_G13_ID` ตรงๆ ใน `handleFinishGame`) ถ้าเพิ่มแค่ปุ่มในหน้าเลือกเกม จะได้กระดานเปล่าที่ไม่มีใครส่งคะแนนได้ เอกสารนี้รวบรวมทุกจุดที่ต้องแตะ
 >
-> สเปกตาราง `game_id` และ `player_info` อยู่ที่ [03 — Data Schema](./03-data-schema.md) · DDL อยู่ที่ [`docs/supabase-schema.sql`](../supabase-schema.sql) · user story หลัก: [US-CF-50](../agile/user-stories/US-CF-50.md) (Leaderboard แยกตามเกม), [US-CF-52](../agile/user-stories/US-CF-52.md) (popup เลือกเกม)
+> สเปกตาราง `game_id` และ `player_info` อยู่ที่ [03 — Data Schema](./03-data-schema.md) · DDL อยู่ที่ [`docs/supabase-schema.sql`](../supabase-schema.sql) · user story หลัก: [US-CF-50](../agile/user-stories/archives/US-CF-50.md) (Leaderboard แยกตามเกม), [US-CF-52](../agile/user-stories/archives/US-CF-52.md) (popup เลือกเกม)
 
 ---
 
@@ -156,7 +156,7 @@ export const BROWSABLE_LEADERBOARD_GAMES = [LEADERBOARD_GAMES["flow-g13"], LEADE
 ## 6. เอกสารที่ต้องอัปเดตตาม (กติกาใน `AGENT.md`)
 - `docs/supabase-schema.sql` — seed `game_id` (ถ้าเพิ่ม gid ใหม่)
 - ตารางสถานะในข้อ 2 ของไฟล์นี้
-- user story ของเกมนั้น หรือ [US-CF-50](../agile/user-stories/US-CF-50.md) — ห้าม mark Done จนกว่าจะตรวจตามข้อ 8 จริง
+- user story ของเกมนั้น หรือ [US-CF-50](../agile/user-stories/archives/US-CF-50.md) — ห้าม mark Done จนกว่าจะตรวจตามข้อ 8 จริง
 - `docs/changelog.md`
 
 ## 7. Query ที่ใช้บ่อย

@@ -45,22 +45,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มเซสชัน G12 · 10 รอบ] --> Spawn[สุ่มลิงก์จี้ + กติกา match N]
-    Spawn --> ShowUI[คอมเมนต์ย่อ + ปุ่มกดลิงก์ + กระดาน + นิ้วเลื่อนซ้ายไปขวา]
-    ShowUI --> Play{ผู้เล่นเรียงก้อน / นิ้วยังเลื่อน}
+![G12 · Core gameplay loop](./diagrams/g12-core-loop.png)
 
-    Play -- ได้กลุ่มครบ N ก่อนนิ้วกด --> Destroy[✓ ทำลายลิงก์จี้ + นิ้วหด · แฟลชสั้น ~0.95s]
-    Play -- นิ้วถึงปุ่มก่อนเรียงครบ --> Miss[ข้อความ คุณกดลิงก์อันตรายไปแล้ว · ~1.6s]
-    Play -- ลากแล้วไม่มีกลุ่ม --> Play
-
-    Destroy --> Next{หมดเซสชัน?}
-    Miss --> Next
-
-    Next -- ยัง (auto ไม่ต้องกดปุ่ม) --> Spawn
-    Next -- หมด --> Summary[หน้าสรุปเชิงบวก + onFinish stars]
-```
+📊 แก้ไขใน draw.io: [g12-core-loop.drawio](./diagrams/g12-core-loop.drawio) · [PNG](./diagrams/g12-core-loop.png)
 
 ### สรุปลูปเล่น (ต่อเนื่องอัตโนมัติ — ไม่มีปุ่ม "ถัดไป")
 
@@ -545,16 +532,9 @@ Race:
 
 ### 13.10 ชั้น UI กับ logic แยกกัน
 
-```mermaid
-flowchart TB
-  UI["G12ChuzzleStop + TileBoardView + CompactPhishComment + FingerSlideRail"]
-  MR["match-ring: RingGrid / findColorClusters / attachAxisDrag"]
-  Data["g12-chuzzle-items.json"]
+![G12 · UI and logic layers](./diagrams/g12-ui-logic-layers.png)
 
-  UI -->|shift commands / pointer| MR
-  MR -->|immutable grid snapshots + clusters| UI
-  Data -->|min_group_size, finger_slide_ms, URL fields| UI
-```
+📊 แก้ไขใน draw.io: [g12-ui-logic-layers.drawio](./diagrams/g12-ui-logic-layers.drawio) · [PNG](./diagrams/g12-ui-logic-layers.png)
 
 - Logic **ไม่รู้จัก** DOM, React, นิ้ว, หรือ URL  
 - UI **ไม่คำนวณ** connected components เอง — เรียก `findColorClusters`  
@@ -613,4 +593,4 @@ onNextLink():
 - พี่น้องแอคชั่น "หยุด": [G5 กางโล่กู้ชีพ](./design-g5.md)
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
 - อ้างอิงแนวคิดภายนอก (ศึกษาเท่านั้น ห้าม copy): [classic-chuzzle](https://github.com/TradeIdeasPhilip/classic-chuzzle) — ไม่มี LICENSE; ใช้ §13 เป็นสเปก implement
-- Dev Game Hub: `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub: `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

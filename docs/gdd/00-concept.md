@@ -87,17 +87,9 @@ Web Application เชิง Interactive สำหรับ "โครงกา�
 
 ## 4. System Architecture
 
-```mermaid
-flowchart TD
-    A[ผู้ใช้เปิดลิงก์จาก LINE] --> B[Landing / เลือกบทเรียน]
-    B --> C[หน้าบทเรียน: YouTube Embed คลิปแนวตั้ง]
-    C --> D[เกมย่อยประจำบทเรียน]
-    D --> E[สรุปผล + คำชม + แนะนำบทถัดไป]
-    E --> B
-    E --> F[แชร์ต่อทาง LINE]
-    B -.-> G[(Data: อายุ, ตำแหน่ง,\nความคืบหน้า)]
-    D -.-> G
-```
+![System architecture · lesson flow](./diagrams/00-concept-system-flow.png)
+
+📊 แก้ไขใน draw.io: [00-concept-system-flow.drawio](./diagrams/00-concept-system-flow.drawio) · [PNG](./diagrams/00-concept-system-flow.png)
 
 หลักการสำคัญ:
 - **Guided Sequence** — ระบบกำหนดลำดับ เปิดเข้ามาดูคลิปก่อนแล้วตามด้วยเกม จากนั้นแนะนำคลิป/เกมถัดไป

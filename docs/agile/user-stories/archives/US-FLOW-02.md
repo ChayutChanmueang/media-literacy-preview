@@ -1,7 +1,7 @@
 # User Story: US-FLOW-02 - รื้อระบบนับ Progress ให้เดินหน้าตามลำดับจริง (ไม่ค้าง/ไม่ถอยหลัง)
 
 **Status:** 🟢 Done (code) 2026-08-03 — progress bar flow-aware (monotonic ไม่ถอยหลัง) + ขยับต่อโจทย์ผ่าน event จากเกม; `tsc`/unit ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — ต่อยอดจาก [US-FLOW-01](./US-FLOW-01.md) (video-first)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — ต่อยอดจาก [US-FLOW-01](./US-FLOW-01.md) (video-first)
 **Owner:** TBD
 **Priority:** High
 **Estimate:** M
@@ -65,5 +65,5 @@
 
 - โค้ด: `src/components/AppLayout.tsx` (`getProgressPercentage`), `src/lib/flow.ts`, `progressService`
 - ต้นเหตุ video-first: [US-FLOW-01](./US-FLOW-01.md)
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 </content>

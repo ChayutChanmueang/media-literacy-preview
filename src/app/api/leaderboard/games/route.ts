@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDatabasePool } from "@/lib/database";
+import { selectRows } from "@/lib/dataApi";
 import { BROWSABLE_LEADERBOARD_GAMES } from "@/lib/leaderboard";
 
 interface BrowsableGamePayload {
@@ -17,14 +17,12 @@ interface BrowsableGamePayload {
 export async function GET() {
   try {
     const gids = BROWSABLE_LEADERBOARD_GAMES.map((game) => game.gid);
-    const pool = getDatabasePool();
-    const result = await pool.query<{ gid: string; name: string }>(
-      `SELECT gid, name FROM game_id WHERE gid = ANY($1)`,
-      [gids],
-    );
-    const nameByGid = new Map(result.rows.map((row) => [row.gid, row.name]));
+    const rows = await selectRows<{ gid: string; name: string }>("game_id", {
+      columns: "gid, name",
+      in: { column: "gid", values: gids },
+    });
+    const nameByGid = new Map(rows.map((row) => [row.gid, row.name]));
 
-    // แสดงเฉพาะเกมที่มีชื่อในฐานข้อมูลจริง
     const games: BrowsableGamePayload[] = BROWSABLE_LEADERBOARD_GAMES.flatMap((game) => {
       const name = nameByGid.get(game.gid);
       if (!name) return [];

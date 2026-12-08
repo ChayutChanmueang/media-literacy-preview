@@ -37,7 +37,7 @@
 
 **ความครอบคลุมที่มีอยู่:** ❌ ยังไม่มีการบันทึกไว้อย่างชัดเจนใน sprint หรือ user story ปัจจุบัน
 
-> **สิ่งที่ต้องทำ:** ตรวจสอบ logic การเรียกวิดีโอในทุก game component ซึ่งน่าจะเกี่ยวข้องกับลำดับการเปลี่ยนจากเกมไปวิดีโอใน Flow ดูเพิ่มเติม: [US-FLOW-01](../user-stories/US-FLOW-01.md) และ [US-VIDEO-01](../user-stories/US-VIDEO-01.md)
+> **สิ่งที่ต้องทำ:** ตรวจสอบ logic การเรียกวิดีโอในทุก game component ซึ่งน่าจะเกี่ยวข้องกับลำดับการเปลี่ยนจากเกมไปวิดีโอใน Flow ดูเพิ่มเติม: [US-FLOW-01](../user-stories/archives/US-FLOW-01.md) และ [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md)
 
 ---
 
@@ -49,12 +49,12 @@
 **ความสำคัญ:** ควรแก้
 
 **ความครอบคลุมที่มีอยู่:**  
-[US-VIDEO-01](../user-stories/US-VIDEO-01.md) ได้บันทึกการรื้อหน้าวิดีโอสำหรับ Sprint 08 ไว้แล้ว อย่างไรก็ตาม spec ปัจจุบัน (AC บรรทัดที่ 58) ระบุว่า:  
+[US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md) ได้บันทึกการรื้อหน้าวิดีโอสำหรับ Sprint 08 ไว้แล้ว อย่างไรก็ตาม spec ปัจจุบัน (AC บรรทัดที่ 58) ระบุว่า:  
 > *"ปุ่ม 'ต่อไป' กดข้ามได้ทันที"*
 
 สิ่งนี้ **ขัดแย้ง** โดยตรงกับผลตอบรับนี้ จำเป็นต้องทบทวน Acceptance Criteria ของ US-VIDEO-01 เพื่อบังคับให้ดูวิดีโอจนจบก่อนที่จะอนุญาตให้ข้ามได้
 
-> **สิ่งที่ต้องทำ:** แก้ไข Acceptance Criteria ของ [US-VIDEO-01](../user-stories/US-VIDEO-01.md) ให้กำหนดว่า ผู้ใช้ต้องดูวิดีโอจนจบในการรับชมครั้งแรก จึงจะสามารถกดปุ่ม "ต่อไป" ได้ พฤติกรรมการข้ามควรเปิดใช้งานตั้งแต่การรับชม **ครั้งที่สอง** เป็นต้นไปเท่านั้น
+> **สิ่งที่ต้องทำ:** แก้ไข Acceptance Criteria ของ [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md) ให้กำหนดว่า ผู้ใช้ต้องดูวิดีโอจนจบในการรับชมครั้งแรก จึงจะสามารถกดปุ่ม "ต่อไป" ได้ พฤติกรรมการข้ามควรเปิดใช้งานตั้งแต่การรับชม **ครั้งที่สอง** เป็นต้นไปเท่านั้น
 
 ---
 
@@ -67,7 +67,7 @@
 **ปัญหาที่บล็อก:** รอรับ asset จากการประชุมวันนี้
 
 **ความครอบคลุมที่มีอยู่:**  
-- [US-GAME-03-R1](../user-stories/US-GAME-03-R1.md) ครอบคลุมการรื้อ UI/Layout ทั้งหมดของ G3 รวมถึงการแสดงภาพและ fullscreen viewer การเปลี่ยน placeholder จำเป็นต้องได้รับ asset จริงจากทีมเนื้อหาก่อน
+- [US-GAME-03-R1](../user-stories/archives/US-GAME-03-R1.md) ครอบคลุมการรื้อ UI/Layout ทั้งหมดของ G3 รวมถึงการแสดงภาพและ fullscreen viewer การเปลี่ยน placeholder จำเป็นต้องได้รับ asset จริงจากทีมเนื้อหาก่อน
 - นโยบาย ai_disclosure ถูกอ้างอิงไว้ตลอดทั้ง US-GAME-03-R1
 
 > **สิ่งที่ต้องทำ:** เมื่อได้รับ asset หลังการประชุมวันนี้ ให้อัปเดต dataset ภาพ/คำถามของ G3 เพื่อแทนที่ภาพ placeholder ทั้งหมด และตรวจสอบความสอดคล้องกับนโยบาย `ai_disclosure` สำหรับภาพที่สร้างโดย AI
@@ -82,11 +82,11 @@
 **ความสำคัญ:** ควรแก้
 
 **ความครอบคลุมที่มีอยู่:**  
-[US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) §"Flow ใหม่: Intro → Chat" บันทึก Intro phase ที่มี **timer auto-advance 30 วินาที** ก่อนเปลี่ยนไปหน้าแชทโดยอัตโนมัติ และระบุว่ามี progress bar และปุ่มข้ามอยู่ด้วย
+[US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) §"Flow ใหม่: Intro → Chat" บันทึก Intro phase ที่มี **timer auto-advance 30 วินาที** ก่อนเปลี่ยนไปหน้าแชทโดยอัตโนมัติ และระบุว่ามี progress bar และปุ่มข้ามอยู่ด้วย
 
 > timer 30 วินาทีน่าจะเป็นต้นเหตุของปัญหา "รอนานเกินไป" ควรพิจารณาลดระยะเวลา auto-advance ลง (เช่น เหลือ 10–15 วินาที) และตรวจสอบให้ปุ่ม "อ่านข้อความเลย →" มองเห็นได้ชัดเจนพอสำหรับผู้สูงอายุ
 
-> **สิ่งที่ต้องทำ:** ปรับ timer auto-advance ของ Intro ใน G6 ตรวจสอบความโดดเด่นของปุ่มบนหน้า Intro ตามมาตรฐาน Accessibility (ขนาด touch target ≥ 48px, contrast สูง) และอัปเดต [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) ด้วยค่า timer ที่ตกลงกันได้
+> **สิ่งที่ต้องทำ:** ปรับ timer auto-advance ของ Intro ใน G6 ตรวจสอบความโดดเด่นของปุ่มบนหน้า Intro ตามมาตรฐาน Accessibility (ขนาด touch target ≥ 48px, contrast สูง) และอัปเดต [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) ด้วยค่า timer ที่ตกลงกันได้
 
 ---
 
@@ -101,12 +101,12 @@
 **ความสำคัญ:** ควรแก้
 
 **ความครอบคลุมที่มีอยู่:**  
-[US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) AC `[x]` ระบุว่า:  
+[US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) AC `[x]` ระบุว่า:  
 > *"ปุ่ม 'สถานการณ์ถัดไป' auto-advance **5 วิ** + แถบ progress บนปุ่ม"*
 
 5 วินาทีน่าจะไม่เพียงพอสำหรับผู้สูงอายุในการอ่านคำอธิบาย component `AutoAdvanceButton` (ใช้ร่วมกันระหว่าง G1/G3/G6) รับค่า `delayMs` เป็น parameter ที่ปรับได้
 
-> **สิ่งที่ต้องทำ:** เพิ่มระยะเวลา auto-advance ของหน้าเฉลยใน G6 แนะนำให้ใช้ **15–20 วินาที** (ใกล้เคียงกับ delay ของหน้าวิดีโอใน [US-VIDEO-01](../user-stories/US-VIDEO-01.md)) เพื่อให้ผู้สูงอายุมีเวลาอ่านเพียงพอ อัปเดต [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) และ call `AutoAdvanceButton` ใน `G6LineSimulation.jsx` ด้วยค่า `delayMs` ใหม่
+> **สิ่งที่ต้องทำ:** เพิ่มระยะเวลา auto-advance ของหน้าเฉลยใน G6 แนะนำให้ใช้ **15–20 วินาที** (ใกล้เคียงกับ delay ของหน้าวิดีโอใน [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md)) เพื่อให้ผู้สูงอายุมีเวลาอ่านเพียงพอ อัปเดต [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) และ call `AutoAdvanceButton` ใน `G6LineSimulation.jsx` ด้วยค่า `delayMs` ใหม่
 
 ---
 
@@ -118,12 +118,12 @@
 **ความสำคัญ:** รอการส่งมอบเนื้อหาจากลูกค้า Mass Com
 
 **ความครอบคลุมที่มีอยู่:**  
-ฟีเจอร์คำถาม Post-test **ยังไม่มีการบันทึกไว้ใน user story หรือ sprint backlog ใด ๆ ในปัจจุบัน** [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) ครอบคลุมการ remake G13 บน Canvas และ logic terminal ของ Flow (`onFinish`/`flow-g13`) แต่ไม่รวมคำถาม Post-test ไว้ในขอบเขต และ [US-FLOW-01](../user-stories/US-FLOW-01.md) กำหนด flow ที่จบที่ G13 โดยไม่มี Post-test phase
+ฟีเจอร์คำถาม Post-test **ยังไม่มีการบันทึกไว้ใน user story หรือ sprint backlog ใด ๆ ในปัจจุบัน** [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) ครอบคลุมการ remake G13 บน Canvas และ logic terminal ของ Flow (`onFinish`/`flow-g13`) แต่ไม่รวมคำถาม Post-test ไว้ในขอบเขต และ [US-FLOW-01](../user-stories/archives/US-FLOW-01.md) กำหนด flow ที่จบที่ G13 โดยไม่มี Post-test phase
 
 > **สิ่งที่ต้องทำ:**  
 > 1. ยืนยันกับลูกค้า Mass Com ว่าจะส่งคำถาม Post-test เมื่อไหร่  
 > 2. เมื่อได้รับเนื้อหา ให้สร้าง User Story ใหม่ (เช่น `US-POSTTEST-01`) เพื่อออกแบบและ implement หน้า Post-test หลัง G13  
-> 3. อัปเดต [US-FLOW-01](../user-stories/US-FLOW-01.md) และ [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) ให้สะท้อน phase ใหม่ post-G13 → post-test ใน flow
+> 3. อัปเดต [US-FLOW-01](../user-stories/archives/US-FLOW-01.md) และ [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) ให้สะท้อน phase ใหม่ post-G13 → post-test ใน flow
 
 ---
 
@@ -135,11 +135,11 @@
 **ความสำคัญ:** ความสำคัญต่ำ (nice to have)
 
 **ความครอบคลุมที่มีอยู่:**  
-เรื่องนี้อยู่ในขอบเขตของ [US-UX-05](../user-stories/US-UX-05.md) โดยตรง — *"ทำเกมให้ Responsive และนำ Design จาก UX/UI มาใช้จริง"* — ซึ่งมุ่งเป้าที่ layout แบบ single-screen บนอุปกรณ์ทุกขนาด Acceptance Criteria (#1) กำหนดให้ทุกเกมผ่าน audit `zero-scroll-ui`
+เรื่องนี้อยู่ในขอบเขตของ [US-UX-05](../user-stories/archives/US-UX-05.md) โดยตรง — *"ทำเกมให้ Responsive และนำ Design จาก UX/UI มาใช้จริง"* — ซึ่งมุ่งเป้าที่ layout แบบ single-screen บนอุปกรณ์ทุกขนาด Acceptance Criteria (#1) กำหนดให้ทุกเกมผ่าน audit `zero-scroll-ui`
 
-นอกจากนี้ การรองรับระดับฟอนต์ `data-size` และระบบ responsive token เป็นส่วนหนึ่งของงานใน Sprint 08 ผ่าน [US-GAME-01-R1](../user-stories/US-GAME-01-R1.md), [US-GAME-03-R1](../user-stories/US-GAME-03-R1.md) และ [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md)
+นอกจากนี้ การรองรับระดับฟอนต์ `data-size` และระบบ responsive token เป็นส่วนหนึ่งของงานใน Sprint 08 ผ่าน [US-GAME-01-R1](../user-stories/archives/US-GAME-01-R1.md), [US-GAME-03-R1](../user-stories/archives/US-GAME-03-R1.md) และ [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md)
 
-> **สิ่งที่ต้องทำ:** บันทึกเป็น sub-task เรื่อง UI spacing ภายใต้ [US-UX-05](../user-stories/US-UX-05.md) ตรวจสอบค่า padding/margin เมื่อฟอนต์อยู่ที่ขนาดเล็กที่สุด (`data-size=small`) สามารถเลื่อนออกไปทำได้หลังงาน responsive layout หลักเสร็จสิ้น
+> **สิ่งที่ต้องทำ:** บันทึกเป็น sub-task เรื่อง UI spacing ภายใต้ [US-UX-05](../user-stories/archives/US-UX-05.md) ตรวจสอบค่า padding/margin เมื่อฟอนต์อยู่ที่ขนาดเล็กที่สุด (`data-size=small`) สามารถเลื่อนออกไปทำได้หลังงาน responsive layout หลักเสร็จสิ้น
 
 ---
 
@@ -151,7 +151,7 @@
 **ความสำคัญ:** ความสำคัญต่ำ (จะดีมากถ้าได้รับการแก้ไข)
 
 **Existing Coverage:** ❌ ยังไม่มีการบันทึกใน user story หรือ sprint backlog ใด ๆ  
-เรื่องความปลอดภัยโครงสร้างพื้นฐานที่ใกล้เคียงที่สุดคือ [US-SEC-01](../user-stories/US-SEC-01.md) แต่ครอบคลุมเฉพาะ credential rotation, API auth และ quiz integrity — ไม่ครอบคลุมการตั้งค่า Cloudflare
+เรื่องความปลอดภัยโครงสร้างพื้นฐานที่ใกล้เคียงที่สุดคือ [US-SEC-01](../user-stories/archives/US-SEC-01.md) แต่ครอบคลุมเฉพาะ credential rotation, API auth และ quiz integrity — ไม่ครอบคลุมการตั้งค่า Cloudflare
 
 > **สาเหตุที่เป็นไปได้:**
 > - Cloudflare Turnstile / Bot Fight Mode ตั้งค่า sensitivity สูงเกินไปสำหรับ traffic จาก LINE in-app browser
@@ -182,17 +182,17 @@
 | G13 | 1 นาที (60 วิ) | `SESSION_TIME_SECONDS = 120` (2 นาที) | ❌ **นานเกินไป 2 เท่า** |
 
 **Existing Coverage:**  
-- [US-GAME-03-R1](../user-stories/US-GAME-03-R1.md) ครอบคลุม G3 rework แต่ไม่ได้ระบุจำนวนโจทย์ที่ต้องการ
-- [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) ครอบคลุม G6 rework แต่ไม่ได้ระบุสถานการณ์ที่ต้องการ
-- [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) ระบุ `SESSION_TIME_SECONDS = 120` ไว้ใน US-GAME-13-R2 แต่ไม่ได้อัปเดตให้ตรงกับสเปกใหม่ (US-GAME-13-R2 ระบุไว้ใน Product Decision ว่าใช้ 120 วินาที)
+- [US-GAME-03-R1](../user-stories/archives/US-GAME-03-R1.md) ครอบคลุม G3 rework แต่ไม่ได้ระบุจำนวนโจทย์ที่ต้องการ
+- [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) ครอบคลุม G6 rework แต่ไม่ได้ระบุสถานการณ์ที่ต้องการ
+- [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) ระบุ `SESSION_TIME_SECONDS = 120` ไว้ใน US-GAME-13-R2 แต่ไม่ได้อัปเดตให้ตรงกับสเปกใหม่ (US-GAME-13-R2 ระบุไว้ใน Product Decision ว่าใช้ 120 วินาที)
 
 > [!WARNING]
-> ค่า `SESSION_TIME_SECONDS = 120` ในโค้ด G13 ตรงกับสเปกใน [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) ที่ระบุ "2 นาที" ไว้อย่างชัดเจน แสดงว่าสเปกแบบเดิมในเอกสารไม่ตรงกับความต้องการใหม่ จำเป็นต้องยืนยันกับทีมก่อนแก้โค้ด
+> ค่า `SESSION_TIME_SECONDS = 120` ในโค้ด G13 ตรงกับสเปกใน [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) ที่ระบุ "2 นาที" ไว้อย่างชัดเจน แสดงว่าสเปกแบบเดิมในเอกสารไม่ตรงกับความต้องการใหม่ จำเป็นต้องยืนยันกับทีมก่อนแก้โค้ด
 
 > **สิ่งที่ต้องทำ:**
 > 1. **G3:** ตัด `QUESTIONS` array ใน `G3AIOrNot.jsx` เหลือเพียง 3 ข้อ (หรือเก็บ 6 ข้อไว้เป็น pool แล้ว random 3) — ทีมวิชาการยืนยันสาระก่อน
 > 2. **G6:** เพิ่มสถานการณ์ใหม่อีก 2 รูปแบบใน `SCENARIOS` array ของ `G6LineSimulation.jsx` ให้ครบ 5 สถานการณ์
-> 3. **G13:** เปลี่ยน `SESSION_TIME_SECONDS` ใน `G13ScoopStacker.tsx` จาก `120` เป็น `60` และอัปเดต [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md)
+> 3. **G13:** เปลี่ยน `SESSION_TIME_SECONDS` ใน `G13ScoopStacker.tsx` จาก `120` เป็น `60` และอัปเดต [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md)
 
 ---
 
@@ -224,12 +224,12 @@
 **ความสำคัญ:** ควรแก้
 
 **ความครอบคลุมที่มีอยู่:** ❌ ยังไม่มีการบันทึกไว้ใน user story หรือ sprint backlog ปัจจุบัน  
-[US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) เน้นที่ระบบเกมเพลย์หลักบน Canvas 2D และ physics แต่ยังไม่ได้ระบุระบบเสียง SFX/BGM
+[US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) เน้นที่ระบบเกมเพลย์หลักบน Canvas 2D และ physics แต่ยังไม่ได้ระบุระบบเสียง SFX/BGM
 
 > **สิ่งที่ต้องทำ:**
 > 1. รวบรวมหรือสร้าง Audio assets สำหรับ G13 (เช่น เสียงตักไอติม, เสียงวางสกู๊ป, เสียงเพลงพื้นหลัง)
 > 2. รวมการเล่นเสียง (Audio playback / Web Audio / Phaser Sound Manager) ใน `G13ScoopStacker.tsx` หรือ audio controller
-> 3. อัปเดต [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) หรือสร้าง sub-task เพิ่มเติมสำหรับเสียง Effect และ BG
+> 3. อัปเดต [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) หรือสร้าง sub-task เพิ่มเติมสำหรับเสียง Effect และ BG
 
 ---
 
@@ -237,29 +237,29 @@
 
 | เอกสาร | ความเกี่ยวข้อง |
 |--------|----------------|
-| [US-VIDEO-01](../user-stories/US-VIDEO-01.md) | รื้อหน้าวิดีโอ — ขัดแย้งกับ logic การข้าม (ข้อ 1, 2) |
-| [US-GAME-03-R1](../user-stories/US-GAME-03-R1.md) | รื้อ UI G3 — ภาพ placeholder (ข้อ 3) |
-| [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) | รื้อ UI G6 — timer Intro และ auto-advance Solution (ข้อ 4, 5) |
-| [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) | Remake G13 Canvas — Post-test ไม่อยู่ในขอบเขต (ข้อ 6), ยังไม่มีระบบเสียง SFX/BGM (ข้อ 11) |
-| [US-FLOW-01](../user-stories/US-FLOW-01.md) | นิยาม flow โดยรวม — ขาด Post-test phase (ข้อ 6) |
-| [US-UX-05](../user-stories/US-UX-05.md) | Parent story Responsive/UX — ความอึดอัดของ UI (ข้อ 7) |
+| [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md) | รื้อหน้าวิดีโอ — ขัดแย้งกับ logic การข้าม (ข้อ 1, 2) |
+| [US-GAME-03-R1](../user-stories/archives/US-GAME-03-R1.md) | รื้อ UI G3 — ภาพ placeholder (ข้อ 3) |
+| [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) | รื้อ UI G6 — timer Intro และ auto-advance Solution (ข้อ 4, 5) |
+| [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) | Remake G13 Canvas — Post-test ไม่อยู่ในขอบเขต (ข้อ 6), ยังไม่มีระบบเสียง SFX/BGM (ข้อ 11) |
+| [US-FLOW-01](../user-stories/archives/US-FLOW-01.md) | นิยาม flow โดยรวม — ขาด Post-test phase (ข้อ 6) |
+| [US-UX-05](../user-stories/archives/US-UX-05.md) | Parent story Responsive/UX — ความอึดอัดของ UI (ข้อ 7) |
 | [Sprint 08](../sprint-backlog/sprint-08.md) | Sprint ปัจจุบัน — บริบทของทุก item ที่กำลังดำเนินการ |
-| [US-SEC-01](../user-stories/US-SEC-01.md) | ความปลอดภัยโครงสร้างพื้นฐาน — บริบทใกล้เคียงกับ Cloudflare (ข้อ 8) |
-| [US-GAME-01-R1](../user-stories/US-GAME-01-R1.md) | G1 rework — บริบท level count และ shuffle (ข้อ 9, 10) |
+| [US-SEC-01](../user-stories/archives/US-SEC-01.md) | ความปลอดภัยโครงสร้างพื้นฐาน — บริบทใกล้เคียงกับ Cloudflare (ข้อ 8) |
+| [US-GAME-01-R1](../user-stories/archives/US-GAME-01-R1.md) | G1 rework — บริบท level count และ shuffle (ข้อ 9, 10) |
 | [Product Backlog](../01-product-backlog.md) | Backlog — รายการใหม่ที่ต้องเพิ่ม (ข้อ 1, 2, 6, 8, 9, 10, 11) |
 
 ---
 
 ## ✅ สิ่งที่ต้องทำถัดไป
 
-- [ ] **[ต้องทำ — วันนี้]** ตรวจสอบบัค video ordering (ข้อ 1) — trace trigger logic ใน game components ทั้งหมด อ้างอิง [US-FLOW-01](../user-stories/US-FLOW-01.md) และ [US-VIDEO-01](../user-stories/US-VIDEO-01.md)
-- [ ] **[ต้องทำ — วันนี้]** แก้ไข AC ของ [US-VIDEO-01](../user-stories/US-VIDEO-01.md) ให้บังคับดูวิดีโอจนจบครั้งแรกก่อนกดข้ามได้ (ข้อ 2)
-- [ ] **[ต้องทำ — หลังประชุม]** แทนที่ภาพ placeholder ของ G3 เมื่อได้รับ asset จากการประชุมวันนี้; อัปเดต [US-GAME-03-R1](../user-stories/US-GAME-03-R1.md) (ข้อ 3)
-- [ ] **[ควรทำ — Sprint นี้]** ลด timer auto-advance ของ Intro G6 จาก 30 วิ → 10–15 วิ; ปรับให้ปุ่มโดดเด่นขึ้น; อัปเดต [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) (ข้อ 4)
-- [ ] **[ควรทำ — Sprint นี้]** เพิ่ม `delayMs` ของ `AutoAdvanceButton` บนหน้าเฉลย G6 เป็น 15–20 วิ; อัปเดต [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md) (ข้อ 5)
+- [ ] **[ต้องทำ — วันนี้]** ตรวจสอบบัค video ordering (ข้อ 1) — trace trigger logic ใน game components ทั้งหมด อ้างอิง [US-FLOW-01](../user-stories/archives/US-FLOW-01.md) และ [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md)
+- [ ] **[ต้องทำ — วันนี้]** แก้ไข AC ของ [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md) ให้บังคับดูวิดีโอจนจบครั้งแรกก่อนกดข้ามได้ (ข้อ 2)
+- [ ] **[ต้องทำ — หลังประชุม]** แทนที่ภาพ placeholder ของ G3 เมื่อได้รับ asset จากการประชุมวันนี้; อัปเดต [US-GAME-03-R1](../user-stories/archives/US-GAME-03-R1.md) (ข้อ 3)
+- [ ] **[ควรทำ — Sprint นี้]** ลด timer auto-advance ของ Intro G6 จาก 30 วิ → 10–15 วิ; ปรับให้ปุ่มโดดเด่นขึ้น; อัปเดต [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) (ข้อ 4)
+- [ ] **[ควรทำ — Sprint นี้]** เพิ่ม `delayMs` ของ `AutoAdvanceButton` บนหน้าเฉลย G6 เป็น 15–20 วิ; อัปเดต [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md) (ข้อ 5)
 - [ ] **[รอ]** ติดตามกำหนดส่งคำถาม Post-test จากลูกค้า Mass Com; วางแผน `US-POSTTEST-01` (ข้อ 6)
-- [ ] **[ต่ำ — เลื่อนออกไป]** บันทึก sub-task UI spacing ภายใต้ [US-UX-05](../user-stories/US-UX-05.md) สำหรับความอึดอัดเมื่อฟอนต์เล็กที่สุด (ข้อ 7)
+- [ ] **[ต่ำ — เลื่อนออกไป]** บันทึก sub-task UI spacing ภายใต้ [US-UX-05](../user-stories/archives/US-UX-05.md) สำหรับความอึดอัดเมื่อฟอนต์เล็กที่สุด (ข้อ 7)
 - [ ] **[ต่ำ — เลื่อนออกไป]** ตรวจสอบ Cloudflare security settings และพฤติกรรมการเปิดหลายแท็บ; วางแผน `US-INFRA-01` ถ้าจำเป็น (ข้อ 8)
 - [ ] **[ควรทำ — Sprint นี้]** แก้จำนวนด่าน/เวลาให้ตรงสเปก: G3 6→3 โจทย์, G6 3→5 สถานการณ์, G13 120→60 วินาที; ยืนยัน G1 ครบ 5 แล้ว (ข้อ 9)
 - [ ] **[ควรทำ — Sprint นี้]** เพิ่ม shuffle ลำดับโจทย์/สถานการณ์ใน G1, G3, G6 ก่อนเริ่มเกมแต่ละรอบ (ข้อ 10)
-- [ ] **[ควรทำ — Sprint นี้]** รวบรวมและใส่เสียง Effect (SFX) และเพลงประกอบ (BGM) ในเกมไอติม G13; อัปเดต [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md) (ข้อ 11) — 🔍 SFX ลงแล้ว, BGM รอไฟล์, รอทดสอบบนเครื่องจริง
+- [ ] **[ควรทำ — Sprint นี้]** รวบรวมและใส่เสียง Effect (SFX) และเพลงประกอบ (BGM) ในเกมไอติม G13; อัปเดต [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md) (ข้อ 11) — 🔍 SFX ลงแล้ว, BGM รอไฟล์, รอทดสอบบนเครื่องจริง

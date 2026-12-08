@@ -1,7 +1,7 @@
 # User Story: US-CF-41 - G13 เกมไอติม: เปลี่ยนชื่อเป็น "ต่อไอติมฝึกสมอง" และตัดข้อความ "ไม่มี game over" ออก
 
 **Status:** 🟢 Done  
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../feedback/FB-2026-08-06-client-feedback.md) #8)  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../../feedback/FB-2026-08-06-client-feedback.md) #8)  
 **Owner:** TBD | **Priority:** ปานกลาง | **Estimate:** XS  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -41,6 +41,6 @@
 
 ## 🔗 Related
 
-- Feedback: [FB-2026-08-06](../feedback/FB-2026-08-06-client-feedback.md) #8
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Feedback: [FB-2026-08-06](../../feedback/FB-2026-08-06-client-feedback.md) #8
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - งานก่อนหน้าของ G13: [US-CF-27](./US-CF-27.md) (เพิ่มคำว่า "เกมฝึกสมอง")

@@ -29,7 +29,7 @@
 
 ### 3. 📋 Agile Planning & Documentation (การบริหารจัดการโปรเจกต์)
 - 🟢 **Epic E-WORLD (Sprint 07)**: ออกแบบสเปกและ User Stories (`US-WORLD-01` ถึง `09`) สำหรับโลก Top-down 2D "รู้ทันกลางสายหมอก" ด้วย Canvas 2D เพื่อลดข้อจำกัดของเครื่องสเปคต่ำ (เช่น Galaxy A10s)
-- 🟢 **User Stories & Agile Updates**: สร้าง [US-GAME-13](../agile/user-stories/US-GAME-13.md) และปรับปรุงสถานะ backlog ทั้งหมดให้ตรงกับซอร์สโค้ดจริง
+- 🟢 **User Stories & Agile Updates**: สร้าง [US-GAME-13](../../agile/user-stories/archives/US-GAME-13.md) และปรับปรุงสถานะ backlog ทั้งหมดให้ตรงกับซอร์สโค้ดจริง
 
 ---
 

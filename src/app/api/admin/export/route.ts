@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getExportMode, getSupabaseAuthConfig, isDataExportEnabled } from "@/lib/adminAuth";
 import { getDatabasePool } from "@/lib/database";
 import { buildExportDownload } from "@/lib/export/download";
-import { exportFunctionUrl, isDirectExportEnabled } from "@/lib/export/edge";
+import { exportFunctionUrl } from "@/lib/export/edge";
+import type { AppMode } from "@/lib/export/mode";
 import { readDbFacts } from "@/lib/export/queries";
-import { dbMatchesMode, ExportError, runExport, type ExportResult } from "@/lib/export/run";
+import { ExportError, runExport, type ExportResult } from "@/lib/export/run";
 import { createSupabaseServerClient, getAdminIdentity, type AdminIdentity } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dataExportRequestSchema, type DataExportRequest } from "@/lib/validations";
@@ -42,39 +43,10 @@ function isSameOrigin(request: NextRequest): boolean {
   }
 }
 
-async function runDirect(request: DataExportRequest, mode: "normal" | "research"): Promise<ExportResult> {
-  const pool = getDatabasePool();
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN READ ONLY ISOLATION LEVEL REPEATABLE READ");
-    await client.query("SET LOCAL statement_timeout = '60s'");
-    const facts = await readDbFacts(client);
-    if (!dbMatchesMode(mode, facts)) {
-      await client.query("ROLLBACK");
-      throw new ExportRouteError("db_mode_mismatch", 422);
-    }
-    const result = await runExport(client, request, { mode, facts });
-    await client.query("COMMIT");
-    return result;
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    if (error instanceof ExportRouteError) throw error;
-    if (error instanceof ExportError) {
-      throw new ExportRouteError(
-        error.code === "session_not_found" ? "session_not_found" : "dataset_unavailable",
-        error.code === "session_not_found" ? 404 : 422,
-      );
-    }
-    throw error;
-  } finally {
-    client.release();
-  }
-}
-
 async function runViaEdge(supabase: SupabaseClient, request: DataExportRequest): Promise<ExportResult> {
   const config = getSupabaseAuthConfig();
   if (!config) {
-    console.error("[DataExport] SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY not set");
+    console.error("[DataExport] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY not set");
     throw new ExportRouteError("export_failed", 500);
   }
 
@@ -124,6 +96,23 @@ async function runViaEdge(supabase: SupabaseClient, request: DataExportRequest):
   return payload.result;
 }
 
+async function runViaDatabase(request: DataExportRequest, mode: AppMode): Promise<ExportResult> {
+  const pool = getDatabasePool();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN READ ONLY");
+    const facts = await readDbFacts(client);
+    const result = await runExport(client, request, { mode, facts });
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 function sendDownload(download: ReturnType<typeof buildExportDownload>) {
   return new NextResponse(download.body, {
     status: 200,
@@ -158,7 +147,9 @@ export async function POST(request: NextRequest) {
   const mode = getExportMode();
 
   try {
-    const result = isDirectExportEnabled() ? await runDirect(exportRequest, mode) : await runViaEdge(supabase, exportRequest);
+    const result = process.env.DATABASE_URL?.trim()
+      ? await runViaDatabase(exportRequest, mode)
+      : await runViaEdge(supabase, exportRequest);
     return sendDownload(
       buildExportDownload(result, exportRequest, {
         mode,

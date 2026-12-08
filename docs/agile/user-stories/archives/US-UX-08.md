@@ -1,7 +1,7 @@
 # User Story: US-UX-08 - แสดงคำขวัญหลัก "หยุด คิด ถาม ทำ" บนหน้าแรก
 
 **Status:** 🟢 Done (code) 2026-08-04 — เพิ่ม tagline `หยุด · คิด · ถาม · ทำ` ใต้หัวข้อรองใน `src/app/page.tsx`; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Branding / UX polish
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Branding / UX polish
 **Owner:** TBD
 **Priority:** Low
 **Estimate:** XS
@@ -16,7 +16,7 @@
 **ฉันต้องการ** เห็นคำขวัญหลัก "หยุด คิด ถาม ทำ" ตั้งแต่หน้าแรก
 **เพื่อให้** จำหลักคิดสำคัญได้ตั้งแต่ก่อนเริ่มเรียน (ก่อนเชื่อ ก่อนโอน ก่อนแชร์)
 
-> คำขวัญนี้เป็นแกนหลักใน [`gdd/02-narrative.md`](../../gdd/02-narrative.md) — เป็นสารหลักของ Topic 2 + ชุดที่ 2 (เชิงทัศนคติ) และแทรกในหน้าสรุปของทุกเกม (เช่น G4/G5/G6)
+> คำขวัญนี้เป็นแกนหลักใน [`gdd/02-narrative.md`](../../../gdd/02-narrative.md) — เป็นสารหลักของ Topic 2 + ชุดที่ 2 (เชิงทัศนคติ) และแทรกในหน้าสรุปของทุกเกม (เช่น G4/G5/G6)
 
 ---
 
@@ -50,7 +50,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- Narrative (ที่มาคำขวัญ): [gdd/02-narrative.md](../../gdd/02-narrative.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- Narrative (ที่มาคำขวัญ): [gdd/02-narrative.md](../../../gdd/02-narrative.md)
 - Landing copy feedback: [US-CF-21](./US-CF-21.md)
 - Component: `src/app/page.tsx`

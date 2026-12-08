@@ -34,20 +34,20 @@ gantt
 
 | ID | Story / Task | Estimate | Status |
 |----|--------------|----------|--------|
-| [US-GAME-03](../user-stories/US-GAME-03.md) | QA เกม "AI หรือ คน?" (G3) — ตรวจ 6 โจทย์ขึ้นไป, จุดสังเกตเฉลย, ป้าย `ai_disclosure`, ทางเลือก "ไม่แน่ใจ" ตาม AC เดิม | S | [ ] |
-| [US-GAME-05](../user-stories/US-GAME-05.md) | QA เกม "กางโล่ หยุด คิด ถาม ทำ" (G5) — ตรวจ Single-action tap, ออนิเมชั่นสโลแกน, Confidence Bar, ไม่มี Game Over | M | [ ] |
-| [US-GAME-06](../user-stories/US-GAME-06.md) | QA เกมจำลองแชท LINE (G6) — ตรวจครบ 3 สถานการณ์หลอกลวง, ระบบเลือกตอบกลับ (ยอมรับ/ปฏิเสธ/นิ่งเฉย), ระบบ Hint, หน้าเฉลย+เบอร์ 1441 | M | [ ] |
-| [US-03-R1](../user-stories/US-03-R1.md) | **Theme/Visual Polish** — ลบ `src/App.css`, ตรวจสอบความสอดคล้องของ Design Tokens ใน `src/index.css` (สีหลัก `#0d9488`, ฟอนต์ Outfit/Sarabun) ให้ใช้ตรงกันทุกหน้าจอ | S | [x] |
-| [US-03-R4](../user-stories/US-03-R4.md) | **Dev Game Hub** — หน้ารวมเกมทุกเกมที่ `/dev/games` กดเข้าเล่นได้ทันทีโดยไม่ติด session guard ใช้ mock log/progress ไม่เขียนข้อมูลจริง พร้อมแผงดู event log เพื่อเร่งงาน QA (G3/G5/G6) | S | [x] |
-| [US-GAME-08](../user-stories/US-GAME-08.md) | **G8 กระโดดแพรู้ทันมิจ (Prototype)** — เกมคัดแยก SMS/สายโทรเข้ามิจฉาชีพ 5 ด่าน ใช้ emoji/SVG เป็นกราฟิกชั่วคราว ทดสอบผ่าน Dev Game Hub เท่านั้น ยังไม่ผูกเข้า flow ผู้เรียนก่อนงานเชียงใหม่ | M | [x] |
-| [US-MIGRATE-01](../user-stories/US-MIGRATE-01.md) | **Next.js & TS Base Migration** — จัดการโครงสร้างโปรเจกต์ใหม่เป็น Next.js Monorepo, แปลงโค้ดเป็น TypeScript และย้าย Component หน้าจอหลัก | L | [ ] |
-| [US-MIGRATE-02](../user-stories/US-MIGRATE-02.md) | **Tailwind & shadcn/ui Config** — คอนฟิก Tailwind ธีมสี/ฟอนต์ขนาดใหญ่ รองรับ Accessibility และอิมพอร์ต UI components | M | [ ] |
-| [US-MIGRATE-03](../user-stories/US-MIGRATE-03.md) | **Form & Supabase Integration** — พัฒนาแบบฟอร์มด้วย React Hook Form + Zod, ต่อระบบ DB/Storage ของ Supabase และติดตั้ง Offline Sync Queue | L | [ ] |
-| [US-MIGRATE-04](../user-stories/US-MIGRATE-04.md) | **Testing (Vitest & Playwright)** — เขียน Unit tests คอยตรวจ Logic ความถูกต้อง และ E2E tests ตรวจจับพฤติกรรมในเบราว์เซอร์จำลองและจำลองโหมดออฟไลน์ | M | [ ] |
-| [US-03-01](../user-stories/US-03-01.md) | **User Testing** — ทดสอบกับผู้สูงอายุจริงอย่างน้อย 3 คน และปรับปรุงระบบตามผลทดสอบจริงเพื่อความง่ายในการเล่น | M | ⏭ Deferred to Sprint 04 |
+| [US-GAME-03](../user-stories/archives/US-GAME-03.md) | QA เกม "AI หรือ คน?" (G3) — ตรวจ 6 โจทย์ขึ้นไป, จุดสังเกตเฉลย, ป้าย `ai_disclosure`, ทางเลือก "ไม่แน่ใจ" ตาม AC เดิม | S | [ ] |
+| [US-GAME-05](../user-stories/archives/US-GAME-05.md) | QA เกม "กางโล่ หยุด คิด ถาม ทำ" (G5) — ตรวจ Single-action tap, ออนิเมชั่นสโลแกน, Confidence Bar, ไม่มี Game Over | M | [ ] |
+| [US-GAME-06](../user-stories/archives/US-GAME-06.md) | QA เกมจำลองแชท LINE (G6) — ตรวจครบ 3 สถานการณ์หลอกลวง, ระบบเลือกตอบกลับ (ยอมรับ/ปฏิเสธ/นิ่งเฉย), ระบบ Hint, หน้าเฉลย+เบอร์ 1441 | M | [ ] |
+| [US-03-R1](../user-stories/archives/US-03-R1.md) | **Theme/Visual Polish** — ลบ `src/App.css`, ตรวจสอบความสอดคล้องของ Design Tokens ใน `src/index.css` (สีหลัก `#0d9488`, ฟอนต์ Outfit/Sarabun) ให้ใช้ตรงกันทุกหน้าจอ | S | [x] |
+| [US-03-R4](../user-stories/archives/US-03-R4.md) | **Dev Game Hub** — หน้ารวมเกมทุกเกมที่ `/dev/games` กดเข้าเล่นได้ทันทีโดยไม่ติด session guard ใช้ mock log/progress ไม่เขียนข้อมูลจริง พร้อมแผงดู event log เพื่อเร่งงาน QA (G3/G5/G6) | S | [x] |
+| [US-GAME-08](../user-stories/archives/US-GAME-08.md) | **G8 กระโดดแพรู้ทันมิจ (Prototype)** — เกมคัดแยก SMS/สายโทรเข้ามิจฉาชีพ 5 ด่าน ใช้ emoji/SVG เป็นกราฟิกชั่วคราว ทดสอบผ่าน Dev Game Hub เท่านั้น ยังไม่ผูกเข้า flow ผู้เรียนก่อนงานเชียงใหม่ | M | [x] |
+| [US-MIGRATE-01](../user-stories/archives/US-MIGRATE-01.md) | **Next.js & TS Base Migration** — จัดการโครงสร้างโปรเจกต์ใหม่เป็น Next.js Monorepo, แปลงโค้ดเป็น TypeScript และย้าย Component หน้าจอหลัก | L | [ ] |
+| [US-MIGRATE-02](../user-stories/archives/US-MIGRATE-02.md) | **Tailwind & shadcn/ui Config** — คอนฟิก Tailwind ธีมสี/ฟอนต์ขนาดใหญ่ รองรับ Accessibility และอิมพอร์ต UI components | M | [ ] |
+| [US-MIGRATE-03](../user-stories/archives/US-MIGRATE-03.md) | **Form & Supabase Integration** — พัฒนาแบบฟอร์มด้วย React Hook Form + Zod, ต่อระบบ DB/Storage ของ Supabase และติดตั้ง Offline Sync Queue | L | [ ] |
+| [US-MIGRATE-04](../user-stories/archives/US-MIGRATE-04.md) | **Testing (Vitest & Playwright)** — เขียน Unit tests คอยตรวจ Logic ความถูกต้อง และ E2E tests ตรวจจับพฤติกรรมในเบราว์เซอร์จำลองและจำลองโหมดออฟไลน์ | M | [ ] |
+| [US-03-01](../user-stories/archives/US-03-01.md) | **User Testing** — ทดสอบกับผู้สูงอายุจริงอย่างน้อย 3 คน และปรับปรุงระบบตามผลทดสอบจริงเพื่อความง่ายในการเล่น | M | ⏭ Deferred to Sprint 04 |
 | [US-03-02](../user-stories/archives/US-03-02.md) | **LINE & Network Testing** — ทดสอบการทำงานใน LINE in-app browser บนอุปกรณ์จริงและเน็ตช้าเพื่อลดความเสี่ยงหน้างาน | S | [x] |
-| [US-03-03](../user-stories/US-03-03.md) | **Chiang Mai Training Prep** — จัดเตรียม QR Code สำหรับเข้าใช้งานและซ้อม Flow ร่วมกับกระบวนกรหน้างานอบรม | S | [ ] |
-| [US-03-04](../user-stories/US-03-04.md) | **URL Redirect (คณะ → โปรเจกต์)** — ตั้งค่า Redirect จาก URL เดิมของคณะ/แหล่งทุนที่เคยเผยแพร่ไว้ ให้พาไปยัง URL จริงของโปรเจกต์ | S | [ ] |
+| [US-03-03](../user-stories/archives/US-03-03.md) | **Chiang Mai Training Prep** — จัดเตรียม QR Code สำหรับเข้าใช้งานและซ้อม Flow ร่วมกับกระบวนกรหน้างานอบรม | S | [ ] |
+| [US-03-04](../user-stories/archives/US-03-04.md) | **URL Redirect (คณะ → โปรเจกต์)** — ตั้งค่า Redirect จาก URL เดิมของคณะ/แหล่งทุนที่เคยเผยแพร่ไว้ ให้พาไปยัง URL จริงของโปรเจกต์ | S | [ ] |
 
 ## 🛠 Sprint Specifics
 

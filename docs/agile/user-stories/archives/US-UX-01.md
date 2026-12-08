@@ -1,7 +1,7 @@
 # User Story: US-UX-01 - การออกแบบเพื่อการเข้าถึงและการใช้งานของผู้สูงอายุ (Senior Accessibility Guidelines)
 
 **Status:** ✅ Done
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-15
 
@@ -15,7 +15,7 @@
 ---
 
 ## ✅ Acceptance Criteria
-1. [ ] ผ่านการตรวจสอบเกณฑ์ Accessibility ตามระบุใน [Art Direction](../../gdd/03-art-direction.md):
+1. [ ] ผ่านการตรวจสอบเกณฑ์ Accessibility ตามระบุใน [Art Direction](../../../gdd/03-art-direction.md):
    - ตัวอักษรเนื้อหาหลักขนาดไม่ต่ำกว่า `18px` หรือ `1.125rem`
    - คอนทราสต์ของสีข้อความและพื้นหลังตรงตามมาตรฐาน WCAG AAA (Contrast ratio อย่างน้อย `4.5:1` สำหรับเนื้อหาทั่วไป)
    - ขนาดพื้นที่สัมผัสของปุ่ม (Target Touch Size) ไม่ต่ำกว่า `48px x 48px` และระยะห่างที่เหมาะสมเพื่อป้องกันการกดพลาด
@@ -33,5 +33,5 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- GDD: [Art Direction & UI/UX](../../gdd/03-art-direction.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- GDD: [Art Direction & UI/UX](../../../gdd/03-art-direction.md)

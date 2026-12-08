@@ -157,17 +157,18 @@ export default function GameShellPage() {
       return;
     }
 
-    // บันทึกดาว + ความคืบหน้าเกมลง DB (เกมจบแล้ว)
-    try {
-      await apiClient.saveLessonProgress(
+    // บันทึกดาว + ความคืบหน้าเกมลง DB (เกมจบแล้ว) — ไม่รอ server: ช่วงคนเยอะใช้ได้ถึง ~5 วินาที
+    // และไม่มีขั้นถัดไปที่อ่านผลจาก server (ดาวเก็บใน local ด้านล่างอยู่แล้ว)
+    apiClient
+      .saveLessonProgress(
         sessionId,
         lessonId,
         undefined, // video_completed_at ถูกบันทึกในสเตปคลิปแยกต่างหาก
         new Date().toISOString()
-      );
-    } catch (err) {
-      console.error("[GameShell] Network error saving progress, local caching covers this:", err);
-    }
+      )
+      .catch((err) => {
+        console.error("[GameShell] Network error saving progress, local caching covers this:", err);
+      });
 
     const withStars = {
       ...progress,

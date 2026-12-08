@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabasePool } from "@/lib/database";
+import { getSessionModeFromCookies } from "@/lib/appMode";
+import { ensureSession, insertRowOrDuplicate } from "@/lib/dataApi";
 import {
   getLeaderboardMaxScore,
   isSupportedLeaderboardGid,
   type LeaderboardEntry,
 } from "@/lib/leaderboard";
-import { ensureSessionRow } from "@/lib/sessionRows";
 import { leaderboardResultSchema } from "@/lib/validations";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -60,22 +60,23 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const pool = getDatabasePool();
     // session_id (docs/software/12 §11.2) needs the sessions row for its FK; older clients don't send it
-    if (session_id) await ensureSessionRow(pool, session_id);
-    const result = await pool.query<LeaderboardEntry>(
-      `INSERT INTO player_info (attempt_uuid, player_uuid, name, gid, score, session_id, session_link)
-       VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $6::uuid IS NULL THEN NULL ELSE 'exact' END)
-       ON CONFLICT (attempt_uuid) DO NOTHING
-       RETURNING id, name, gid, score, created_at`,
-      [attempt_uuid, player_uuid, name, gid, score, session_id ?? null],
+    if (session_id) await ensureSession(session_id, getSessionModeFromCookies(request.cookies));
+    const saved = await insertRowOrDuplicate<Pick<LeaderboardEntry, "id" | "name" | "score"> & { gid: string; created_at: string }>(
+      "player_info",
+      {
+        attempt_uuid,
+        player_uuid,
+        name,
+        gid,
+        score,
+        session_id: session_id ?? null,
+        session_link: session_id ? "exact" : null,
+      },
     );
 
-    if (result.rowCount === 0) {
-      return NextResponse.json({ duplicate: true }, { status: 200 });
-    }
-
-    return NextResponse.json({ result: result.rows[0] }, { status: 201 });
+    if (saved.duplicate) return NextResponse.json({ duplicate: true }, { status: 200 });
+    return NextResponse.json({ result: saved.row }, { status: 201 });
   } catch (error) {
     console.error("Error in POST /api/game-results:", error);
     return NextResponse.json({ error: "ไม่สามารถบันทึกคะแนนได้" }, { status: 500 });

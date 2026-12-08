@@ -1,13 +1,13 @@
 # User Story: US-CF-15 - G13: เพิ่มความยากขึ้นเรื่อยๆ แบบ Progressive
 
 **Status:** ✅ Done
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** M
 **Version:** 1.0 | **Last Updated:** 2026-07-31
 **Deadline:** 2026-08-04
-**Source:** [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #15
+**Source:** [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #15
 
 ---
 
@@ -49,7 +49,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - G13 remake: [US-GAME-13-R2](./US-GAME-13-R2.md)
 - Asset resize: [US-CF-14](./US-CF-14.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)

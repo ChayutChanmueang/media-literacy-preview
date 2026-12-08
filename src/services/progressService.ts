@@ -55,10 +55,11 @@ export interface UserProgress {
   [key: string]: unknown;
 }
 
-// Set per deployment from the APP_MODE env (read server-side in the root layout and
-// handed to AppLayout, which calls configureAppMode during render so it is ready
-// before any page's effects run).
+// Set per deployment from APP_MODE or the runtime access-code cookie (read server-side in
+// the root layout and handed to AppLayout, which calls configureAppMode during render so it
+// is ready before any page's effects run).
 let configuredAppMode: AppMode = "normal";
+let configuredCohortCode: string | null = null;
 
 // Helper to set cookie (also used by selfAssessmentService)
 export function setCookie(name: string, value: unknown, days: number) {
@@ -200,7 +201,10 @@ export const progressService = {
     // Sync session to backend if consent is given and age group is selected
     if (session.consentGiven && session.ageGroup) {
       try {
-        await apiClient.saveSession(session);
+        await apiClient.saveSession(session, {
+          appMode: configuredAppMode,
+          cohortCode: configuredCohortCode,
+        });
         console.log("[ProgressService] Session synced to backend successfully.");
       } catch (err) {
         console.error("[ProgressService] Network error syncing session:", err);
@@ -266,28 +270,31 @@ export const progressService = {
   },
 
   /**
-   * Sets the app mode for this deployment (from the APP_MODE env). Called by AppLayout only.
+   * Sets the app mode and optional cohort code for this request (read server-side). Called by AppLayout only.
    */
-  configureAppMode(mode: AppMode) {
+  configureAppMode(mode: AppMode, cohortCode?: string | null) {
     configuredAppMode = mode;
+    if (cohortCode !== undefined) {
+      configuredCohortCode = cohortCode;
+    }
   },
 
   /**
-   * The app mode of this deployment ("normal" | "research"), fixed by the APP_MODE env.
+   * The app mode of this session ("normal" | "research").
    */
   getAppMode(): AppMode {
     return configuredAppMode;
   },
 
   /**
-   * Removes the mode stored by the old dev toggle (mode now comes from env only).
+   * Removes the legacy localStorage mode key; the `naplab_ml_app_mode` cookie is now actively
+   * managed by proxy.ts (`APP_MODE_COOKIE`) and must not be deleted here.
    */
   clearLegacyAppMode() {
     if (typeof window === "undefined") return;
     try {
       localStorage.removeItem(LEGACY_APP_MODE_KEY);
     } catch (e) {}
-    document.cookie = `${LEGACY_APP_MODE_KEY}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
   },
 
   /**

@@ -1,7 +1,7 @@
 # User Story: US-CORE-04 - ระบบควบคุมลำดับบทเรียน (Sequence Engine)
 
 **Status:** ✅ Done
-**Epic:** [Core / โครงระบบ](../01-product-backlog.md)
+**Epic:** [Core / โครงระบบ](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 (Completed) | **Last Updated:** 2026-07-03
 
@@ -30,6 +30,6 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- GDD: [Core Mechanics](../../gdd/01-mechanics.md)
-- Software Design: [Application Flow & Routing](../../software/04-application-flow.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- GDD: [Core Mechanics](../../../gdd/01-mechanics.md)
+- Software Design: [Application Flow & Routing](../../../software/04-application-flow.md)

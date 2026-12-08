@@ -21,15 +21,6 @@ const SCALE = [
   { value: 5, label: ["เห็นด้วย", "อย่างยิ่ง"], color: "#84CE2F", pale: "#DCEEE3", dark: "#54841D" },
 ];
 
-const shuffle = <T,>(list: T[]): T[] => {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-};
-
 const subscribeNoop = () => () => {};
 
 // Spacing is in px, not Tailwind rem steps: the app's root font-size is 20px, which would inflate rem spacing vs Figma.
@@ -37,9 +28,9 @@ export default function SelfAssessmentQuestionsPage() {
   const router = useRouter();
   const { phase } = useParams<{ phase: SelfAssessmentPhase }>();
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  // Order is random per visit; render it only on the client so SSR and hydration never disagree.
-  // Post adds the program-feedback items (sa2-14…sa2-17), shuffled in with the rest.
-  const [statements] = useState(() => shuffle(selfAssessmentItemsFor(phase)));
+  // Fixed order, as listed in self-assessment-items.json (sa2-01…sa2-13); post adds the program-feedback
+  // items (sa2-14…sa2-17) at the end. item_order still records the order shown.
+  const statements = selfAssessmentItemsFor(phase);
   const [startedAt] = useState(() => new Date().toISOString());
   // Set on the first submit: blocks a second tap (each submit() is a new submission) and pauses the done-guard.
   const [submitting, setSubmitting] = useState(false);

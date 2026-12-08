@@ -1,7 +1,7 @@
 # User Story: US-CF-42 - หน้าสุดท้าย (After G13): เพิ่มหน้าจอยินดีหลังจบบทเรียนแสดงผลว่า "เก่งมากท่านได้เรียนรู้ครบถ้วน"
 
 **Status:** 🟢 Done
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../feedback/FB-2026-08-06-client-feedback.md) #9)  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../../feedback/FB-2026-08-06-client-feedback.md) #9)  
 **Owner:** TBD | **Priority:** สูง | **Estimate:** S  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -47,6 +47,6 @@
 
 ## 🔗 Related
 
-- Feedback: [FB-2026-08-06](../feedback/FB-2026-08-06-client-feedback.md) #9
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Feedback: [FB-2026-08-06](../../feedback/FB-2026-08-06-client-feedback.md) #9
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Flow และปุ่มจบบทเรียนก่อนหน้า: [US-CF-06](./US-CF-06.md), [US-CF-32](./US-CF-32.md)

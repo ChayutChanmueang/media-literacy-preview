@@ -23,12 +23,18 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG BUILD_SHA=unknown
+ARG BUILT_AT=unknown
+ENV BUILD_SHA=${BUILD_SHA}
+ENV BUILT_AT=${BUILT_AT}
 
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/package-lock.json ./package-lock.json
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/scripts/staff-admin.mjs ./scripts/staff-admin.mjs
+COPY --from=build /app/docs/supabase-schema.sql ./docs/supabase-schema.sql
 
 EXPOSE 8080
 

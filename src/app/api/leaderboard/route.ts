@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getDatabasePool } from "@/lib/database";
+import { callRpc, selectMaybe } from "@/lib/dataApi";
 import { isSupportedLeaderboardGid, type LeaderboardEntry } from "@/lib/leaderboard";
 
 const DEFAULT_LIMIT = 10;
@@ -31,75 +31,24 @@ export async function GET(request: NextRequest) {
   const playerUuid = parsedPlayerUuid?.data ?? null;
 
   try {
-    const pool = getDatabasePool();
-
-    // อันดับจริงของผู้เล่นปัจจุบัน คำนวณ DENSE_RANK ข้ามทั้งเกม (ไม่ติด LIMIT)
-    // เพื่อให้รู้อันดับแม้จะหลุดจาก top-N ที่แสดงบนกระดาน (เลือกแถวคะแนนดีที่สุดของผู้เล่น)
-    const currentPlayerQuery = playerUuid
-      ? pool.query<LeaderboardEntry>(
-          `SELECT id, rank, name, score, created_at
-           FROM (
-             SELECT
-               id,
-               player_uuid,
-               name,
-               score,
-               created_at,
-               DENSE_RANK() OVER (ORDER BY score DESC)::integer AS rank
-             FROM player_info
-             WHERE gid = $1
-               AND score IS NOT NULL
-           ) ranked
-           WHERE player_uuid = $2::uuid
-           ORDER BY score DESC, created_at ASC
-           LIMIT 1`,
-          [gid, playerUuid],
-        )
-      : Promise.resolve(null);
-
-    const [gameResult, leaderboardResult, currentPlayerResult] = await Promise.all([
-      pool.query<{ gid: string; name: string }>(
-        `SELECT gid, name
-         FROM game_id
-         WHERE gid = $1
-         LIMIT 1`,
-        [gid],
-      ),
-      pool.query<LeaderboardEntry>(
-        `SELECT
-           id,
-           DENSE_RANK() OVER (ORDER BY score DESC)::integer AS rank,
-           name,
-           score,
-           created_at,
-           CASE
-             WHEN $3::uuid IS NULL THEN false
-             ELSE player_uuid = $3::uuid
-           END AS is_current_player
-         FROM player_info
-         WHERE gid = $1
-           AND score IS NOT NULL
-         ORDER BY score DESC, created_at ASC
-         LIMIT $2`,
-        [gid, requestedLimit, playerUuid],
-      ),
-      currentPlayerQuery,
+    const [game, board] = await Promise.all([
+      selectMaybe<{ gid: string; name: string }>("game_id", "gid, name", { gid }),
+      callRpc<{ entries: LeaderboardEntry[]; currentPlayer: LeaderboardEntry | null }>("get_leaderboard", {
+        gid,
+        limit: requestedLimit,
+        player_uuid: playerUuid,
+      }),
     ]);
 
-    const currentPlayerRow = currentPlayerResult?.rows[0];
-    const currentPlayer: LeaderboardEntry | null = currentPlayerRow
-      ? { ...currentPlayerRow, is_current_player: true }
-      : null;
-
-    if (gameResult.rowCount === 0) {
+    if (!game) {
       return NextResponse.json({ error: "ยังไม่ได้เปิดใช้ Leaderboard สำหรับเกมนี้" }, { status: 404 });
     }
 
     return NextResponse.json(
       {
-        game: gameResult.rows[0],
-        entries: leaderboardResult.rows,
-        currentPlayer,
+        game,
+        entries: board.entries,
+        currentPlayer: board.currentPlayer,
       },
       {
         headers: {

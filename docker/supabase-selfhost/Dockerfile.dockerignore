@@ -1,0 +1,13 @@
+**
+!docker/
+!docker/supabase-selfhost/
+!docker/supabase-selfhost/Dockerfile
+!docker/supabase-selfhost/volumes/
+!docker/supabase-selfhost/volumes/api/
+!docker/supabase-selfhost/volumes/api/envoy/
+!docker/supabase-selfhost/volumes/api/envoy/*.yaml
+!docker/supabase-selfhost/volumes/api/envoy/*.sh
+!docker/supabase-selfhost/volumes/db/
+!docker/supabase-selfhost/volumes/db/*.sql
+!docs/
+!docs/supabase-schema.sql

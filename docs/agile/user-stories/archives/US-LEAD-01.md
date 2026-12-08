@@ -1,7 +1,7 @@
 # User Story: US-LEAD-01 - การแชร์ลิงก์เข้ากลุ่ม LINE ในแตะเดียว (One-tap LINE Sharing)
 
 **Status:** ✅ Done
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-15
 
@@ -30,6 +30,6 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- GDD: [Core Mechanics](../../gdd/01-mechanics.md)
-- GDD: [User Journey](../../gdd/05-user-journey.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- GDD: [Core Mechanics](../../../gdd/01-mechanics.md)
+- GDD: [User Journey](../../../gdd/05-user-journey.md)

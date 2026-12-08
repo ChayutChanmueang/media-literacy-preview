@@ -18,9 +18,9 @@ import { authorizeExporter } from "../../../supabase/functions/ml_functions/auth
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(__dirname, "../../..");
-const { readMigrationSql } = require(path.join(root, "scripts/migrate-data-export.cjs"));
-const { matchScores, writeMatches } = require(path.join(root, "scripts/backfill-leaderboard-session.cjs"));
-const { longQuery, toWide } = require(path.join(root, "scripts/export-self-assessment.cjs"));
+const { readMigrationSql } = require(path.join(root, "scripts/db/migrate-data-export.cjs"));
+const { matchScores, writeMatches } = require(path.join(root, "scripts/db/backfill-leaderboard-session.cjs"));
+const { longQuery, toWide } = require(path.join(root, "scripts/export/export-self-assessment.cjs"));
 
 const schema = fs.readFileSync(path.join(root, "docs/supabase-schema.sql"), "utf8");
 const RESEARCH_BLOCK = /^-- =+\r?\n-- Research mode: pre\/post self-assessment\r?$/m;
@@ -256,11 +256,18 @@ describe("admin auth helpers", () => {
     );
   });
 
-  it("is enabled only when Supabase Auth is configured", () => {
-    vi.stubEnv("SUPABASE_URL", "");
-    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "key");
+  it("is enabled only when the site Supabase and the service role key are configured", () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://supabase:8000");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "key");
     expect(isDataExportEnabled()).toBe(false);
-    vi.stubEnv("SUPABASE_URL", "http://supabase:8000");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-role");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(isDataExportEnabled()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://supabase:8000");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    expect(isDataExportEnabled()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "key");
     expect(isDataExportEnabled()).toBe(true);
   });
 
@@ -344,7 +351,7 @@ describe("export on a research DB (PGlite)", () => {
     expect(rows.find((r) => r.session_id === LOG_ONLY)).toMatchObject({ age_range: "", province: "", sa_has_pair: "false" });
   });
 
-  it("matches scripts/export-self-assessment.cjs totals", async () => {
+  it("matches scripts/export/export-self-assessment.cjs totals", async () => {
     const long = (await db.query<Record<string, unknown>>(longQuery(), [null, null])).rows;
     const script = Object.fromEntries(
       toWide(long, { "sa-v1": ids, "sa-v1-post": postIds }).rows.map((r: Record<string, unknown>) => [r.session_id, [r.pre_total, r.post_total]]),

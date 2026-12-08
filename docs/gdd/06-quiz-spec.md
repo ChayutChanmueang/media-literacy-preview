@@ -12,23 +12,9 @@
 
 ### แผนผังเส้นทางการเรียนรู้ (Split-Path Flowchart)
 
-```mermaid
-graph TD
-    %% Normal User Flow
-    Start[เข้าสู่ระบบปกติ /] --> ConsentNormal[ยินยอมข้อมูล /consent]
-    ConsentNormal --> LessonsNormal["บทเรียน /lessons (ไม่ต้องทำข้อสอบ)"]
-    LessonsNormal --> CertNormal["ใบประกาศ /certificate (ไม่ต้องทำข้อสอบ)"]
+![Split-path learning flow](./diagrams/06-quiz-split-path.png)
 
-    %% Test Group Flow
-    StartTest[เข้าผ่านลิงก์เฉพาะ /pretest] --> CheckSession{มี Session?}
-    CheckSession -->|ไม่มี| RedirectConsent[ยินยอมข้อมูล /consent?redirect=/pretest]
-    RedirectConsent -->|ยินยอม & ตั้งค่ากลุ่มสอบ| Pretest["ทำ Pre-test /pretest"]
-    CheckSession -->|มี| Pretest
-    Pretest --> LessonsTest["บทเรียน /lessons (ถูกดักถ้ายังไม่ทำ Pretest)"]
-    LessonsTest --> CertGuard{ดาวครบ & กดรับใบประกาศ?}
-    CertGuard -->|ต้องผ่าน| Posttest["ทำ Post-test /posttest"]
-    Posttest --> CertTest["ใบประกาศ /certificate"]
-```
+📊 แก้ไขใน draw.io: [06-quiz-split-path.drawio](./diagrams/06-quiz-split-path.drawio) · [PNG](./diagrams/06-quiz-split-path.png)
 
 1. **เส้นทางปกติ (General Public Flow):**
    - **การทำงาน:** เข้าจากลิงก์หลัก `/` หรือกรอกข้อมูลปกติที่หน้า `/consent`
@@ -111,7 +97,7 @@ graph TD
 
 ## 🔗 เอกสารอ้างอิงและรหัสโค้ดที่เกี่ยวข้อง
 - **โครง DDL Schema:** [supabase-schema.sql](../supabase-schema.sql)
-- **ข้อมูลตั้งต้น Seeding Script:** [db-init.cjs](../../scripts/db-init.cjs)
+- **ข้อมูลตั้งต้น Seeding Script:** [db-init.cjs](../../scripts/db/db-init.cjs)
 - **คอมโพเนนต์แสดงผลส่วนติดต่อผู้ใช้:** [QuizScreen.tsx](../../src/components/QuizScreen.tsx)
 - **หน้าจอทดสอบก่อนเรียน:** [app/pretest/page.tsx](../../src/app/pretest/page.tsx)
 - **หน้าจอทดสอบหลังเรียน:** [app/posttest/page.tsx](../../src/app/posttest/page.tsx)

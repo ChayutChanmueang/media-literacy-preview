@@ -1,13 +1,13 @@
 # User Story: US-CF-10 - G6: ลดเวลารอก่อนข้อความ Pop-Up ปรากฏ
 
 **Status:** 🟢 Done
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** S
 **Version:** 1.0 | **Last Updated:** 2026-07-31
 **Deadline:** 2026-08-04
-**Source:** [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #10
+**Source:** [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #10
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - G6 rework: [US-GAME-06-R1](./US-GAME-06-R1.md)
-- Internal feedback: [FB-2026-07-31-playtest.md](../feedback/FB-2026-07-31-playtest.md) ข้อ #4
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Internal feedback: [FB-2026-07-31-playtest.md](../../feedback/FB-2026-07-31-playtest.md) ข้อ #4
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)

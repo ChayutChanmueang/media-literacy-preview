@@ -1,0 +1,98 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T08:28:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="camt-implementation-phases" name="Implementation Plan (Phase 1–5)">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="760" background="#f5f5f5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Page Header -->
+        <mxCell id="eyebrow" value="IMPLEMENTATION ROADMAP · MEDIA LITERACY (CAMT)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#4f5d75;fontFamily=Courier New;letter-spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="32" y="16" width="680" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Migration &amp; Unified Stack Plan (Phase 1 – Phase 5)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=0;fontColor=#2d3142;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="32" y="36" width="760" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TOP ROW: PHASE 1 -> PHASE 2 -> PHASE 3 ==================== -->
+        <mxCell id="zone-app" value="APP &amp; INFRASTRUCTURE CHANGES (CODE + DOCKER)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="32" y="96" width="1216" height="272" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 1 -->
+        <mxCell id="p1" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PHASE 1 · DOCKER &amp; ENV&lt;/font&gt;&lt;br&gt;&lt;b&gt;เชื่อม Docker Network ร่วมกัน&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#2d3142&quot;&gt;• แก้ &lt;b&gt;docker-compose.portainer.yml&lt;/b&gt; และ &lt;b&gt;docker-compose.yml&lt;/b&gt;&lt;br&gt;• ต่อเข้า external network: &lt;b&gt;supabase_default&lt;/b&gt;&lt;br&gt;• เพิ่ม &lt;b&gt;SUPABASE_URL=http://kong:8000&lt;/b&gt;&lt;br&gt;• อัปเดต &lt;b&gt;.env.example&lt;/b&gt; สำหรับ CAMT&lt;/font&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="136" width="360" height="208" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 2 (Focal) -->
+        <mxCell id="p2" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;PHASE 2 · SERVER DATA ACCESS &amp; MODE (FOCAL)&lt;/font&gt;&lt;br&gt;&lt;b&gt;Internal Kong + Link-Code Mode Switch&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#2d3142&quot;&gt;• &lt;b&gt;dataApi.ts / adminAuth.ts&lt;/b&gt;: อ่าน &lt;b&gt;SUPABASE_URL&lt;/b&gt; ก่อน Public URL&lt;br&gt;• &lt;b&gt;appMode.ts / proxy.ts&lt;/b&gt;: จับ &lt;b&gt;/?code=research&lt;/b&gt; → เซ็ต Cookie&lt;br&gt;• &lt;b&gt;AppLayout.tsx&lt;/b&gt;: แถบสลับโหมดที่เมนูซ้ายบน (สิทธิ์ Staff)&lt;br&gt;• บันทึก &lt;b&gt;app_mode&lt;/b&gt; + &lt;b&gt;cohort_code&lt;/b&gt; ลง &lt;b&gt;sessions&lt;/b&gt;&lt;/font&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="460" y="136" width="360" height="208" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 3 (Focal) -->
+        <mxCell id="p3" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;PHASE 3 · ADMIN EXPORT (FOCAL)&lt;/font&gt;&lt;br&gt;&lt;b&gt;ต่อ Postgres ตรง แทน Edge Function&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#2d3142&quot;&gt;• แก้ &lt;b&gt;src/app/api/admin/export/route.ts&lt;/b&gt;&lt;br&gt;• ใช้ &lt;b&gt;DATABASE_URL&lt;/b&gt; (&lt;b&gt;db:5432&lt;/b&gt;) query ใน Next.js ตรง&lt;br&gt;• ตัดการพึ่ง &lt;b&gt;ml_functions&lt;/b&gt; (แก้ปัญหา InvalidWorkerCreation)&lt;br&gt;• คง httpOnly cookie auth ของ &lt;b&gt;/admin&lt;/b&gt; ไว้เหมือนเดิม&lt;/font&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="864" y="136" width="360" height="208" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BOTTOM ROW: PHASE 4 -> PHASE 5 ==================== -->
+        <mxCell id="zone-ops" value="DATABASE SETUP, VERIFICATION &amp; ANALYTICS PIPELINE (CAMT)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="32" y="408" width="1216" height="264" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 4 -->
+        <mxCell id="p4" value="&lt;font style=&quot;font-size:9px;color:#2e5aa8&quot;&gt;PHASE 4 · DATABASE &amp; SECRETS ON CAMT&lt;/font&gt;&lt;br&gt;&lt;b&gt;ติดตั้ง Schema, RPCs, Roles และย้ายข้อมูลตั้งต้น&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#2d3142&quot;&gt;• รัน &lt;b&gt;docs/supabase-schema.sql&lt;/b&gt; + เพิ่มคอลัมน์ &lt;b&gt;sessions.app_mode / cohort_code&lt;/b&gt;&lt;br&gt;• รัน &lt;b&gt;scripts/migrate-supabase-api.cjs&lt;/b&gt; (ติดตั้ง 6 RPC Functions)&lt;br&gt;• ซิงค์ &lt;b&gt;PGRST_JWT_SECRET == JWT_SECRET&lt;/b&gt; และรหัส &lt;b&gt;supabase_read_only_user&lt;/b&gt;&lt;br&gt;• ปิด &lt;b&gt;GOTRUE_DISABLE_SIGNUP=true&lt;/b&gt; + สร้างบัญชี &lt;b&gt;/admin&lt;/b&gt; ใน Studio&lt;br&gt;• Seed ตาราง master (&lt;b&gt;game_id, quiz_*, self_assessment_item*&lt;/b&gt;) + Persistent Volume&lt;/font&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.4;fontColor=#2d3142;fontSize=13;align=left;verticalAlign=top;spacingLeft=16;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="448" width="568" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Phase 5 -->
+        <mxCell id="p5" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PHASE 5 · VERIFY &amp; ANALYTICS PIPELINE&lt;/font&gt;&lt;br&gt;&lt;b&gt;ทดสอบระบบทั้งหมด + สกัดผล Pre/Post &amp; Event Logs&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#2d3142&quot;&gt;• รัน &lt;b&gt;npx tsc --noEmit&lt;/b&gt; และ &lt;b&gt;npm test&lt;/b&gt; (Vitest + PGlite) ให้ผ่านทั้งหมด&lt;br&gt;• Smoke test บน Portainer: &lt;b&gt;/api/*&lt;/b&gt;, &lt;b&gt;/?code=research&lt;/b&gt;, &lt;b&gt;/admin/data-export&lt;/b&gt;&lt;br&gt;• รัน &lt;b&gt;run_analytics.ps1 -Action TestDb&lt;/b&gt; (ผ่านเครือข่าย CAMT / SSH Tunnel)&lt;br&gt;• สกัดผล &lt;b&gt;Pre/Post-Test&lt;/b&gt; (&lt;b&gt;-Action AssessmentOnly&lt;/b&gt;, &lt;b&gt;QuizOnly&lt;/b&gt;) กรอง &lt;b&gt;app_mode&lt;/b&gt;&lt;br&gt;• สกัดความถี่ Event (&lt;b&gt;-Action RawLogs&lt;/b&gt; / &lt;b&gt;export-action-logs.cjs&lt;/b&gt; / &lt;b&gt;get_action_log_analytics&lt;/b&gt;)&lt;/font&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.4;fontColor=#2d3142;fontSize=13;align=left;verticalAlign=top;spacingLeft=16;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="664" y="448" width="560" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== FLOW CONNECTORS ==================== -->
+        <mxCell id="e-p1-p2" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f5d75;strokeWidth=1.4;fontColor=#4f5d75;fontSize=9;labelBackgroundColor=#ececec;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p1" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-p2-p3" value="NEXT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#ececec;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p2" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-p3-p4" value="DEPLOY &amp; MIGRATE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.5;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="p3" target="p4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1044" y="388" />
+              <mxPoint x="340" y="388" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-p4-p5" value="VERIFY" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.5;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#ececec;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p4" target="p5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LEGEND STRIP ==================== -->
+        <mxCell id="leg-bg" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d8dae0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="32" y="692" width="1216" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="56" y="706" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1-t" value="Infra &amp; Verification (Phase 1, 5)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="702" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="344" y="706" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2-t" value="Core Code Changes (Phase 2, 3)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="368" y="702" width="240" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="648" y="706" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3-t" value="DB Migration &amp; Secrets (Phase 4)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="672" y="702" width="240" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

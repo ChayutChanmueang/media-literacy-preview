@@ -94,6 +94,7 @@ test.describe("Research pre/post self-assessment", () => {
     expect(Object.keys(body.answers).every((id) => /^sa2-\d{2}$/.test(id))).toBe(true);
     expect(Object.values(body.answers).every((v) => v === 4)).toBe(true);
     expect(body.item_order).toEqual(order);
+    expect(order).toEqual(Array.from({ length: 13 }, (_, i) => `sa2-${String(i + 1).padStart(2, "0")}`));
     expect(body.is_dev_skip).toBe(false);
     await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
     await expect.poll(() => submissions.length).toBe(1);
@@ -145,7 +146,8 @@ test.describe("Research pre/post self-assessment", () => {
     await mockApi(page);
     await page.goto("/self-assessment/post/questions");
     const order = await answerAll(page, 17);
-    expect(order).toEqual(expect.arrayContaining(["sa2-14", "sa2-15", "sa2-16", "sa2-17"]));
+    // Fixed order: the 13 shared items, then the postOnly items sa2-14…sa2-17 at the end.
+    expect(order).toEqual(Array.from({ length: 17 }, (_, i) => `sa2-${String(i + 1).padStart(2, "0")}`));
     const request = page.waitForRequest((r) => r.url().includes("/api/self-assessment") && r.method() === "POST");
     await page.getByRole("button", { name: "ต่อไป" }).click();
     expect((await request).postDataJSON()).toMatchObject({ phase: "post", item_set: "sa-v2-post", item_order: order });

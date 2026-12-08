@@ -27,41 +27,9 @@
 
 มี **2 ทางที่ทำให้ด่านจบ**: (ก) ลบแอปปลอมครบเอง = จบด่านอัตโนมัติ, หรือ (ข) ผู้เล่นกดปุ่ม **"ครบแล้ว ✓"** เมื่อคิดว่าตรวจครบแล้ว — ถ้ายังมีแอปปลอมเหลือ ระบบจะ**เฉลยแอปที่มองข้าม**ก่อนไปด่านต่อไป (ไม่มีทางตัน/ไม่มีจอแพ้)
 
-```mermaid
-flowchart TD
-    Start[เริ่มด่าน] --> Grid[แสดงตารางไอคอนแอป จริงปนปลอม]
-    Grid --> Tap[ผู้เล่นแตะแอป 1 อันเพื่อ \"ตรวจสอบ\"]
-    Grid --> Done[กดปุ่ม \"ครบแล้ว ✓\"]
-    Tap --> Inspect[การ์ดขยาย: ชื่อแอป + ที่มา Store/ลิงก์ + สิทธิ์ที่ขอ]
-    Inspect --> Decide{ตัดสินใจ}
-    Decide -- 🗑️ ลบแอปนี้ --> JudgeRemove
-    Decide -- ✓ เก็บไว้ แอปดี --> JudgeKeep
-    Decide -- ปิด ดูอันอื่นก่อน --> Grid
+![G10 · Core gameplay loop](./diagrams/g10-core-loop.png)
 
-    JudgeRemove{เป็นแอปปลอมจริงไหม?}
-    JudgeRemove -- ใช่ ปลอม --> GoodRemove[✓ ถูก! แอปปลอมหายไป + เสียงชื่นชม]
-    JudgeRemove -- ไม่ เป็นแอปจริง --> OopsRemove[การ์ด: อันนี้แอปดีนะคะ อธิบายจุดสังเกต แล้วคืนแอปกลับ]
-
-    JudgeKeep{เป็นแอปจริงไหม?}
-    JudgeKeep -- ใช่ จริง --> GoodKeep[✓ ถูก! เก็บแอปดีไว้ถูกแล้ว]
-    JudgeKeep -- ไม่ เป็นแอปปลอม --> OopsKeep[การ์ด: อันนี้น่าสงสัยนะคะ ชี้จุดสังเกต แล้วให้ลองใหม่]
-
-    GoodRemove --> Check{ลบแอปปลอมครบหรือยัง?}
-    GoodKeep --> Grid
-    OopsRemove --> Grid
-    OopsKeep --> Grid
-    Check -- ยังไม่ครบ --> Grid
-    Check -- ครบ --> LevelEnd[ด่านผ่าน: เครื่องสะอาดแล้ว + สรุปข้อคิด]
-
-    Done --> Submit{ยังมีแอปปลอมเหลือไหม?}
-    Submit -- ไม่เหลือ ครบแล้ว --> LevelEnd
-    Submit -- ยังเหลือ --> Reveal[เฉลย: คุณมองข้ามแอปปลอม N อัน + ชี้จุดสังเกต นับเป็นพลาด]
-    Reveal --> LevelEnd
-
-    LevelEnd --> AllDone{ครบ 5 ด่าน?}
-    AllDone -- ยัง --> Start
-    AllDone -- ครบ --> Complete[หน้าสรุปเชิงบวก + ส่งดาวให้ GameShell ผ่าน onFinish]
-```
+📊 แก้ไขใน draw.io: [g10-core-loop.drawio](./diagrams/g10-core-loop.drawio) · [PNG](./diagrams/g10-core-loop.png)
 
 ---
 
@@ -261,4 +229,4 @@ logEvent('game_complete', { game_id: 'g10', stars: 3, fakes_removed: 7 });
 - กติกา UI/UX บังคับ: [Art Direction](./03-art-direction.md)
 - เกมจำลองสถานการณ์พี่น้อง: [G6 Detailed Design](./design-g6.md), [G9 Detailed Design](./design-g9.md)
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
-- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

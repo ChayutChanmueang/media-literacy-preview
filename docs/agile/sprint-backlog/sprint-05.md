@@ -19,8 +19,8 @@ gantt
 ## 📋 Committed Stories & Tasks
 | ID | Story / Task | Estimate | Status |
 |----|--------------|----------|--------|
-| [US-GAME-05](../user-stories/US-GAME-05.md) | เกมกางโล่สะกดภัย "หยุด คิด ถาม ทำ" (G5) | M | [ ] |
-| [US-GAME-07](../user-stories/US-GAME-07.md) | เกมวิ่งหลบภัยไซเบอร์ (G7) | M | [ ] |
+| [US-GAME-05](../user-stories/archives/US-GAME-05.md) | เกมกางโล่สะกดภัย "หยุด คิด ถาม ทำ" (G5) | M | [ ] |
+| [US-GAME-07](../user-stories/archives/US-GAME-07.md) | เกมวิ่งหลบภัยไซเบอร์ (G7) | M | [ ] |
 | [US-REWARD-02](../01-product-backlog.md#should-have-ภายใน-ตค-2569) | ใบประกาศเมื่อเรียนครบ (ใส่ชื่อเล่น, บันทึกภาพ, แชร์ LINE) | M | [ ] |
 | [US-UX-02](../01-product-backlog.md#should-have-ภายใน-ตค-2569) | เสียงอ่านโจทย์และเฉลย สำหรับผู้สูงอายุที่อ่านไม่ถนัด | M | [ ] |
 

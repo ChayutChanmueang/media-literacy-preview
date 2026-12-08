@@ -2,7 +2,8 @@
 -- Matches the self-hosted Supabase DBs (100.75.225.202, 100.75.146.233) as checked on 2026-10-28:
 -- column order, constraints and indexes are what those databases actually have.
 -- Every table has RLS enabled with no policies, so anon/authenticated (PostgREST)
--- cannot read or write rows; the Next.js route handlers connect with DATABASE_URL.
+-- cannot read or write rows. The Next.js server calls PostgREST with the service role key
+-- (docs/software/13). It does not open a Postgres connection.
 
 -- Anonymous session tracking (one row per device/browser)
 CREATE TABLE IF NOT EXISTS public.sessions (
@@ -16,7 +17,9 @@ CREATE TABLE IF NOT EXISTS public.sessions (
     gps_longitude NUMERIC, -- unused: always NULL
     user_agent TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    device_metadata JSONB DEFAULT '{}'::jsonb -- added later by scripts/migrate-db.cjs
+    device_metadata JSONB DEFAULT '{}'::jsonb, -- added later by scripts/db/migrate-db.cjs
+    app_mode TEXT NOT NULL DEFAULT 'normal', -- 'normal' | 'research'
+    cohort_code TEXT
 );
 
 -- User access logs (no rows are written in practice)
@@ -141,11 +144,11 @@ ALTER TABLE public.quiz_answers ENABLE ROW LEVEL SECURITY;
 -- The export reads tables that already exist (via the ml_functions edge function).
 -- It does not create a table to store the report.
 -- Run on BOTH databases before deploying an image that writes player_info.session_id:
--- scripts/migrate-data-export.cjs
+-- scripts/db/migrate-data-export.cjs
 -- ============================================================================
 
 -- Ties each leaderboard play to its session. NULL for old rows the backfill
--- (scripts/backfill-leaderboard-session.cjs) could not match.
+-- (scripts/db/backfill-leaderboard-session.cjs) could not match.
 ALTER TABLE public.player_info
     ADD COLUMN IF NOT EXISTS session_id UUID REFERENCES public.sessions(id),
     ADD COLUMN IF NOT EXISTS session_link TEXT CHECK (session_link IN ('exact', 'matched'));
@@ -168,7 +171,7 @@ CREATE TABLE IF NOT EXISTS public.self_assessment_items (
     item_set TEXT NOT NULL REFERENCES public.self_assessment_item_sets(item_set) ON DELETE RESTRICT,
     item_id TEXT NOT NULL,                              -- 'sa-01'
     text TEXT NOT NULL,
-    sort_order SMALLINT NOT NULL,                       -- order in the JSON file (display is shuffled)
+    sort_order SMALLINT NOT NULL,                       -- order in the JSON file (= display order since 2026-12-08; shuffled before)
     PRIMARY KEY (item_set, item_id),
     UNIQUE (item_set, sort_order)
 );
@@ -261,7 +264,7 @@ JOIN public.self_assessment_scores post
                          WHERE qi.item_set = post.item_set AND qi.item_id = pi.item_id AND qi.text = pi.text))
 WHERE pre.phase = 'pre' AND pre.is_complete AND post.is_complete;
 
--- 5) Server-only access (Next.js route handlers use DATABASE_URL)
+-- 5) Server-only access (the Next.js server calls these tables with the service role key)
 ALTER TABLE public.self_assessment_item_sets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.self_assessment_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.self_assessment_submissions ENABLE ROW LEVEL SECURITY;
@@ -361,3 +364,308 @@ VALUES
     ('sa-v2-post', 'sa2-16', 'กิจกรรมการพูดคุยแลกเปลี่ยนทำให้ฉันตระหนักถึงความสำคัญของการตรวจสอบข้อมูลก่อนเชื่อหรือส่งต่อข้อมูลมากขึ้น', 16),
     ('sa-v2-post', 'sa2-17', 'ฉันคิดว่าแอปพลิเคชันนี้ใช้งานง่าย', 17)
 ON CONFLICT (item_set, item_id) DO NOTHING;
+
+-- ============================================================================
+-- Supabase API functions (docs/software/13-supabase-api-instead-of-pooler.md)
+-- The web server calls these through PostgREST. Apply with scripts/db/migrate-supabase-api.cjs
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.save_self_assessment_submission(req jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+DECLARE
+  started_at timestamptz;
+  submitted_at timestamptz;
+  inserted public.self_assessment_submissions%ROWTYPE;
+  reason text;
+BEGIN
+  submitted_at := (req->>'submitted_at')::timestamptz;
+  IF req->>'started_at' IS NULL OR (req->>'started_at')::timestamptz > submitted_at THEN
+    started_at := NULL;
+  ELSE
+    started_at := (req->>'started_at')::timestamptz;
+  END IF;
+
+  INSERT INTO public.sessions (id, age_range, role, location_consent, created_at)
+  VALUES ((req->>'session_id')::uuid, 'unknown', 'elder', false, NOW())
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO public.self_assessment_submissions (
+    submission_uuid, session_id, phase, item_set, started_at, submitted_at,
+    app_mode, app_version, is_dev_skip, source, client_meta
+  ) VALUES (
+    (req->>'submission_uuid')::uuid,
+    (req->>'session_id')::uuid,
+    req->>'phase',
+    req->>'item_set',
+    started_at,
+    submitted_at,
+    NULLIF(req->>'app_mode', ''),
+    NULLIF(req->>'app_version', ''),
+    COALESCE((req->>'is_dev_skip')::boolean, false),
+    'client',
+    CASE
+      WHEN req->'client_meta' IS NULL OR jsonb_typeof(req->'client_meta') = 'null' THEN '{}'::jsonb
+      ELSE req->'client_meta'
+    END
+  )
+  ON CONFLICT DO NOTHING
+  RETURNING * INTO inserted;
+
+  IF NOT FOUND THEN
+    IF EXISTS (
+      SELECT 1 FROM public.self_assessment_submissions AS existing
+      WHERE existing.submission_uuid = (req->>'submission_uuid')::uuid
+    ) THEN
+      reason := 'same_submission';
+    ELSE
+      reason := 'phase_already_done';
+    END IF;
+    RETURN jsonb_build_object('status', 'duplicate', 'reason', reason);
+  END IF;
+
+  INSERT INTO public.self_assessment_answers (submission_uuid, item_set, item_id, value, shown_position)
+  SELECT
+    inserted.submission_uuid,
+    inserted.item_set,
+    item.item_id,
+    (req->'answers'->>item.item_id)::smallint,
+    item.pos::smallint
+  FROM jsonb_array_elements_text(req->'item_order') WITH ORDINALITY AS item(item_id, pos);
+
+  RETURN jsonb_build_object(
+    'status', 'created',
+    'submission', jsonb_build_object(
+      'submission_uuid', inserted.submission_uuid,
+      'phase', inserted.phase,
+      'received_at', inserted.received_at
+    )
+  );
+END;
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.upsert_lesson_progress(req jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+DECLARE
+  saved public.lesson_progress%ROWTYPE;
+BEGIN
+  INSERT INTO public.lesson_progress (session_id, lesson_id, video_completed_at, game_completed_at)
+  VALUES (
+    (req->>'session_id')::uuid,
+    req->>'lesson_id',
+    NULLIF(req->>'video_completed_at', '')::timestamptz,
+    NULLIF(req->>'game_completed_at', '')::timestamptz
+  )
+  ON CONFLICT (session_id, lesson_id) DO UPDATE SET
+    video_completed_at = COALESCE(EXCLUDED.video_completed_at, lesson_progress.video_completed_at),
+    game_completed_at = COALESCE(EXCLUDED.game_completed_at, lesson_progress.game_completed_at)
+  RETURNING * INTO saved;
+
+  RETURN to_jsonb(saved);
+END;
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.get_leaderboard(req jsonb)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+  WITH ranked AS (
+    SELECT
+      id,
+      player_uuid,
+      name,
+      score,
+      created_at,
+      DENSE_RANK() OVER (ORDER BY score DESC)::integer AS rank
+    FROM public.player_info
+    WHERE gid = req->>'gid'
+      AND score IS NOT NULL
+  ),
+  entries AS (
+    SELECT
+      id,
+      rank,
+      name,
+      score,
+      created_at,
+      CASE
+        WHEN NULLIF(req->>'player_uuid', '') IS NULL THEN false
+        ELSE player_uuid = (req->>'player_uuid')::uuid
+      END AS is_current_player
+    FROM ranked
+    ORDER BY score DESC, created_at ASC
+    LIMIT (req->>'limit')::integer
+  )
+  SELECT jsonb_build_object(
+    'entries', COALESCE((
+      SELECT jsonb_agg(
+        jsonb_build_object(
+          'id', id,
+          'rank', rank,
+          'name', name,
+          'score', score,
+          'created_at', created_at,
+          'is_current_player', is_current_player
+        )
+        ORDER BY score DESC, created_at ASC
+      )
+      FROM entries
+    ), '[]'::jsonb),
+    'currentPlayer', (
+      SELECT jsonb_build_object(
+        'id', id,
+        'rank', rank,
+        'name', name,
+        'score', score,
+        'created_at', created_at,
+        'is_current_player', true
+      )
+      FROM ranked
+      WHERE NULLIF(req->>'player_uuid', '') IS NOT NULL
+        AND player_uuid = (req->>'player_uuid')::uuid
+      ORDER BY score DESC, created_at ASC
+      LIMIT 1
+    )
+  );
+$fn$;
+
+-- Argument is `req`, not `payload`: this table already has a payload column, and a SQL
+-- function would read that column instead of the argument.
+CREATE OR REPLACE FUNCTION public.get_action_log_analytics(req jsonb)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+  WITH filtered AS (
+    SELECT event_name, page_url, created_at
+    FROM public.action_logs
+    WHERE (NULLIF(req->>'from', '') IS NULL OR created_at >= (req->>'from')::timestamptz)
+      AND (NULLIF(req->>'to', '') IS NULL OR created_at <= (req->>'to')::timestamptz)
+      AND (NULLIF(req->>'eventName', '') IS NULL OR event_name = req->>'eventName')
+      AND (
+        NULLIF(req->>'sessionId', '') IS NULL
+        OR session_id = (req->>'sessionId')::uuid
+      )
+  )
+  SELECT jsonb_build_object(
+    'totalEvents', (SELECT count(*)::int FROM filtered),
+    'byEventName', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('event_name', event_name, 'count', count) ORDER BY count DESC)
+      FROM (SELECT event_name, count(*)::int AS count FROM filtered GROUP BY event_name) AS grouped
+    ), '[]'::jsonb),
+    'byPageUrl', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('page_url', page_url, 'count', count) ORDER BY count DESC)
+      FROM (SELECT page_url, count(*)::int AS count FROM filtered GROUP BY page_url) AS grouped
+    ), '[]'::jsonb),
+    'byDay', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('day', day, 'count', count) ORDER BY day)
+      FROM (
+        SELECT to_char(date_trunc('day', created_at), 'YYYY-MM-DD') AS day, count(*)::int AS count
+        FROM filtered
+        GROUP BY 1
+      ) AS grouped
+    ), '[]'::jsonb)
+  );
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.get_self_assessment_status(req jsonb)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+  SELECT jsonb_build_object(
+    'pre', EXISTS (
+      SELECT 1 FROM public.self_assessment_submissions
+      WHERE session_id = (req->>'session_id')::uuid AND phase = 'pre' AND NOT is_dev_skip
+    ),
+    'post', EXISTS (
+      SELECT 1 FROM public.self_assessment_submissions
+      WHERE session_id = (req->>'session_id')::uuid AND phase = 'post' AND NOT is_dev_skip
+    )
+  );
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.export_page_meta(req jsonb DEFAULT '{}'::jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+DECLARE
+  session_count int;
+  event_count int;
+  has_self_assessment boolean;
+  has_leaderboard_session boolean;
+  leaderboard_without_session int;
+BEGIN
+  has_self_assessment := to_regclass('public.self_assessment_submissions') IS NOT NULL;
+  SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'player_info' AND column_name = 'session_id'
+  ) INTO has_leaderboard_session;
+
+  SELECT count(*)::int INTO session_count FROM (
+    SELECT session_id FROM (
+      SELECT id AS session_id FROM public.sessions
+      UNION ALL
+      SELECT session_id FROM public.action_logs WHERE session_id IS NOT NULL
+    ) AS seen
+    GROUP BY session_id
+  ) AS base;
+
+  SELECT count(*)::int INTO event_count FROM public.action_logs;
+
+  IF has_leaderboard_session THEN
+    SELECT count(*)::int INTO leaderboard_without_session FROM public.player_info WHERE session_id IS NULL;
+  ELSE
+    leaderboard_without_session := NULL;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'hasSelfAssessment', has_self_assessment,
+    'hasLeaderboardSessionColumn', has_leaderboard_session,
+    'sessionCount', session_count,
+    'eventCount', event_count,
+    'leaderboardWithoutSession', leaderboard_without_session
+  );
+END;
+$fn$;
+
+DO $grant$
+DECLARE
+  fn text;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    CREATE ROLE service_role NOLOGIN;
+  END IF;
+  FOREACH fn IN ARRAY ARRAY[
+    'save_self_assessment_submission(jsonb)',
+    'upsert_lesson_progress(jsonb)',
+    'get_leaderboard(jsonb)',
+    'get_action_log_analytics(jsonb)',
+    'get_self_assessment_status(jsonb)',
+    'export_page_meta(jsonb)'
+  ]
+  LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon, authenticated', fn);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO service_role', fn);
+  END LOOP;
+END
+$grant$;
+
+NOTIFY pgrst, 'reload schema';

@@ -6,7 +6,7 @@
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)
 **ผู้ออกแบบ:** Game Designer ทีม NAPLAB
 **เวอร์ชัน:** 1.0 | **อัปเดตล่าสุด:** 2026-07-21
-**User Story:** [US-GAME-04](../agile/user-stories/US-GAME-04.md)
+**User Story:** [US-GAME-04](../agile/user-stories/archives/US-GAME-04.md)
 
 **เกมพี่น้อง (Reference):** ใช้โครงหน้าจอ/การเฉลยแบบเดียวกับ [G1 จริงหรือมั่ว?](./01-mechanics.md) และ [G3 AI หรือ คน?](./01-mechanics.md) — เปลี่ยนแกนคำถามเป็น "ควรแชร์ข้อมูลนี้ไหม?" และเพิ่มตัวเลือกที่ 3 "ไม่แน่ใจ / ต้องเช็กก่อน"
 
@@ -26,31 +26,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มเกม] --> Show[แสดงการ์ดโจทย์ 1 ใบ: ภาพ + คำถาม \"แชร์ดีไหม?\"]
-    Show --> Read[ผู้เล่นดูภาพ + ฟังเสียงอ่านโจทย์ ได้ไม่จำกัดเวลา]
-    Read --> Choose{เลือก 1 ใน 3 ปุ่มใหญ่}
+![G4 · Core gameplay loop](./diagrams/g4-core-loop.png)
 
-    Choose -- ✓ แชร์ได้ปลอดภัย --> Judge
-    Choose -- ✗ ไม่ควรแชร์เด็ดขาด --> Judge
-    Choose -- ❓ ไม่แน่ใจ/ต้องเช็กก่อน --> Cautious[การ์ดเฉลย: ชมเชยความรอบคอบ + เฉลยคำตอบที่ปลอดภัย + เกณฑ์วิเคราะห์]
-
-    Judge{ตรงกับคำตอบปลอดภัยไหม?}
-    Judge -- ตรง --> Correct[✓ เขียว + เสียงชื่นชม + การ์ดเฉลยเสริมเหตุผล]
-    Judge -- ไม่ตรง --> Wrong[✗ ส้มอ่อน + การ์ดเฉลยอธิบายผลกระทบที่อาจตามมา]
-
-    Cautious --> Disclose
-    Correct --> Disclose
-    Wrong --> Disclose
-    Disclose{ภาพประกอบสร้างด้วย AI?}
-    Disclose -- ใช่ --> Badge[แสดงป้าย ai_disclosure หลังเฉลย]
-    Disclose -- ไม่ --> Next
-    Badge --> Next{มีโจทย์ถัดไปไหม?}
-
-    Next -- มี --> Show
-    Next -- หมด --> Complete[หน้าสรุปเชิงบวก + ส่งดาวให้ GameShell ผ่าน onFinish]
-```
+📊 แก้ไขใน draw.io: [g4-core-loop.drawio](./diagrams/g4-core-loop.drawio) · [PNG](./diagrams/g4-core-loop.png)
 
 ---
 
@@ -191,8 +169,8 @@ logEvent('game_complete',{ game_id: 'g4', stars: 3, total_items: 8 });
 
 ## Related Documents
 - Mechanics รวม: [Core Mechanics — G4](./01-mechanics.md)
-- User Story: [US-GAME-04](../agile/user-stories/US-GAME-04.md)
+- User Story: [US-GAME-04](../agile/user-stories/archives/US-GAME-04.md)
 - กติกา UI/UX บังคับ: [Art Direction](./03-art-direction.md)
 - เกมตอบคำถามพี่น้อง: G1 จริงหรือมั่ว?, G3 AI หรือ คน? (ดู [Core Mechanics](./01-mechanics.md))
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
-- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

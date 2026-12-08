@@ -65,11 +65,12 @@ npx supabase secrets set --remote=oiebsnikzjhzviixuvft \
 
 | ตัวแปร | ค่า |
 | --- | --- |
-| `SUPABASE_URL` | `https://oiebsnikzjhzviixuvft.supabase.co` |
-| `SUPABASE_PUBLISHABLE_KEY` | publishable key หรือ anon key ของโปรเจกต์เดียวกัน |
-| `DATA_EXPORT_DIRECT` | ปล่อยว่าง — เว็บจะเรียกฟังก์ชัน |
+| `DATABASE_URL` | ไม่ใช้กับโปรเซสเว็บแล้ว สคริปต์ผู้ดูแลยังใช้เมื่อเครื่องนั้นเปิดสาย Postgres ได้ |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://oiebsnikzjhzviixuvft.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key หรือ anon key ของโปรเจกต์เดียวกัน |
+| `SUPABASE_SERVICE_ROLE_KEY` | service role key ของโปรเจกต์เดียวกัน ใช้เรียก API ฝั่งเซิร์ฟเวอร์ |
 
-ถ้ายังไม่ได้ขึ้นฟังก์ชันหรือยังไม่ได้ตั้ง secret ให้ตั้ง `DATA_EXPORT_DIRECT=true` ชั่วคราว เว็บจะอ่าน `DATABASE_URL` เอง ผลไฟล์เหมือนกัน
+เว็บไม่ต่อ Postgres ตรงแล้ว ถ้าฟังก์ชันยังไม่ขึ้น การดาวน์โหลดจะไม่สำเร็จจนกว่าจะ deploy ฟังก์ชันนี้
 
 บัญชีที่ดาวน์โหลดได้ต้องเป็นบัญชีที่ไม่ใช่ anonymous ใน Supabase Auth ของโปรเจกต์นั้น โดยไม่ต้องกำหนด role ตาม [12 ข้อ 5.2](../software/12-data-export-page.md#52-เจ้าหน้าที่เพิ่มบัญชีผู้ใช้-d4) — **ต้องปิดการสมัครเอง** และจำกัดบัญชีทั้งหมดในโปรเจกต์ให้เป็นผู้ที่ได้รับอนุญาตดึงข้อมูล รวมถึงการเรียก Edge Function โดยตรง
 
@@ -79,4 +80,4 @@ npx supabase secrets set --remote=oiebsnikzjhzviixuvft \
 
 ยังไม่ได้ deploy ทางนี้ `supabase functions deploy` ขึ้นได้เฉพาะโปรเจกต์ Cloud ที่ล็อกอินไว้ เครื่อง self-host ใช้ image ใน [`supabase/Dockerfile`](../../supabase/Dockerfile) แล้วรัน [`supabase/docker-compose.yml`](../../supabase/docker-compose.yml) บน network `supabase_default` ของ stack Supabase เครื่องนั้น
 
-แต่ละเครื่องตั้ง `APP_MODE` ของตัวเอง (`normal` ที่ 202, `research` ที่ 233) และ `SUPABASE_DB_URL` ชี้ Postgres ตรงของเครื่องนั้น (`@db:5432`) ไม่ใช่พอร์ต 6543 เว็บของเครื่องนั้นใช้ `SUPABASE_URL` ที่ container เรียก Kong ของเครื่องเดียวกันได้
+แต่ละเครื่องตั้ง `APP_MODE` ของตัวเอง (`normal` ที่ 202, `research` ที่ 233) และ `SUPABASE_DB_URL` ชี้ Postgres ตรงของเครื่องนั้น (`@db:5432`) ไม่ใช่พอร์ต 6543 เว็บของเครื่องนั้นใช้ `NEXT_PUBLIC_SUPABASE_URL` ที่ container เรียก Kong ของเครื่องเดียวกันได้

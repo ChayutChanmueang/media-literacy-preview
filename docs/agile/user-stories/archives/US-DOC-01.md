@@ -1,7 +1,7 @@
 # User Story: US-DOC-01 - แก้เอกสารที่ไม่ตรงโค้ดจริง (AGENT.md / CLAUDE.md / Architecture)
 
 **Status:** 🟢 Done (2026-07-27 — แก้ `AGENT.md` + `02-architecture.md` แล้ว; `CLAUDE.md` ไม่ต้องแก้เพราะ defer ไป AGENT.md อย่างเดียว)
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-27
 

@@ -8,21 +8,24 @@
 #                                         (Portainer ของ CAMT ดึง image จาก Docker Hub — ดู docs/wiki/deploy-camt/docker-portainer-guide.md)
 #   DOCKERHUB_REPO                        (ไม่บังคับ) ค่า default คือ naplabstudio/media-literacy
 #   PORTAINER_WEBHOOK_URL                 (ไม่บังคับ) webhook ของ stack/service production ใน Portainer
-#   PORTAINER_DEV_WEBHOOK_URL             (ไม่บังคับ) webhook ของเครื่อง dev
+#   PORTAINER_URL                         (วิธี B) เช่น https://dev2.camt.cmu.ac.th
+#   PORTAINER_API_KEY                     (วิธี B) Portainer Access Token (ตั้ง Masked + Protected)
+#   PORTAINER_STACK_ID                    (วิธี B) ID ของ Stack production ใน Portainer
 #
 # ไม่ต้องใส่ DATABASE_URL จริงใน CI เพราะตอน build ใช้ค่า placeholder (ไม่ได้ต่อฐานข้อมูลจริง)
 # DATABASE_URL จริงตั้งที่ Portainer > Stack > Environment variables เท่านั้น
 
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    # development / main ต้องได้ branch pipeline เสมอแม้มี MR เปิดอยู่ เพราะ job deploy (push image) รันเฉพาะใน branch pipeline
-    - if: $CI_COMMIT_BRANCH == "development" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    # branch อื่นที่มี MR เปิดอยู่ ให้รันแค่ pipeline ของ MR ไม่ต้องรัน branch pipeline ซ้ำ
-    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-      when: never
-    - if: $CI_COMMIT_BRANCH
-    - if: $CI_COMMIT_TAG
+    # pipeline รันเฉพาะงานที่เกี่ยวกับ main เท่านั้น:
+    #   MR ที่จะรวมเข้า main → next-build เป็นด่านตรวจก่อน merge
+    #   push เข้า main       → build + deploy production
+    #   tag vX.Y.Z          → build release image
+    # development, audit และ branch อื่น ไม่รัน pipeline (deploy เครื่อง dev ทำเองใน Portainer)
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+    - when: never
 
 stages:
   - build
@@ -48,8 +51,8 @@ variables:
     paths: [.npm/]
     policy: pull
   before_script:
-    # --legacy-peer-deps ให้ตรงกับ docker/Dockerfile
-    - npm ci --legacy-peer-deps --no-audit --no-fund --prefer-offline
+    # --legacy-peer-deps ให้ตรงกับ docker/Dockerfile (ใช้ npm install เพราะ @emnapi/* ใน lockfile ไม่ตรงกับบางแพลตฟอร์ม)
+    - npm install --legacy-peer-deps --no-audit --no-fund --prefer-offline
 
 .docker:
   image: docker:27
@@ -78,6 +81,8 @@ variables:
         -f "$DOCKERFILE" \
         --cache-from "$CI_REGISTRY_IMAGE:$CACHE_TAG" \
         --build-arg BUILDKIT_INLINE_CACHE=1 \
+        --build-arg BUILD_SHA="$CI_COMMIT_SHORT_SHA" \
+        --build-arg BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
         --label org.opencontainers.image.revision="$CI_COMMIT_SHA" \
         --label org.opencontainers.image.source="$CI_PROJECT_URL" \
         $TAG_ARGS .
@@ -89,20 +94,47 @@ variables:
       echo "Pushed tags: $IMAGE_TAGS"
 
 .portainer_webhook:
-  image: curlimages/curl:latest
+  image: alpine:3.21
+  before_script:
+    - apk add --no-cache curl jq
   script:
-    # WEBHOOK_VAR = ชื่อตัวแปรที่เก็บ URL (อ่านผ่าน shell เพื่อให้ตัวแปรที่ยังไม่ได้ตั้งกลายเป็นค่าว่างจริง)
+    # รองรับทั้ง Webhook (วิธี A) และ Portainer REST API + Access Token (วิธี B)
     - |
+      set -euo pipefail
       eval "WEBHOOK_URL=\"\${$WEBHOOK_VAR:-}\""
-      if [ -z "$WEBHOOK_URL" ]; then
-        echo "ยังไม่ได้ตั้ง webhook ใน CI/CD Variables — ให้กด 'Update the stack > Re-pull image and redeploy' ใน Portainer เอง"
+      eval "STACK_ID=\"\${${STACK_ID_VAR:-NONE}:-}\""
+
+      if [ -n "$WEBHOOK_URL" ]; then
+        curl --fail --silent --show-error -X POST "$WEBHOOK_URL"
+        echo "เรียก Portainer webhook แล้ว"
         exit 0
       fi
-      curl --fail --silent --show-error -X POST "$WEBHOOK_URL"
-      echo "เรียก Portainer webhook แล้ว"
+
+      if [ -n "${PORTAINER_URL:-}" ] && [ -n "${PORTAINER_API_KEY:-}" ] && [ -n "$STACK_ID" ]; then
+        STACK_URL="${PORTAINER_URL%/}/api/stacks/${STACK_ID}"
+        STACK_META=$(curl --fail --silent --show-error -H "X-API-Key: ${PORTAINER_API_KEY}" "$STACK_URL")
+        ENDPOINT_ID=$(echo "$STACK_META" | jq -r '.EndpointId')
+        STACK_ENV=$(echo "$STACK_META" | jq -c '.Env // []')
+        STACK_FILE=$(curl --fail --silent --show-error -H "X-API-Key: ${PORTAINER_API_KEY}" "${STACK_URL}/file" | jq -r '.StackFileContent')
+
+        PAYLOAD=$(jq -n \
+          --arg stackFileContent "$STACK_FILE" \
+          --argjson env "$STACK_ENV" \
+          '{ stackFileContent: $stackFileContent, env: $env, prune: false, pullImage: true }')
+
+        curl --fail --silent --show-error -X PUT \
+          -H "X-API-Key: ${PORTAINER_API_KEY}" \
+          -H "Content-Type: application/json" \
+          -d "$PAYLOAD" \
+          "${STACK_URL}?endpointId=${ENDPOINT_ID}" >/dev/null
+        echo "อัปเดต Portainer stack ${STACK_ID} (pullImage=true) แล้ว"
+        exit 0
+      fi
+
+      echo "ยังไม่ได้ตั้ง PORTAINER_WEBHOOK_URL หรือ PORTAINER_URL/PORTAINER_API_KEY/STACK_ID — ให้กด redeploy ใน Portainer เอง"
 
 # ---------------------------------------------------------------------------
-# build — ตรวจว่า next build ผ่าน ทั้งใน MR และทุก branch
+# build — ตรวจว่า next build ผ่าน ใน MR ที่เข้า main และทุกครั้งที่ push เข้า main
 # ---------------------------------------------------------------------------
 
 next-build:
@@ -126,8 +158,8 @@ next-build:
 # ---------------------------------------------------------------------------
 # deploy — build + push container image ไป GitLab Container Registry
 #   main         → docker/Dockerfile  → :latest, :<short-sha>
-#   development  → docker/DockerDev   → :dev, :dev-<short-sha>  (มี Dev Hub)
 #   tag vX.Y.Z   → docker/Dockerfile  → :vX.Y.Z
+#   (image dev จาก docker/DockerDev ไม่ build ใน CI แล้ว — build/deploy เองเมื่อต้องการ)
 # ---------------------------------------------------------------------------
 
 docker:production:
@@ -140,17 +172,6 @@ docker:production:
     IMAGE_TAGS: "latest $CI_COMMIT_SHORT_SHA"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
-docker:dev:
-  extends: .docker
-  stage: deploy
-  needs: [next-build]
-  variables:
-    DOCKERFILE: docker/DockerDev
-    CACHE_TAG: dev
-    IMAGE_TAGS: "dev dev-$CI_COMMIT_SHORT_SHA"
-  rules:
-    - if: $CI_COMMIT_BRANCH == "development"
 
 docker:release:
   extends: .docker
@@ -165,7 +186,6 @@ docker:release:
 
 # ---------------------------------------------------------------------------
 # deploy — เรียก Portainer webhook ให้ re-pull image (stage เดียวกัน รอ job push image ด้วย needs)
-#   production ต้องกดรันเอง (manual) — กันการ deploy ช่วงที่กำลังอบรมอยู่หน้างาน
 # ---------------------------------------------------------------------------
 
 deploy:production:
@@ -174,22 +194,9 @@ deploy:production:
   needs: [docker:production]
   variables:
     WEBHOOK_VAR: PORTAINER_WEBHOOK_URL
+    STACK_ID_VAR: PORTAINER_STACK_ID
   environment:
     name: production
   resource_group: production
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
-  allow_failure: true # ไม่ให้ pipeline ค้างสถานะ blocked ระหว่างรอกด deploy
-
-deploy:dev:
-  extends: .portainer_webhook
-  stage: deploy
-  needs: [docker:dev]
-  variables:
-    WEBHOOK_VAR: PORTAINER_DEV_WEBHOOK_URL
-  environment:
-    name: development
-  resource_group: development
-  rules:
-    - if: $CI_COMMIT_BRANCH == "development"

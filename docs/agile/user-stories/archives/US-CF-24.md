@@ -1,7 +1,7 @@
 # User Story: US-CF-24 - G1 "จริงหรือมั่ว?": วิธีเล่น + หมวดข่าว + ปุ่มข้อสุดท้าย
 
 **Status:** 🟢 Done (code) 2026-08-04 — item 1 (how-to), item 2 (prefix น้ำมะนาวโซดา→สุขภาพ), item 3 (จบเกม→หน้าคะแนน→หน้าชื่อคลิป auto 15 วิ→วิดีโอ) ครบ; `tsc`+unit ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #2–4)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #2–4)
 **Owner:** TBD | **Priority:** สูง (ข้อ 3) | **Estimate:** S
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -57,6 +57,6 @@ flow ใหม่หลังจบเกม (G1/G3/G6) ในโหมด flow:
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #2–4
-- Component: `src/components/G1FactCheck.jsx` | เกม: [US-GAME-01](./archives/US-GAME-01.md)
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #2–4
+- Component: `src/components/G1FactCheck.jsx` | เกม: [US-GAME-01](./US-GAME-01.md)
 - เกี่ยวกับ flow ปุ่ม: [US-CF-06](./US-CF-06.md), [US-CF-07](./US-CF-07.md)

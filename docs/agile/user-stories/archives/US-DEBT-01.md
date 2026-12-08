@@ -1,7 +1,7 @@
 # User Story: US-DEBT-01 - เก็บกวาด Dead Code และ Repo Hygiene
 
 **Status:** 🟢 Done ส่วนใหญ่ (2026-07-27) — เหลือ 1 finding ใหม่ (lint 79 errors เดิม) แยกไปทำต่างหาก
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-27
 

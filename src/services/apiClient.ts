@@ -4,7 +4,7 @@
 import type { LeaderboardResponse } from "@/lib/leaderboard";
 import type { DuplicateReason, SavedSubmission, SelfAssessmentStatus } from "@/lib/selfAssessmentStore";
 import type { LeaderboardResultInput, SelfAssessmentSubmissionInput } from "@/lib/validations";
-import type { UserSession } from "./progressService";
+import type { AppMode, UserSession } from "./progressService";
 
 /** Row sent to POST /api/action-logs (also queued offline by loggingService). */
 export interface ActionLogInput {
@@ -27,14 +27,22 @@ export type SaveSelfAssessmentResponse =
   | { submission: SavedSubmission }
   | { duplicate: true; reason: DuplicateReason };
 
+/**
+ * The latest POST /api/sessions, settled either way. The UI no longer waits for it (consent moves on
+ * at once), so writes that need the sessions row to exist — lesson_progress has an FK and its RPC does
+ * not create the row — wait for it here instead of on screen.
+ */
+let sessionSync: Promise<unknown> = Promise.resolve();
+
 export const apiClient = {
-  async post(url: string, data: unknown) {
+  async post(url: string, data: unknown, init?: Pick<RequestInit, "keepalive">) {
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
+      ...init,
     });
     if (!response.ok) {
       throw new ApiHttpError(response.status);
@@ -50,7 +58,7 @@ export const apiClient = {
     return await response.json();
   },
 
-  async saveSession(session: UserSession) {
+  async saveSession(session: UserSession, meta?: { appMode?: AppMode; cohortCode?: string | null }) {
     const payload = {
       id: session.sessionId,
       age_range: session.ageGroup,
@@ -62,8 +70,13 @@ export const apiClient = {
       gps_longitude: session.location?.coordinates?.longitude || null,
       user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
       device_metadata: session.deviceMetadata || null,
+      ...(meta?.appMode ? { app_mode: meta.appMode } : {}),
+      ...(meta?.cohortCode !== undefined ? { cohort_code: meta.cohortCode } : {}),
     };
-    return this.post("/api/sessions", payload);
+    // keepalive: the page navigates away right after consent, so let the request outlive it
+    const request = this.post("/api/sessions", payload, { keepalive: true });
+    sessionSync = request.catch(() => undefined);
+    return request;
   },
 
   async logPageView(session_id: string, page_path: string, referrer?: string, duration_seconds?: number) {
@@ -85,6 +98,7 @@ export const apiClient = {
   },
 
   async saveLessonProgress(session_id: string, lesson_id: string, video_completed_at?: string, game_completed_at?: string) {
+    await sessionSync;
     return this.post("/api/lesson-progress", {
       session_id,
       lesson_id,

@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabasePool } from "@/lib/database";
+import { callRpc } from "@/lib/dataApi";
 import { findItemSetProblem } from "@/lib/selfAssessmentPhase";
-import {
-  getSelfAssessmentStatus,
-  saveSelfAssessmentSubmission,
-  type DbPool,
-} from "@/lib/selfAssessmentStore";
+import type { SaveResult, SelfAssessmentStatus } from "@/lib/selfAssessmentStore";
 import { selfAssessmentStatusQuerySchema, selfAssessmentSubmissionSchema } from "@/lib/validations";
 
 // Research pre/post self-assessment — see docs/software/10-research-pre-post-backend.md.
-// There is deliberately no endpoint that returns answers; research data leaves via scripts/export-self-assessment.cjs.
-
-const pool = () => getDatabasePool() as unknown as DbPool;
+// There is deliberately no endpoint that returns answers; research data leaves via scripts/export/export-self-assessment.cjs.
+// The write is one database function so the submission and its answers commit together.
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -32,7 +27,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await saveSelfAssessmentSubmission(pool(), parsed.data);
+    const result = await callRpc<SaveResult>("save_self_assessment_submission", parsed.data);
     if (result.status === "duplicate") {
       return NextResponse.json({ duplicate: true, reason: result.reason }, { status: 200 });
     }
@@ -53,7 +48,9 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const status = await getSelfAssessmentStatus(pool(), parsed.data.session_id);
+    const status = await callRpc<SelfAssessmentStatus>("get_self_assessment_status", {
+      session_id: parsed.data.session_id,
+    });
     return NextResponse.json({ status }, { status: 200 });
   } catch (error) {
     console.error("Error in GET /api/self-assessment:", error);

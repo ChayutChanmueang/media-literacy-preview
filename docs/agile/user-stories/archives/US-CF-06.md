@@ -1,13 +1,13 @@
 ﻿# User Story: US-CF-06 - หลังดูคะแนน G13 กลับไปที่ Start Menu
 
 **Status:** 🟢 Done (code) 2026-08-03 — จบ G13 → `router.push("/lessons")` (Start Menu ที่มีปุ่ม Play) ใน `game/page.tsx`; `tsc` ผ่าน ไม่มี lint issue ใหม่ (แนะนำ browser QA)
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** High
 **Estimate:** S
 **Version:** 1.1 | **Last Updated:** 2026-08-03
 **Deadline:** 2026-08-04
-**Source:** [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #6
+**Source:** [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #6
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - G13 remake: [US-GAME-13-R2](./US-GAME-13-R2.md)
 - Flow: [US-FLOW-01](./US-FLOW-01.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)

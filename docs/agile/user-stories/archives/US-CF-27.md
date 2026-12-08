@@ -1,7 +1,7 @@
 # User Story: US-CF-27 - G13 "เกมฝึกสมอง" วางไอติม: ป้ายเกม + ปุ่มเล่นอีกรอบ + กราฟิกลูกไอติม
 
 **Status:** 🟢 Done (code) — ป้ายเกมฝึกสมอง + sprite ไอติม (ปุ่มเล่นอีกรอบตรวจแล้วว่าเสร็จอยู่ก่อนแล้ว); รอ browser QA
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #11–13)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #11–13)
 **Owner:** TBD | **Priority:** สูง (ข้อ 3 กราฟิก) | **Estimate:** M
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -49,7 +49,7 @@
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #11–13
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #11–13
 - Component: `src/components/G13ScoopStacker.tsx` | เกม: [US-GAME-13-R2](./US-GAME-13-R2.md)
 - Sprite: `public/assets/ice-cream/0-9.png`
 - ปุ่มจบ flow G13 → Start Menu: [US-CF-06](./US-CF-06.md)

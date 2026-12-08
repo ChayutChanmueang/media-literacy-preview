@@ -1,4 +1,3 @@
-import { ensureSessionRow } from "@/lib/sessionRows";
 import type { SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
 import type { SelfAssessmentSubmissionInput } from "@/lib/validations";
 
@@ -52,82 +51,15 @@ export async function saveSelfAssessmentSubmission(
   pool: DbPool,
   input: SelfAssessmentSubmissionInput,
 ): Promise<SaveResult> {
-  // A wrong device clock must not lose the answers: drop started_at rather than fail the CHECK.
-  const startedAt =
-    input.started_at && Date.parse(input.started_at) <= Date.parse(input.submitted_at)
-      ? input.started_at
-      : null;
-
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    await ensureSessionRow(client, input.session_id);
-
-    const inserted = await client.query<SavedSubmission & Record<string, unknown>>(
-      `INSERT INTO self_assessment_submissions
-         (submission_uuid, session_id, phase, item_set, started_at, submitted_at,
-          app_mode, app_version, is_dev_skip, source, client_meta)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'client', $10)
-       ON CONFLICT DO NOTHING
-       RETURNING submission_uuid, phase, received_at`,
-      [
-        input.submission_uuid,
-        input.session_id,
-        input.phase,
-        input.item_set,
-        startedAt,
-        input.submitted_at,
-        input.app_mode,
-        input.app_version ?? null,
-        input.is_dev_skip,
-        JSON.stringify(input.client_meta ?? {}),
-      ],
-    );
-
-    if (inserted.rows.length === 0) {
-      await client.query("ROLLBACK");
-      return { status: "duplicate", reason: await findDuplicateReason(pool, input.submission_uuid) };
-    }
-
-    // item_order is the on-screen order, so position i (0-based) becomes shown_position i + 1
-    await client.query(
-      `INSERT INTO self_assessment_answers (submission_uuid, item_set, item_id, value, shown_position)
-       SELECT $1, $2, t.item_id, t.value, t.shown_position
-       FROM unnest($3::text[], $4::smallint[], $5::smallint[]) AS t(item_id, value, shown_position)`,
-      [
-        input.submission_uuid,
-        input.item_set,
-        input.item_order,
-        input.item_order.map((itemId) => input.answers[itemId]),
-        input.item_order.map((_, index) => index + 1),
-      ],
-    );
-
-    await client.query("COMMIT");
-    return { status: "created", submission: normaliseSaved(inserted.rows[0]) };
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-}
-
-async function findDuplicateReason(pool: DbPool, submissionUuid: string): Promise<DuplicateReason> {
-  const existing = await pool.query(
-    "SELECT 1 FROM self_assessment_submissions WHERE submission_uuid = $1",
-    [submissionUuid],
+  // The transaction, the duplicate rules, and the clock check live in
+  // public.save_self_assessment_submission so the HTTPS API and these tests share one implementation.
+  const result = await pool.query<{ result: SaveResult | string }>(
+    "SELECT public.save_self_assessment_submission($1::jsonb) AS result",
+    [JSON.stringify(input)],
   );
-  return existing.rows.length > 0 ? "same_submission" : "phase_already_done";
-}
-
-function normaliseSaved(row: SavedSubmission & Record<string, unknown>): SavedSubmission {
-  const receivedAt = row.received_at as unknown;
-  return {
-    submission_uuid: row.submission_uuid,
-    phase: row.phase,
-    received_at: receivedAt instanceof Date ? receivedAt.toISOString() : String(receivedAt),
-  };
+  const value = result.rows[0]?.result;
+  if (value == null) throw new Error("save_self_assessment_submission returned nothing");
+  return typeof value === "string" ? (JSON.parse(value) as SaveResult) : value;
 }
 
 /** Which phases a session has already submitted (dev-skip rows don't count; backfilled rows do). */

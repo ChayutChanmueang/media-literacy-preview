@@ -2,7 +2,7 @@
 
 **วันที่:** 2026-08-04
 **ประเภท:** รับฟังผลตอบรับจากลูกค้า/ทีม (ทบทวน flow เกม + หน้ากรอกข้อมูล)
-**สถานะ:** 🔴 บันทึกแล้ว รอ implement — แตกเป็น task [US-CF-23](../user-stories/US-CF-23.md) .. [US-CF-27](../user-stories/US-CF-27.md)
+**สถานะ:** 🔴 บันทึกแล้ว รอ implement — แตกเป็น task [US-CF-23](../user-stories/archives/US-CF-23.md) .. [US-CF-27](../user-stories/archives/US-CF-27.md)
 
 ---
 
@@ -32,5 +32,5 @@
 
 ## 🔗 อ้างอิง
 
-- Task ที่แตกออก: [US-CF-23](../user-stories/US-CF-23.md) .. [US-CF-27](../user-stories/US-CF-27.md); รอบต่อเนื่อง (#14–17): [US-CF-29](../user-stories/US-CF-29.md), [US-CF-30](../user-stories/US-CF-30.md), [US-CF-31](../user-stories/US-CF-31.md)
+- Task ที่แตกออก: [US-CF-23](../user-stories/archives/US-CF-23.md) .. [US-CF-27](../user-stories/archives/US-CF-27.md); รอบต่อเนื่อง (#14–17): [US-CF-29](../user-stories/archives/US-CF-29.md), [US-CF-30](../user-stories/archives/US-CF-30.md), [US-CF-31](../user-stories/archives/US-CF-31.md)
 - รอบก่อนหน้า: [ML-2026-07-31](./ML-2026-07-31-client-feedback.md)

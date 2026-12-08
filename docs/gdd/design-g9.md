@@ -27,31 +27,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มด่าน] --> Show[แสดงโพสต์/คอมเมนต์ 1 รายการ พร้อมลิงก์แปะมา]
-    Show --> Inspect[ผู้เล่นแตะ \"🔍 ส่องลิงก์\" — ขยาย URL เต็ม + ไฮไลต์โดเมนจริง]
-    Inspect --> Decide{ตัดสินใจ}
-    Decide -- ✓ ลิงก์ทางการ ปลอดภัย --> Judge
-    Decide -- ✗ ลิงก์ปลอม ไม่กด --> Judge
+![G9 · Core gameplay loop](./diagrams/g9-core-loop.png)
 
-    Judge{ตอบตรงไหม?}
-    Judge -- ถูก --> Correct[✓ เขียว + เสียงชื่นชม]
-    Judge -- ผิด --> Wrong[✗ ส้มอ่อน ไม่ตกใจ]
-
-    Correct --> Card[การ์ดเฉลย: ตีกรอบจุดสังเกตของ URL + กฎ .go.th + เว็บทางการที่ถูกต้อง]
-    Wrong --> Card
-    Card --> Disclose{สื่อประกอบสร้างด้วย AI?}
-    Disclose -- ใช่ --> Badge[แสดงป้าย ai_disclosure]
-    Disclose -- ไม่ --> Next
-    Badge --> Next{หมดรายการในด่าน?}
-
-    Next -- ยัง --> Show
-    Next -- หมด --> LevelEnd[สรุปข้อคิดประจำด่าน]
-    LevelEnd --> AllDone{ครบทุกด่าน?}
-    AllDone -- ยัง --> Start
-    AllDone -- ครบ --> Complete[หน้าสรุปเชิงบวก + ส่งดาวให้ GameShell ผ่าน onFinish]
-```
+📊 แก้ไขใน draw.io: [g9-core-loop.drawio](./diagrams/g9-core-loop.drawio) · [PNG](./diagrams/g9-core-loop.png)
 
 ---
 
@@ -257,4 +235,4 @@ logEvent('game_complete', { game_id: 'g9', stars: 3, total_items: 15 });
 - เกมจำลองสถานการณ์พี่น้อง: [G6 Detailed Design](./design-g6.md)
 - เกมฝั่ง Scams ที่เนื้อหาเกี่ยวข้อง: [G8 Detailed Design](./design-g8.md) (SMS/สายโทรเข้า), G2 จับสัญญาณมิจ
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
-- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

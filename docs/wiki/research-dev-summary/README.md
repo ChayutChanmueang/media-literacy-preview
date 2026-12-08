@@ -46,7 +46,7 @@
 ---
 
 ## 🔗 ความเชื่อมโยงกับเอกสารอื่นในโครงการ
-- **เอกสารการวิเคราะห์สถิติล่าสุด**: [`docs/analytics/sep19/`](../../analytics/sep19/)
+- **เอกสารการวิเคราะห์สถิติล่าสุด**: [`docs/analytics/reports-by-date/sep19/`](../../analytics/reports-by-date/sep19/)
 - **เอกสารข้อกำหนดการออกแบบ (Design Specs)**: [`docs/wiki/design/`](../design/)
 - **เอกสารการออกแบบเกม (GDD)**: [`docs/gdd/`](../../gdd/)
 - **เอกสารสถาปัตยกรรมซอฟต์แวร์**: [`docs/software/`](../../software/)

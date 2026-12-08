@@ -1,7 +1,7 @@
 # User Story: US-CF-22 - จัดข้อความหน้าเริ่ม Flow (Start Menu) ชวนดูคลิปแรก (3 บรรทัด)
 
 **Status:** 🟢 Done (code) 2026-08-04 — ลบ badge/h2/subtitle แล้วจัดข้อความชวนดูคลิป 3 บรรทัด (เน้นชื่อคลิป) ใน `src/app/lessons/page.tsx`; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client/Internal Feedback (กลุ่มเดียวกับ US-CF-16..21)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client/Internal Feedback (กลุ่มเดียวกับ US-CF-16..21)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** XS
@@ -60,7 +60,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Component: `src/app/lessons/page.tsx` (Start Menu — US-CF-02)
 - Flow: [US-CF-07](./US-CF-07.md) (video-first), [US-CF-02](./US-CF-02.md) (Start Menu ปุ่มเดียว)
-- คลิป Topic 1: [gdd/02-narrative.md](../../gdd/02-narrative.md)
+- คลิป Topic 1: [gdd/02-narrative.md](../../../gdd/02-narrative.md)

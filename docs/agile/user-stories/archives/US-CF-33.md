@@ -1,7 +1,7 @@
 # User Story: US-CF-33 - Resume flow ตรงบทที่ค้าง (เลี่ยงหน้าชื่อคลิปซ้ำจาก Start Menu)
 
 **Status:** 🟢 Done (code) 2026-08-04 — Landing "กดที่นี่เพื่อเริ่ม" resume เข้าบทที่ค้างเลยเมื่อเล่นกลางคัน; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 (bug flow)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 (bug flow)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** XS
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 **Source:** feedback ทีม 2026-08-04

@@ -1,7 +1,7 @@
 # User Story: US-CORE-02 - เก็บข้อมูลทั่วไปและตำแหน่งผู้ใช้ (Onboarding & Consent)
 
 **Status:** ✅ Done
-**Epic:** [Core / โครงระบบ](../01-product-backlog.md)
+**Epic:** [Core / โครงระบบ](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 (Completed) | **Last Updated:** 2026-07-03
 
@@ -33,7 +33,7 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- Software Design: [Data Schema](../../software/03-data-schema.md)
-- GDD: [Concept & Architecture](../../gdd/00-concept.md)
-- GDD: [Art Direction & UI/UX](../../gdd/03-art-direction.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- Software Design: [Data Schema](../../../software/03-data-schema.md)
+- GDD: [Concept & Architecture](../../../gdd/00-concept.md)
+- GDD: [Art Direction & UI/UX](../../../gdd/03-art-direction.md)

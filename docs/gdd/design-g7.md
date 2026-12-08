@@ -6,7 +6,7 @@
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)
 **ผู้ออกแบบ:** Game Designer ทีม NAPLAB
 **เวอร์ชัน:** 1.0 | **อัปเดตล่าสุด:** 2026-07-21
-**User Story:** [US-GAME-07](../agile/user-stories/US-GAME-07.md)
+**User Story:** [US-GAME-07](../agile/user-stories/archives/US-GAME-07.md)
 
 **เกมพี่น้อง (Reference):** กลุ่ม Action เดียวกับ [G5 กางโล่กู้ชีพ](./design-g5.md) และ [G8 กระโดดแพ](./design-g8.md) — ใช้หลัก "แอคชั่นเดียว + เสริมพลังบวก + ไม่มีจอแพ้"
 
@@ -24,22 +24,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มวิ่ง: ตัวละครวิ่งอัตโนมัติช้าๆ] --> Spawn[อุปสรรคภัยไซเบอร์ 1 อัน วิ่งสวนเข้ามา ช้าและเห็นชัด]
-    Spawn --> Tap{ผู้เล่นแตะกระโดดทันไหม?}
-    Tap -- แตะ กระโดดข้าม --> Clear[✓ ข้ามสำเร็จ + เสียงชื่นชม + แต้มความมั่นใจ +1]
-    Tap -- ไม่ได้กระโดด ชน --> Hit[ตัวละครชะลอ ไม่ล้ม ไม่เจ็บ]
+![G7 · Core gameplay loop](./diagrams/g7-core-loop.png)
 
-    Hit --> Card[การ์ดสอนใจ: ภัยนี้คืออะไร + วิธีรับมือ หยุด คิด ถาม ทำ]
-    Card --> Resume[แตะ วิ่งต่อ กลับมาวิ่งจากจุดเดิม]
-
-    Clear --> Next{ครบจำนวนภัยของด่าน?}
-    Resume --> Next
-    Next -- ยัง --> Spawn
-    Next -- ครบ --> Finish[เส้นชัย: ธงเชียร์ + สรุปเชิงบวก]
-    Finish --> Complete[ส่งดาวให้ GameShell ผ่าน onFinish]
-```
+📊 แก้ไขใน draw.io: [g7-core-loop.drawio](./diagrams/g7-core-loop.drawio) · [PNG](./diagrams/g7-core-loop.png)
 
 ---
 
@@ -194,4 +181,4 @@ logEvent('game_complete',{ game_id: 'g7', stars: 3, cleared: 8 });
 - กติกา UI/UX บังคับ: [Art Direction](./03-art-direction.md)
 - เกม Action พี่น้อง: [G5 Detailed Design](./design-g5.md), [G8 Detailed Design](./design-g8.md)
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
-- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

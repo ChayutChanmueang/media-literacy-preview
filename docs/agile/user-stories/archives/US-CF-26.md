@@ -1,7 +1,7 @@
 # User Story: US-CF-26 - G6 "จำลองแชทไลน์": ชื่อเกม + ภาษาไทย + ตัดหน้าสถานการณ์ + ปุ่มจบ
 
 **Status:** 🟢 Done
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #7–10)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #7–10)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** M
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -49,6 +49,6 @@
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #7–10
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #7–10
 - Component: `src/components/G6LineSimulation.jsx` | เกม: [US-GAME-06](./US-GAME-06.md)
 - หัวข้อสถานการณ์: [US-CF-09B](./US-CF-09B.md), [US-CF-16](./US-CF-16.md)

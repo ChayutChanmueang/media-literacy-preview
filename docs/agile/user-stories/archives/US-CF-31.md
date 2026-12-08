@@ -1,7 +1,7 @@
 # User Story: US-CF-31 - หน้า intro เกม: ใส่ไอคอนจริงในกล่องด้านบน (AI-gen ต่อเกม / โลโก้ไลน์จริงสำหรับ G6)
 
 **Status:** 🟢 Done (code) 2026-08-04 — เพิ่ม prop `imageSrc` ใน `GameIntro` + ใส่ไอคอน G1/G3 (AI-gen) และ G6 (โลโก้ไลน์) จาก `public/assets/icon-game/`; G13 มี cone อยู่แล้ว; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #17)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #17)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** M (ต้องมี asset)
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -44,7 +44,7 @@
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #17
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #17
 - Component: `src/components/GameIntro.tsx` (prop `mediaSlot`/`icon`)
 - เกมที่ใช้ GameIntro: G1/G3/G6/G13 ([US-CF-03](./US-CF-03.md))
 - G6 เปลี่ยนชื่อเป็น "จำลองแชทไลน์": [US-CF-26](./US-CF-26.md)

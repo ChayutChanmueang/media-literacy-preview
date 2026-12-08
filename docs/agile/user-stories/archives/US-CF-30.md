@@ -1,7 +1,7 @@
 # User Story: US-CF-30 - จัด layout หน้าชื่อคลิป (video intro) ให้อยู่กึ่งกลางแบบ Start Menu
 
 **Status:** 🟢 Done (code) 2026-08-04 — เปลี่ยน phase intro เป็น `screen-container justify-center` + ปุ่มใต้ข้อความ (แบบ Start Menu) ใน `video/page.tsx`; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #16)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #16)
 **Owner:** TBD | **Priority:** Low | **Estimate:** XS
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -41,6 +41,6 @@
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #16
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #16
 - ต่อยอดจาก [US-CF-24](./US-CF-24.md) (สร้างหน้า intro) / [US-CF-22](./US-CF-22.md) (Start Menu layout)
 - Component: `src/app/lessons/[id]/video/page.tsx`, `src/components/ClipTitleCard.tsx`

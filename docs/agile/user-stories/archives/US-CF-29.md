@@ -1,7 +1,7 @@
 # User Story: US-CF-29 - G1: แสดง bold จริง (แทน `**`) + ลบ ":" จากหมวดข่าว
 
 **Status:** 🟢 Done (code) 2026-08-04 — `RichText` render `**bold**`→`<strong>` ใน G1 เฉลย + NewsMessageView; ลบ ":" q3/q4; `tsc`/lint ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #14–15)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #14–15)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** S
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -50,6 +50,6 @@
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #14–15
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #14–15
 - Component: `src/components/G1FactCheck.jsx`, `src/components/NewsMessageView.jsx`
 - ต่อยอดจาก [US-CF-24](./US-CF-24.md) (หมวดข่าว), [US-CF-08](./US-CF-08.md) (chat view)

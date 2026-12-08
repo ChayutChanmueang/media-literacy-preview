@@ -1,10 +1,10 @@
 # User Story: US-GAME-08 - เกมกระโดดแพรู้ทันมิจ (G8 Raft Crossing) — Prototype
 
 **Status:** 🟢 Done (Prototype) — ตรวจสอบจริงด้วยการเล่นจบครบ 5 ด่าน 2026-07-19
-**Sprint:** [Sprint 03 polishing](../sprint-backlog/sprint-03-polishing.md) — เฉพาะรอบ Prototype
+**Sprint:** [Sprint 03 polishing](../../sprint-backlog/sprint-03-polishing.md) — เฉพาะรอบ Prototype
 **Priority:** Should — Topic 2: Scams
 **Estimate:** M
-**Design Doc:** [design-g8.md](../../gdd/design-g8.md)
+**Design Doc:** [design-g8.md](../../../gdd/design-g8.md)
 
 ---
 
@@ -19,7 +19,7 @@
 รอบนี้ทำเป็น **prototype เพื่อทดสอบว่ากลไกสนุกและเล่นเข้าใจไหม** ยังไม่ใช่เวอร์ชันส่งมอบ:
 
 **ทำในรอบนี้:**
-- กลไกการเล่นครบวงจรตาม [design-g8.md](../../gdd/design-g8.md) — เลือกแพ, ห่วงยาง, โบนัส, เรือกู้ภัย, จบด่าน, สรุปดาว
+- กลไกการเล่นครบวงจรตาม [design-g8.md](../../../gdd/design-g8.md) — เลือกแพ, ห่วงยาง, โบนัส, เรือกู้ภัย, จบด่าน, สรุปดาว
 - **ใช้ emoji และ SVG/CSS วาดเอง** เป็นกราฟิกชั่วคราว ยังไม่ต้องใช้ assets จริงจากทีมออกแบบ
 - คลังโจทย์ตัวอย่างพอให้เล่นครบ 5 ด่าน (ยังไม่ผ่านการตรวจของทีมวิชาการ)
 - เข้าทดสอบผ่าน [Dev Game Hub](./US-03-R4.md) ที่ `/dev/games`
@@ -56,6 +56,6 @@
 
 ## Related Documents
 
-- Design: [G8 Detailed Design](../../gdd/design-g8.md)
-- Mechanics: [Core Mechanics](../../gdd/01-mechanics.md)
+- Design: [G8 Detailed Design](../../../gdd/design-g8.md)
+- Mechanics: [Core Mechanics](../../../gdd/01-mechanics.md)
 - ทดสอบผ่าน: [US-03-R4 Dev Game Hub](./US-03-R4.md)

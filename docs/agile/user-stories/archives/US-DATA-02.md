@@ -1,7 +1,7 @@
 # User Story: US-DATA-02 - ระบบบันทึกพฤติกรรมการใช้งานแบบอะซิงโครนัส (Asynchronous Action Logging)
 
 **Status:** ✅ Done
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-15
 
@@ -35,6 +35,6 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- Software Design: [Data Schema](../../software/03-data-schema.md)
-- Software Design: [System Design](../../software/01-system-design.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- Software Design: [Data Schema](../../../software/03-data-schema.md)
+- Software Design: [System Design](../../../software/01-system-design.md)

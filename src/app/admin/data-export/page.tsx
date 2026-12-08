@@ -2,29 +2,17 @@ import { notFound, redirect } from "next/navigation";
 import { signOut } from "@/app/admin/actions";
 import DataExportForm from "@/components/admin/DataExportForm";
 import { getExportMode, isDataExportEnabled } from "@/lib/adminAuth";
-import { getDatabasePool } from "@/lib/database";
-import { countLeaderboardWithoutSession, readCounts, readDbFacts } from "@/lib/export/queries";
+import { callRpc } from "@/lib/dataApi";
 import type { ExportPageMeta } from "@/lib/export/registry";
-import { datasetAvailability, dbMatchesMode } from "@/lib/export/run";
+import { exportPageMetaFromFacts, type ExportMetaFacts } from "@/lib/export/run";
 import { createSupabaseServerClient, getAdminIdentity } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 async function loadMeta(mode: ReturnType<typeof getExportMode>): Promise<ExportPageMeta | null> {
   try {
-    const pool = getDatabasePool();
-    const facts = await readDbFacts(pool);
-    const counts = await readCounts(pool);
-    const datasets = datasetAvailability(mode, facts);
-    const leaderboardOn = datasets.some((d) => d.id === "leaderboard" && d.available);
-    return {
-      generatedAt: new Date().toISOString(),
-      sessionCount: counts.sessionCount,
-      eventCount: counts.eventCount,
-      datasets,
-      dbMatchesMode: dbMatchesMode(mode, facts),
-      leaderboardWithoutSession: leaderboardOn ? await countLeaderboardWithoutSession(pool) : null,
-    };
+    const facts = await callRpc<ExportMetaFacts>("export_page_meta");
+    return exportPageMetaFromFacts(mode, facts, new Date().toISOString());
   } catch (error) {
     console.error("[DataExport] Could not read export metadata:", error);
     return null;

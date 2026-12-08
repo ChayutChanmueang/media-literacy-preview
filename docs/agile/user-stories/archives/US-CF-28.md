@@ -1,7 +1,7 @@
 # User Story: US-CF-28 - ใช้คำกลางทั้งแอป: ลบ "วัยเก๋า" ทุกที่ + ตัด ครับ/ค่ะ/คะ ท้ายประโยค
 
 **Status:** ✅ Done (implement 2026-08-05) — sweep ทั้งแอปในไฟล์ live เสร็จแล้ว
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client/Internal Feedback (โทนภาษา)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client/Internal Feedback (โทนภาษา)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** M–L (ข้อความเยอะ)
 **Version:** 1.1 | **Last Updated:** 2026-08-05
 **Source:** คำสั่งทีม 2026-08-04
@@ -81,4 +81,4 @@
 - แอปหลัก: `src/app/page.tsx`, `src/app/layout.tsx`, `src/components/AppLayout.tsx`
 - consent/certificate: `src/app/consent/page.tsx`, `src/app/certificate/page.tsx`
 - เกม + `src/data/g*-*.json`
-- โทนภาษา (GDD): [gdd/02-narrative.md](../../gdd/02-narrative.md) — "อบอุ่น ให้เกียรติ"
+- โทนภาษา (GDD): [gdd/02-narrative.md](../../../gdd/02-narrative.md) — "อบอุ่น ให้เกียรติ"

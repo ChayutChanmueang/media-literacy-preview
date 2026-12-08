@@ -7,7 +7,7 @@
 **ผู้ออกแบบ:** ทีมวิชาการ NAPLAB  
 **เวอร์ชัน:** 2.0 | **อัปเดตล่าสุด:** 2026-07-31
 
-> **คำตัดสิน v2 (2026-07-31):** [US-GAME-13-R2](../agile/user-stories/US-GAME-13-R2.md) แทนที่กลไก prototype v1 ด้านล่างทั้งหมดในส่วนที่ขัดกัน เอกสาร v1 คงไว้เป็นประวัติ/เหตุผลของ prototype เท่านั้น
+> **คำตัดสิน v2 (2026-07-31):** [US-GAME-13-R2](../agile/user-stories/archives/US-GAME-13-R2.md) แทนที่กลไก prototype v1 ด้านล่างทั้งหมดในส่วนที่ขัดกัน เอกสาร v1 คงไว้เป็นประวัติ/เหตุผลของ prototype เท่านั้น
 
 ## G13 v2 — Canvas Remake (Current Specification)
 
@@ -93,30 +93,9 @@ G13 เป็นเกมแอ็กชันปิดท้าย Flow ที�
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มเกม G13] --> Tutorial[หน้าสอนวิธีเล่น: ลากซ้าย-ขวา]
-    Tutorial --> SpawnRound[สุ่มสกู๊ป 1 ลูก + ป้ายข้อความ]
-    SpawnRound --> Falling[สกู๊ปตกลงมาจากด้านบน]
-    Falling --> PlayerMove{ผู้เล่นลากโคน}
+![G13 · Core gameplay loop](./diagrams/g13-core-loop.png)
 
-    PlayerMove -- รับสกู๊ปดี --> GoodCatch["✓ หอไอติมสูงขึ้น + ข้อความชม"]
-    PlayerMove -- หลบสกู๊ปร้ายได้ --> GoodDodge["✓ หลบได้! + แสดงจุดสังเกต"]
-    PlayerMove -- รับสกู๊ปร้ายเข้า --> BadCatch["✗ หอสั่น wobble + แสดงคำเตือน"]
-    PlayerMove -- พลาดสกู๊ปดี --> MissGood["ไม่เป็นไร + ข้อความให้กำลังใจ"]
-
-    GoodCatch --> StackGrow[หอไอติม +1 ชั้น + animation confetti เล็ก]
-    GoodDodge --> StackGrow
-    BadCatch --> WobbleAnim[หอสั่น + สกู๊ปร้ายกระเด็นออก]
-    MissGood --> Continue[เล่นต่อ]
-
-    StackGrow --> CheckEnd{หมดเวลาเซสชัน?}
-    WobbleAnim --> CheckEnd
-    Continue --> CheckEnd
-
-    CheckEnd -- ยัง --> SpawnRound
-    CheckEnd -- หมด --> Summary[หน้าสรุปเชิงบวก + ดาว + ความสูงหอ]
-```
+📊 แก้ไขใน draw.io: [g13-core-loop.drawio](./diagrams/g13-core-loop.drawio) · [PNG](./diagrams/g13-core-loop.png)
 
 ### สรุปลูปเล่น
 
@@ -498,7 +477,7 @@ logEvent('game_complete',   { game_id: 'g13', stars: 3, tower_height: 9, good_ca
 
 ## 12.1 การปรับขนาดตามจอ (Viewport Scaling)
 
-ดู [แผนระบบปรับขนาดเกมสนุกตามขนาดจอ](../implementation_plan/fun-game-viewport-scaling-plan.md)
+ดู [แผนระบบปรับขนาดเกมสนุกตามขนาดจอ](../implementation_plan/archives/fun-game-viewport-scaling-plan.md)
 - โลกของเกมเป็น **หน่วยเวที (stage units)** = px บนจอ ÷ `s` โดย `s = clamp(min(w/388, h/844), 0.6, 1)` จากขนาด root ของเกม (`stageScale()` ใน `src/lib/gameViewport.ts`) — ค่าคงที่ทุกตัว (กรวย 127×157, รัศมีไอติม 41.4, ระยะซ้อน 58.5 ฯลฯ) คือขนาดบน iPhone 12 Pro (`s = 1`) และย่อตาม `s` บนจอเล็ก ฟิสิกส์/การรับ/กล้องไม่เปลี่ยน
 - บนจอที่เตี้ยกว่าอ้างอิง โลกจะ "กว้างขึ้น" ในหน่วยเวที (เช่น 360 × 612 → `s` ≈ 0.73 โลกกว้างราว 494 หน่วย เทียบกับ 388 บนจออ้างอิง) จึงมีที่ให้ไอติมร่วงและให้มองเห็นมากขึ้น แทนที่กรวยจะกินจอ
 - ตัวเลข `+1/−2` ไม่ย่อต่ำกว่า 20px บนจอ; ระยะเริ่มลากรอบกรวยยังใหญ่เท่าเดิม (คิดเป็น px บนจอ)
@@ -521,5 +500,5 @@ logEvent('game_complete',   { game_id: 'g13', stars: 3, tower_height: 9, good_ca
 - กติกา UI/UX บังคับ: [Art Direction](./03-art-direction.md)
 - เกม Format 3 พี่น้อง: [G5 กางโล่กู้ชีพ](./design-g5.md), [G7 วิ่งสู้ภัยไซเบอร์](./design-g7.md), [G8 กระโดดแพ](./design-g8.md)
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
-- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/US-03-R4.md)
+- Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)
 - ตัวอย่างการเล่น: [m2-res_1080p.mp4](./image/m2-res_1080p.mp4)

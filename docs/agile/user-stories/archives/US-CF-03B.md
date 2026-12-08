@@ -1,7 +1,7 @@
 # User Story: US-CF-03B - Polish หน้า Intro: ขยายฟอนต์ "วิธีเล่น" + scroll ได้ + ปุ่ม docked ชิดล่าง
 
 **Status:** 🟢 Done (code) 2026-08-03 — ขยายฟอนต์ "วิธีเล่น" (≥20px) + ห่อ `GameIntro` ให้ scroll ได้ + ย้ายปุ่มเริ่มเล่น dock ชิดล่างเต็มจอ + เพิ่มกฏ font/scroll ใน AGENT.md; `tsc` ผ่าน (แนะนำ browser QA จอเตี้ย)
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** High
 **Estimate:** S
@@ -32,7 +32,7 @@
 2. [x] `GameIntro` scroll ได้: `overflow-y-auto` + inner `min-h-full` → จอสูงพอ = จัดกึ่งกลาง, จอเตี้ย = เลื่อนดูได้ ไม่โดนบีบ
 3. [x] ปุ่มเริ่มเล่น dock ชิดล่างเต็มความกว้าง (`btn w-full min-h-[100px] rounded-t-[25px] rounded-b-none text-[26px]`) แยกออกจากพื้นที่ scroll — สไตล์เดียวกับปุ่มหน้าอื่น
 4. [x] ครอบคลุมทุกเกมที่ใช้ `GameIntro` (G1/G3/G6/G13) เพราะเป็น shared component
-5. [x] เพิ่มกฏใน [AGENT.md](../../../AGENT.md): (ก) ห้ามตัวหนังสือเล็ก ใช้กับทุก label/caption, (ข) หน้า/content ใหม่ต้อง scroll ได้
+5. [x] เพิ่มกฏใน [AGENT.md](../../../../AGENTS.md): (ก) ห้ามตัวหนังสือเล็ก ใช้กับทุก label/caption, (ข) หน้า/content ใหม่ต้อง scroll ได้
 6. [ ] browser QA: เปิด intro บนจอเตี้ย (เช่น landscape/จอเล็ก) ยืนยันเลื่อนได้, ไม่บีบ, ปุ่มติดล่าง
 
 ---
@@ -48,6 +48,6 @@
 ## 🔗 Related Documents
 
 - ต้นทาง: [US-CF-03](./US-CF-03.md) (Intro Panel)
-- กฏ: [AGENT.md](../../../AGENT.md) → Design Tokens & Accessibility
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- กฏ: [AGENT.md](../../../../AGENTS.md) → Design Tokens & Accessibility
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 </content>

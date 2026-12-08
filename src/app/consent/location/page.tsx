@@ -321,7 +321,9 @@ export default function ConsentLocationPage() {
     const redirect = new URLSearchParams(window.location.search).get("redirect");
     const isTesting = redirect === "/pretest" || !!current?.isTestingGroup;
 
-    await progressService.saveSession({
+    // Don't wait for the server: saveSession writes localStorage + cookie before it syncs, and under
+    // load (100+ people pressing at once) the sync took up to ~10 s with the screen frozen.
+    void progressService.saveSession({
       ...current!,
       consentGiven: true,
       location: { ...values, source: "manual" },

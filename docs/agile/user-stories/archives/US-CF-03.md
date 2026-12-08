@@ -1,13 +1,13 @@
 ﻿# User Story: US-CF-03 - เพิ่มหน้าแนะนำ (Intro Panel) ก่อนเริ่มเกม
 
 **Status:** 🟢 Done (code) 2026-08-03 — สร้าง shared `GameIntro.tsx` + ใส่หน้าแนะนำใน G1/G3/G6 และ refactor intro ของ G13 มาใช้ตัวเดียวกัน; `tsc` ผ่าน ไม่มี lint issue ใหม่ (แนะนำ browser QA)
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** High
 **Estimate:** M
 **Version:** 1.1 | **Last Updated:** 2026-08-03
 **Deadline:** 2026-08-04
-**Source:** [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #3
+**Source:** [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #3
 
 ---
 
@@ -48,6 +48,6 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Flow: [US-FLOW-01](./US-FLOW-01.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)

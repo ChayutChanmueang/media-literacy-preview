@@ -1,0 +1,147 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T08:38:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="camt-analytics-pipeline" name="Analytics Connection &amp; Extraction Pipeline">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="760" background="#f5f5f5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Page Header -->
+        <mxCell id="eyebrow" value="ANALYTICS CONNECTION · HTTPS SECRET KEY (NO PORT 5432 / NO SSH NEEDED)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#4f5d75;fontFamily=Courier New;letter-spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="32" y="16" width="760" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="How Analytics Scripts Connect via HTTPS &amp; Secret Key on CAMT" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=0;fontColor=#2d3142;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="32" y="36" width="840" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ZONES ==================== -->
+        <mxCell id="zone-runners" value="1 · RESEARCHER PC (นอก CAMT — ไม่ต้องขอเปิด Firewall)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="32" y="96" width="320" height="568" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zone-camt" value="2 · CAMT PORTAINER (DOCKER: SUPABASE_DEFAULT)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="456" y="96" width="344" height="568" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zone-outputs" value="3 · OUTPUTS (REPORTS-BY-DATE/[TARGET]/)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="888" y="96" width="360" height="568" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LEFT: RUNNERS ==================== -->
+        <mxCell id="r-api" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;PATH A · RECOMMENDED (HTTPS + SECRET KEY)&lt;/font&gt;&lt;br&gt;&lt;b&gt;run_analytics.ps1 (API Mode)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• ตั้ง ANALYTICS_EXPORT_KEY ใน .env&lt;br&gt;• ยิง HTTPS :443 + Bearer Token&lt;br&gt;• ไม่ต้องใช้ SSH หรือ Port 5432&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="144" width="272" height="112" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r-web" value="&lt;font style=&quot;font-size:9px;color:#2e5aa8&quot;&gt;PATH B · STAFF BROWSER (MANUAL)&lt;/font&gt;&lt;br&gt;&lt;b&gt;Staff Browser (/admin/data-export)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• ล็อกอิน Supabase Auth (httpOnly cookie)&lt;br&gt;• กดดาวน์โหลด CSV / ZIP ผ่าน HTTPS :443&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="304" width="272" height="96" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r-lan" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PATH C · OPTIONAL (LOCAL / HOST ONLY)&lt;/font&gt;&lt;br&gt;&lt;b&gt;Direct pg (DATABASE_URL)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• ใช้เฉพาะเมื่อรันบนเครื่องที่ต่อ :5432 ได้&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;dashed=1;dashPattern=4 3;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="488" width="272" height="88" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CENTER: CAMT SERVER ==================== -->
+        <mxCell id="c-next" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;NEXT.JS EXPORT GATEWAY · :8080 (HTTPS :443)&lt;/font&gt;&lt;br&gt;&lt;b&gt;Next.js Analytics &amp; Export API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• GET /api/analytics/export (ตรวจ Bearer Key)&lt;br&gt;• POST /api/admin/export (ตรวจ Admin Auth)&lt;br&gt;• Cache-Control: private, no-store&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="488" y="168" width="280" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-db" value="&lt;font style=&quot;font-size:9px;color:#2e5aa8&quot;&gt;INTERNAL DOCKER DB · db:5432&lt;/font&gt;&lt;br&gt;&lt;b&gt;Supabase PostgreSQL (db:5432)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• sessions (app_mode, cohort_code)&lt;br&gt;• self_assessment_* · quiz_*&lt;br&gt;• action_logs (event_name, created_at)&lt;br&gt;• 6 RPCs (get_action_log_analytics)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.4;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="488" y="456" width="280" height="136" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== RIGHT: OUTPUTS ==================== -->
+        <mxCell id="o-assess" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;-Action AssessmentOnly&lt;/font&gt;&lt;br&gt;&lt;b&gt;1. Pre / Post Self-Assessment&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• self_assessment_pre_post_wide.csv (diff_total)&lt;br&gt;• self_assessment_pre_post_long.csv &amp; items.csv&lt;br&gt;• กรอง app_mode=&apos;research&apos; / cohort_code&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#bf4520;strokeWidth=1.3;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="912" y="144" width="312" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="o-quiz" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;-Action QuizOnly&lt;/font&gt;&lt;br&gt;&lt;b&gt;2. Quiz Analytics &amp; Charts&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• export_quiz_analytics.cjs + generate_quiz_charts.py&lt;br&gt;• Paired Scores, Item Difficulty &amp; Distractors&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="912" y="272" width="312" height="96" as="geometry" />
+        </mxCell>
+
+        <mxCell id="o-logs" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;-Action RawLogs / Event Frequency&lt;/font&gt;&lt;br&gt;&lt;b&gt;3. Event Frequency &amp; Action Logs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• action_logs.csv (--from, --to, --event)&lt;br&gt;• สรุปความถี่ราย event / page / วัน&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#bf4520;strokeWidth=1.3;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="912" y="392" width="312" height="96" as="geometry" />
+        </mxCell>
+
+        <mxCell id="o-zip" value="&lt;font style=&quot;font-size:9px;color:#2e5aa8&quot;&gt;WEB DOWNLOAD&lt;/font&gt;&lt;br&gt;&lt;b&gt;4. Staff CSV / ZIP Bundle&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• ดาวน์โหลดจากหน้า /admin/data-export&lt;br&gt;• ไม่ต้องมี Secret Key ฝั่งสคริปต์&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="912" y="512" width="312" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CONNECTORS ==================== -->
+        <mxCell id="e-api-next" value="HTTPS :443 + BEARER KEY" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.6;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.3;" edge="1" parent="1" source="r-api" target="c-next">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-web-next" value="HTTPS :443 (COOKIE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.4;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="r-web" target="c-next">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="352" />
+              <mxPoint x="400" y="258" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-lan-db" value="pg :5432 (HOST)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f5d75;strokeWidth=1.2;dashed=1;dashPattern=4 3;fontColor=#4f5d75;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="r-lan" target="c-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-next-db" value="INTERNAL pg :5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.5;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#ececec;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c-next" target="c-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Next.js Export -> Outputs -->
+        <mxCell id="e-next-assess" value="JSON / CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.4;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" edge="1" parent="1" source="c-next" target="o-assess">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-next-quiz" value="JSON / CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#4f5d75;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c-next" target="o-quiz">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="228" />
+              <mxPoint x="840" y="320" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-next-logs" value="RAW / FREQ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.4;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="c-next" target="o-logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="824" y="258" />
+              <mxPoint x="824" y="440" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-next-zip" value="CSV / ZIP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.4;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.9;entryX=0;entryY=0.5;" edge="1" parent="1" source="c-next" target="o-zip">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="808" y="276" />
+              <mxPoint x="808" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== LEGEND STRIP ==================== -->
+        <mxCell id="leg-bg" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d8dae0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="32" y="688" width="1216" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="56" y="702" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1-t" value="Recommended: HTTPS :443 + ANALYTICS_EXPORT_KEY (No IT ticket)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="698" width="400" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="512" y="702" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2-t" value="Web Admin Download (/admin/data-export)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="536" y="698" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;dashed=1;dashPattern=4 3;" vertex="1" parent="1">
+          <mxGeometry x="856" y="702" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3-t" value="Optional Direct pg (:5432 if inside host)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="880" y="698" width="260" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

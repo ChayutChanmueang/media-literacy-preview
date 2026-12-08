@@ -1,26 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabasePool } from "@/lib/database";
-import { ensureSessionRow, isUuid } from "@/lib/sessionRows";
 import { getActionLogAnalytics } from "@/lib/analytics";
+import { getSessionModeFromCookies } from "@/lib/appMode";
+import { ensureSession, insertRow } from "@/lib/dataApi";
+import { isUuid } from "@/lib/sessionRows";
 
 const isValidIsoDate = (value: string) => !Number.isNaN(new Date(value).getTime());
+
+const UNFILTERED_CACHE_TTL_MS = 15_000;
+let cachedUnfiltered: { data: Awaited<ReturnType<typeof getActionLogAnalytics>>; expiresAt: number } | null = null;
+let inflightUnfiltered: Promise<Awaited<ReturnType<typeof getActionLogAnalytics>>> | null = null;
+
+async function getUnfilteredAnalyticsCached() {
+  const now = Date.now();
+  if (cachedUnfiltered && cachedUnfiltered.expiresAt > now) {
+    return cachedUnfiltered.data;
+  }
+  if (!inflightUnfiltered) {
+    inflightUnfiltered = getActionLogAnalytics({})
+      .then((data) => {
+        cachedUnfiltered = { data, expiresAt: Date.now() + UNFILTERED_CACHE_TTL_MS };
+        return data;
+      })
+      .finally(() => {
+        inflightUnfiltered = null;
+      });
+  }
+  return inflightUnfiltered;
+}
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const from = searchParams.get("from") || undefined;
     const to = searchParams.get("to") || undefined;
+    const eventName = searchParams.get("event_name") || undefined;
+    const sessionId = searchParams.get("session_id") || undefined;
 
     if ((from && !isValidIsoDate(from)) || (to && !isValidIsoDate(to))) {
       return NextResponse.json({ error: "Invalid 'from' or 'to' date" }, { status: 400 });
     }
 
-    const analytics = await getActionLogAnalytics({
-      from,
-      to,
-      eventName: searchParams.get("event_name") || undefined,
-      sessionId: searchParams.get("session_id") || undefined,
-    });
+    const analytics =
+      !from && !to && !eventName && !sessionId
+        ? await getUnfilteredAnalyticsCached()
+        : await getActionLogAnalytics({ from, to, eventName, sessionId });
 
     return NextResponse.json(analytics);
   } catch (error) {
@@ -34,27 +57,16 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { session_id, event_name, page_url, payload } = body;
 
-    const pool = getDatabasePool();
+    if (isUuid(session_id)) await ensureSession(session_id, getSessionModeFromCookies(req.cookies));
 
-    // Ensure session exists to avoid foreign key violations
-    if (isUuid(session_id)) {
-      await ensureSessionRow(pool, session_id);
-    }
-
-    const queryText = `
-      INSERT INTO action_logs (session_id, event_name, page_url, payload, created_at)
-      VALUES ($1, $2, $3, $4, NOW())
-      RETURNING *;
-    `;
-
-    const result = await pool.query(queryText, [
-      isUuid(session_id) ? session_id : null,
+    const rows = await insertRow<Record<string, unknown>[]>("action_logs", {
+      session_id: isUuid(session_id) ? session_id : null,
       event_name,
-      page_url || null,
-      payload ? JSON.stringify(payload) : null,
-    ]);
+      page_url: page_url || null,
+      payload: payload ?? null,
+    });
 
-    return NextResponse.json({ success: true, log: result.rows[0] }, { status: 201 });
+    return NextResponse.json({ success: true, log: rows[0] }, { status: 201 });
   } catch (error) {
     console.error("Error in POST /api/action-logs:", error);
     return NextResponse.json({ error: "Internal Server Error", details: error instanceof Error ? error.message : String(error) }, { status: 500 });

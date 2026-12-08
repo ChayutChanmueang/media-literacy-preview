@@ -31,24 +31,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มสถานการณ์ที่ N] --> Load[โหลดหน้าจอแชท LINE จำลอง + Intro สั้น (ปิดชั่วคราวด้วย flag SHOW_SCENARIO_INTRO)]
-    Load --> AutoPlay[บทสนทนาทยอยขึ้นเองอัตโนมัติทีละฟอง พร้อม Typing Indicator]
-    AutoPlay --> Done{อ่านจบครบทุกฟองหรือยัง?}
-    Done -- ยัง --> AutoPlay
-    Done -- จบแล้ว --> Choose[แสดงปุ่มตอบกลับ 3 แบบ: ยอมรับ / ปฏิเสธ / นิ่งเฉย]
-    Choose --> Idle{ไม่เลือกตอบเกิน 20 วิ?}
-    Idle -- ใช่ --> Hint[แสดงคำใบ้ชวนคิดเบาๆ]
-    Hint --> Choose
-    Idle -- ยังไม่ถึงเวลา --> Choose
-    Choose --> Pick{ผู้เล่นเลือกปุ่มตอบกลับ}
-    Pick --> Reveal[แสดงผลลัพธ์ของทางเลือกที่เลือก + ตีกรอบแดงจุด Red Flag ทุกจุดในบทสนทนา]
-    Reveal --> Summary[การ์ดสรุป หยุด คิด ถาม ทำ + เบอร์สายด่วน]
-    Summary --> NextCheck{ยังมีสถานการณ์ถัดไปไหม?}
-    NextCheck -- มี --> Start
-    NextCheck -- ครบ 3 สถานการณ์ --> Complete[จบเกม: มอบดาว + ใบเฉลยรวม]
-```
+![G6 · Core gameplay loop](./diagrams/g6-core-loop.png)
+
+📊 แก้ไขใน draw.io: [g6-core-loop.drawio](./diagrams/g6-core-loop.drawio) · [PNG](./diagrams/g6-core-loop.png)
 
 *ไม่มีเงื่อนไขแพ้ (No Fail State):* ไม่ว่าผู้เล่นจะเลือกตอบแบบใด ระบบจะเฉลยและให้กำลังใจเสมอ — แม้เลือก "ยอมรับ" (ทางเลือกที่เสี่ยง) ก็ไม่มีคำว่า "ผิด/แพ้" มีเพียงคำอธิบายผลลัพธ์ที่อาจเกิดขึ้นจริงอย่างนุ่มนวล สอดคล้องกับหลักการออกแบบใน [Core Mechanics](./01-mechanics.md#core-loop)
 
@@ -135,7 +120,7 @@ flowchart TD
 
 ## 4. Scenario / Response Content Design (ชุดสถานการณ์หลอกลวงและทางเลือกตอบกลับ)
 
-ตาม [US-GAME-06 AC2](../agile/user-stories/US-GAME-06.md) ต้องมีสถานการณ์หลอกลวงอย่างน้อย 3 รูปแบบ:
+ตาม [US-GAME-06 AC2](../agile/user-stories/archives/US-GAME-06.md) ต้องมีสถานการณ์หลอกลวงอย่างน้อย 3 รูปแบบ:
 
 | ID | สถานการณ์ | ชื่อบัญชีปลอม | คำสั่ง/ข้อเรียกร้องของมิจฉาชีพ | Red Flag ทั้งหมด (รวม Chat Header) |
 |---|---|---|---|---|
@@ -181,13 +166,11 @@ flowchart TD
 
 ## 6. Hint System (ระบบบอกใบ้เมื่อผู้เล่นค้นหานาน)
 
-ตาม [US-GAME-06 AC5](../agile/user-stories/US-GAME-06.md) ต้องมีระบบบอกใบ้ช่วยลดความอึดอัด โดยออกแบบให้ **ไม่ใช่การจับเวลาบังคับ** (ขัดกับหลัก Accessibility ที่ห้ามมีการจับเวลากดดัน) แต่เป็นกลไกเสริมกำลังใจ:
+ตาม [US-GAME-06 AC5](../agile/user-stories/archives/US-GAME-06.md) ต้องมีระบบบอกใบ้ช่วยลดความอึดอัด โดยออกแบบให้ **ไม่ใช่การจับเวลาบังคับ** (ขัดกับหลัก Accessibility ที่ห้ามมีการจับเวลากดดัน) แต่เป็นกลไกเสริมกำลังใจ:
 
-```mermaid
-flowchart LR
-    A[อ่านบทสนทนาจบแล้วแต่ยังไม่กดปุ่มตอบกลับเกิน 20 วินาที] --> B["แสดงคำใบ้ชวนคิดเบาๆ ใต้ปุ่มตอบกลับ"]
-    B --> C["เช่น 'ลองอ่านข้อความอีกครั้ง แล้วคิดดูนะคะว่าท่านจะตอบกลับอย่างไรดี'"]
-```
+![G6 · Hint system](./diagrams/g6-hint-system.png)
+
+📊 แก้ไขใน draw.io: [g6-hint-system.drawio](./diagrams/g6-hint-system.drawio) · [PNG](./diagrams/g6-hint-system.png)
 
 * **โทนของคำใบ้:** เป็นคำถามชวนคิดเบาๆ ไม่ใช่คำสั่งบังคับ ไม่ชี้นำคำตอบที่ "ถูก"
 * **ไม่หักคะแนน:** การเห็นคำใบ้ไม่มีผลลบต่อดาวที่ได้รับ สอดคล้องกับหลักไม่มีระบบลงโทษของโครงการ
@@ -270,5 +253,5 @@ const SCENARIOS = [
 - Mechanics: [Core Mechanics](./01-mechanics.md#g6--จำลองแชท-line-line-chat-simulation-must--topic-2-scams)
 - Concept: [Concept & Architecture](./00-concept.md)
 - Art Direction: [Art Direction & Accessibility](./03-art-direction.md)
-- User Story: [US-GAME-06](../agile/user-stories/US-GAME-06.md)
+- User Story: [US-GAME-06](../agile/user-stories/archives/US-GAME-06.md)
 - Reference Component: [G2ScamSpotter.jsx](../../src/components/G2ScamSpotter.jsx)

@@ -1,6 +1,6 @@
 # รู้ทันสื่อ Interactive — Application Flow & Routing
 
-**Version:** 1.6 | **Last Updated:** 2026-08-14 | **Owner:** NAPLAB Dev Team
+**Version:** 1.7 | **Last Updated:** 2026-12-07 | **Owner:** NAPLAB Dev Team
 
 เอกสารฉบับนี้อธิบายผังการไหลของแอปพลิเคชัน (Application Flow) การกำหนดเส้นทางหน้าจอ (Routing) ใน Next.js App Router และเงื่อนไขในการเปลี่ยนผ่านแต่ละหน้าจอ เพื่อแสดงความเชื่อมโยงระหว่างระบบเทคโนโลยีและเส้นทางการใช้งานของผู้ใช้ (User Journey) ทั้งสองกลุ่มหลัก
 
@@ -12,19 +12,67 @@
 
 | Path | Next.js File Path | Component Name | Description | Access Guard (เงื่อนไขการเข้าถึง) |
 |:---|:---|:---|:---|:---|
-| `/` | `app/page.tsx` | `LandingWelcome` | หน้าแรกสุด ทักทายต้อนรับ และปุ่มกดเข้าเรียน | ไม่มี (สาธารณะ) |
-| `/consent` | `app/consent/page.tsx` | `OnboardingConsent` | หน้ายินยอมนโยบายข้อมูล (PDPA) เลือกช่วงอายุและจังหวัด/อำเภอ/ตำบลเองจากรายการ | ต้องยังไม่มี `session_id` หรือข้อมูลตำแหน่งในอุปกรณ์ |
-| `/pretest` | `app/pretest/page.tsx` | `PretestScreen` | หน้าทำแบบทดสอบวัดความรู้ก่อนเรียน มีคำถามจำนวน 10-15 ข้อ | ต้องผ่านขั้นตอนยินยอมเงื่อนไข (Consent) และระบุอายุแล้ว |
-| `/lessons` | `app/lessons/page.tsx` | `LessonSelector` | หน้าเลือกบทเรียน (Dashboard สำหรับผู้สูงอายุ) แสดงเส้นทางและสถานะความคืบหน้า (ดาว) | ต้องทำการทำข้อสอบ Pre-test เสร็จสิ้นแล้ว |
-| `/lessons/:id/video` | `app/lessons/[id]/video/page.tsx` | `VideoPlayer` | หน้าจอเครื่องเล่นคลิปวิดีโอแนวตั้ง (9:16) ดักจับสถานะดูวิดีโอจบ | ต้องผ่าน Onboarding, ทำ Pre-test, และเรียนบทเรียนก่อนหน้าตามลำดับ |
-| `/lessons/:id/game` | `app/lessons/[id]/game/page.tsx` | `GameShell` | หน้าเล่นเกมย่อยประจำบทเรียน โหลดปลั๊กอินเกมย่อย G1-G5 มาแสดง | ต้องทำการชมวิดีโอบทนั้นจบเรียบร้อยแล้วในเซสชันนี้ |
-| `/lessons/:id/score` | `app/lessons/[id]/score/page.tsx` | `GameScorePage` | ⚠️ ไม่มีจุดไหนพามาแล้ว (เหลือไว้รองรับลิงก์เก่า) — คะแนนเกมเพื่อการเรียนรู้แสดงเป็น popup `LearningScorePopup` ทับหน้าเกมแทน; เดิมเป็นหน้าคะแนนหลังจบเกม (ใช้ร่วมกันทุกเกม) แสดงดาวที่ได้ ปุ่ม "ต่อไป" พาไปปลายทางจริงจาก query `next` — โหมด manual ไป `/lessons` ตรงๆ (ไม่มีหน้าสรุปคั่นแล้ว), โหมด flow ไปคลิป/เกมบทถัดไปหรือแบบทดสอบหลังเรียนต่อ | ต้องเล่นเกมในบทเรียนนั้นผ่านเงื่อนไขชนะแล้ว |
-| `/posttest` | `app/posttest/page.tsx` | `PosttestScreen` | หน้าทำแบบทดสอบวัดความรู้หลังเรียนเพื่อประเมินผลการเรียนรู้ | ต้องเก็บดาวสะสมครบถ้วนทุกบทเรียนก่อน |
-| `/certificate` | `app/certificate/page.tsx` | `CertificateScreen` | หน้ารับใบประกาศเกียรติคุณแบบใส่ชื่อเล่น ดาวน์โหลดรูปภาพ และแชร์เข้ากลุ่ม LINE | ต้องทำการทำข้อสอบ Post-test เสร็จสิ้นเรียบร้อยแล้ว |
-| `/lessons/:id/leaderboard` | `app/lessons/[id]/leaderboard/page.tsx` | `LessonLeaderboardPage` | หน้ากรอกชื่อครั้งแรกและกระดานคะแนนของเกมที่ระบุใน route | ต้องมี session และใช้ lesson/game ID ที่รองรับ; ฝั่ง client ตรวจ local player profile เพื่อเลือก state กรอกชื่อหรือแสดงอันดับ |
+| `/` | `app/page.tsx` | `LandingWelcome` | หน้าแรกสุด ทักทายต้อนรับ รองรับ `/?code=research` (เข้าโหมดวิจัย) และ `?staff=1` (เมนูเจ้าหน้าที่) | ไม่มี (สาธารณะ) |
+| `/consent` | `app/consent/page.tsx` | `OnboardingConsent` | หน้าลงทะเบียนขั้นที่ 1: เลือกช่วงอายุ (ถ้ามี session แล้ว redirect ไป `/lessons`) | ต้องยังไม่มี `naplab_ml_session` |
+| `/consent/location` | `app/consent/location/page.tsx` | `ConsentLocationPage` | หน้าลงทะเบียนขั้นที่ 2: เลือกจังหวัด/อำเภอ/ตำบล และกดยินยอมนโยบายข้อมูล (PDPA) | ต้องผ่านขั้นที่ 1 (`/consent`) และยังไม่มี `naplab_ml_session` |
+| `/pretest` | `app/pretest/page.tsx` | `PretestScreen` | หน้าทำแบบทดสอบวัดความรู้ก่อนเรียน (โหมดปกติ; โหมดวิจัย redirect ไป `/self-assessment/pre`) | ต้องผ่าน Onboarding แล้ว |
+| `/lessons` | `app/lessons/page.tsx` | `LessonSelector` | หน้าเลือกบทเรียน/หมวดหมู่ แสดงเส้นทางและสถานะความคืบหน้า (ดาว) | ต้องผ่าน Onboarding (และ Pre-test ถ้าเป็นกลุ่มทดสอบ) |
+| `/lessons/:id/section` | `app/lessons/[id]/section/page.tsx` | `LessonSectionPage` | หน้าแสดงส่วนย่อย/รายละเอียดของบทเรียนที่เลือก | ต้องผ่าน Onboarding |
+| `/lessons/:id/video` | `app/lessons/[id]/video/page.tsx` | `VideoPlayer` | หน้าจอเครื่องเล่นคลิปวิดีโอแนวตั้ง (9:16) ดักจับสถานะดูวิดีโอจบ | ต้องผ่าน Onboarding และเรียนบทเรียนก่อนหน้าตามลำดับ |
+| `/lessons/:id/game` | `app/lessons/[id]/game/page.tsx` | `GameShell` | หน้าเล่นเกมย่อยประจำบทเรียน โหลดมินิเกม G1–G20K มาแสดง | ต้องชมวิดีโอบทนั้นจบแล้วในเซสชันนี้ (หรือเข้าผ่านโหมดอิสระ) |
+| `/lessons/:id/leaderboard` | `app/lessons/[id]/leaderboard/page.tsx` | `LessonLeaderboardPage` | หน้ากรอกชื่อ (`?step=save`) และกระดานคะแนนของเกม (`?view=browse` สำหรับดูอันดับจากเมนู) | ต้องมี session และใช้ lesson/game ID ที่รองรับ |
+| `/lessons/:id/score` | `app/lessons/[id]/score/page.tsx` | `GameScorePage` | ⚠️ คงไว้รองรับลิงก์เก่า — คะแนนเกมเพื่อการเรียนรู้แสดงเป็น popup `LearningScorePopup` ทับหน้าเกมแทน | ต้องเล่นเกมในบทเรียนนั้นผ่านเงื่อนไขชนะแล้ว |
+| `/lessons/complete` | `app/lessons/complete/page.tsx` | `LessonsCompletePage` | หน้าชื่นชม/สรุปเมื่อเรียนครบทุกบทเรียนในโหมด Flow | ต้องผ่าน Onboarding |
+| `/posttest` | `app/posttest/page.tsx` | `PosttestScreen` | หน้าทำแบบทดสอบวัดความรู้หลังเรียน (โหมดปกติ; โหมดวิจัย redirect ไป `/lessons`) | ต้องผ่าน Onboarding และเก็บดาวครบตามเกณฑ์ |
+| `/certificate` | `app/certificate/page.tsx` | `CertificateScreen` | หน้ารับใบประกาศเกียรติคุณแบบใส่ชื่อเล่น ดาวน์โหลดรูปภาพ และแชร์เข้ากลุ่ม LINE | ต้องผ่าน Onboarding (และ Post-test ถ้าเป็นกลุ่มทดสอบ) |
+| `/self-assessment/:phase` | `app/self-assessment/[phase]/page.tsx` | `SelfAssessmentIntroPage` | หน้าเริ่มแบบประเมินตนเองก่อน/หลังเรียน (`phase` = `pre` \| `post`) ในโหมดวิจัย | ต้องผ่าน Onboarding |
+| `/self-assessment/:phase/questions` | `app/self-assessment/[phase]/questions/page.tsx` | `SelfAssessmentQuestionsPage` | หน้าตอบคำถามแบบประเมินตนเอง (ส่งผ่าน `selfAssessmentService.submit()`) | ต้องผ่าน Onboarding |
+| `/self-assessment/:phase/complete` | `app/self-assessment/[phase]/complete/page.tsx` | `SelfAssessmentCompletePage` | หน้าสรุปเมื่อส่งแบบประเมินตนเองเสร็จสิ้น | ต้องผ่าน Onboarding |
 | `/facilitator` | `app/facilitator/page.tsx` | `FacilitatorHub` | หน้าเริ่มต้นของผู้ช่วยสอน/ผู้นำกิจกรรม แสดงรายการและข้อมูลพื้นที่เบื้องต้น | ไม่มี (สาธารณะ) |
 | `/facilitator/:id` | `app/facilitator/[id]/page.tsx` | `FacilitatorView` | โหมดฉายจอใหญ่สำหรับนำกิจกรรม แสดงวิดีโอขนาดใหญ่ คอนสคริปต์พูดประกอบ และโหมดตอบกลุ่ม | ไม่มี (สาธารณะ) |
-| `/dev/games` | `app/dev/games/page.tsx` | `DevGameHubPage` | หน้ารวมเกมสำหรับทดสอบ (QA Internal Tool) เข้าเล่นเกมย่อย G1–G13 ได้ทันทีโดยข้ามขั้นตอน Consent/Pretest ไม่บันทึกข้อมูลลงระบบจริง | Dev/Staging เท่านั้น หรือเปิด Dynamic Runtime Env `ENABLE_DEV_HUB=true` ใน Docker/Portainer Container |
+| `/admin` | `app/admin/page.tsx` | `AdminDashboardPage` | หน้าหลักผู้ดูแลระบบ (ดู [12-data-export-page.md](./12-data-export-page.md)) | Supabase Auth (ตอบ 404 หากไม่ได้ตั้งค่า env ครบ) |
+| `/admin/login` | `app/admin/login/page.tsx` | `AdminLoginPage` | หน้าล็อกอินเข้าใช้งาน `/admin` ผ่าน Supabase Auth | สาธารณะ (ตอบ 404 หากไม่ได้ตั้งค่า env ครบ) |
+| `/admin/data-export` | `app/admin/data-export/page.tsx` | `AdminDataExportPage` | หน้า Export ข้อมูลสถิติและ Action Logs สำหรับนักวิจัย/ผู้ดูแล | Supabase Auth |
+| `/dev/games` | `app/dev/games/page.tsx` | `DevGameHubPage` | หน้ารวมเกมสำหรับทดสอบ (QA Internal Tool) เข้าเล่นเกมย่อยได้ทันทีโดยข้าม Consent/Pretest และไม่บันทึกข้อมูลลงระบบจริง | Dev/Staging หรือตั้ง `ENABLE_DEV_HUB=true` |
+
+### 1.1 API Routes (`src/app/api/**`)
+
+| กลุ่ม | Endpoint | หน้าที่หลัก |
+|:---|:---|:---|
+| **Session & Tracking** | `/api/sessions`, `/api/page-views`, `/api/action-logs`, `/api/lesson-progress`, `/api/staff/unlock` | สร้าง/อัปเดต session ผู้เรียน, บันทึก page view, action log, ความคืบหน้าบทเรียน และปลดล็อกเมนูเจ้าหน้าที่ |
+| **Games & Quiz** | `/api/game-results`, `/api/leaderboard`, `/api/leaderboard/games`, `/api/quiz-questions`, `/api/quiz-attempts`, `/api/quiz-answers`, `/api/self-assessment` | บันทึกผลเกม/กระดานคะแนน, ดึงคำถาม/บันทึกคำตอบแบบทดสอบ และรับข้อมูลแบบประเมินก่อน/หลังเรียน |
+| **Admin & Export** | `/api/admin/export`, `/api/analytics/export` | Export ข้อมูลสำหรับหน้า `/admin/data-export` และ API ภายนอก (`Authorization: Bearer <ANALYTICS_EXPORT_KEY>`) |
+
+### 1.2 ตัวอย่างหน้าจอหลัก (Captured Screenshots)
+
+ภาพหน้าจอจากการรันทดสอบ local บน Docker (`http://localhost:8080`, `docker-compose.dev.yml`):
+
+#### `/` — Landing (`home.png`)
+![Landing Page](./images/routes/home.png)
+
+#### `/consent` — ลงทะเบียนขั้นที่ 1 (`consent.png`)
+![Consent Page](./images/routes/consent.png)
+
+#### `/lessons` — เลือกบทเรียน (`lessons.png`)
+![Lessons Page](./images/routes/lessons.png)
+
+#### `/lessons/complete` — เรียนครบทุกบท (`lessons-complete.png`)
+![Lessons Complete Page](./images/routes/lessons-complete.png)
+
+#### `/pretest` — แบบทดสอบก่อนเรียน (`pretest.png`)
+![Pretest Page](./images/routes/pretest.png)
+
+#### `/self-assessment/pre` — แบบประเมินโหมดวิจัย (`self-assessment-pre.png`)
+![Self Assessment Pre Page](./images/routes/self-assessment-pre.png)
+
+#### `/facilitator` — โหมดผู้นำกิจกรรม (`facilitator.png`)
+![Facilitator Page](./images/routes/facilitator.png)
+
+#### `/dev/games` — Dev Game Hub (`dev-games.png`)
+![Dev Game Hub Page](./images/routes/dev-games.png)
+
+#### `/admin/login` — Admin Login (`admin-login.png`)
+![Admin Login Page](./images/routes/admin-login.png)
 
 ---
 
@@ -251,7 +299,7 @@ Dev Game Hub ใช้ระบบ **mock** เพื่อแยกขาดจ
 
 ## 6. Leaderboard Flow (เส้นทางกระดานคะแนนแบบไม่มีบัญชี)
 
-> **Route:** `/lessons/[id]/leaderboard` — ดู [US-CF-50](../agile/user-stories/US-CF-50.md)
+> **Route:** `/lessons/[id]/leaderboard` — ดู [US-CF-50](../agile/user-stories/archives/US-CF-50.md)
 
 1. **จบเกมสนุก (G13, G18–G20K):** กด "จบเกม" บนหน้าผลของเกม → เก็บ pending score ใน `sessionStorage` แล้วขึ้น popup "ต้องการเก็บคะแนนหรือไม่?" บนหน้าเกม (`SaveScorePopup`, Figma `3157:15321`) — ปิด popup เองไม่ได้ ต้องเลือก
    - **"ไม่"** → ล้าง pending score แล้วข้ามกระดานคะแนน ไปที่เดียวกับปุ่ม "กดเพื่อเสร็จสิ้น" บนกระดาน: โหมดอิสระ → `/lessons` (หน้าหมวดหมู่), Flow (G13) → `/lessons/complete` — log `leaderboard_save_declined` (2026-11-03: เดิมไป `/lessons/<id>/leaderboard?skipped=1`)

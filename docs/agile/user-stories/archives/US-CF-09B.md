@@ -2,7 +2,7 @@
 
 **Status:** 🟢 Done (code) 2026-08-03 — แยก `scenario.title` ที่ ": " เป็น 2 บรรทัด (ป้ายลำดับ / ชื่อเรื่อง) ในหน้าแสดงโจทย์ของ G6; `tsc` ผ่าน (แนะนำ browser QA)
 *(หมายเหตุ: โค้ดส่วนนี้ยังอยู่ครบแต่หน้าจอถูกปิดชั่วคราวด้วย flag `SHOW_SCENARIO_INTRO = false` จาก US-CF-26)*
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** S
@@ -57,6 +57,6 @@
 
 - จอเดียวกัน (font size): [US-CF-09](./US-CF-09.md)
 - G6 remake: [US-GAME-06-R1](./US-GAME-06-R1.md)
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)
 </content>

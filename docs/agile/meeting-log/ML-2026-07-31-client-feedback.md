@@ -2,7 +2,7 @@
 
 **วันที่:** 2026-07-31  
 **ประเภท:** รับฟังผลตอบรับจากลูกค้า  
-**สถานะ:** 🟡 กำลังดำเนินการ — เสร็จโค้ด 6/15 ข้อ (#1, 2, 3, 4, 6, 7) รอ browser QA; ที่เหลือรอทำ | task ต่อยอด: [US-CF-01B](../user-stories/US-CF-01B.md) (menu drawer), [US-CF-09B](../user-stories/US-CF-09B.md) (หัวข้อ G6 2 บรรทัด)
+**สถานะ:** 🟡 กำลังดำเนินการ — เสร็จโค้ด 6/15 ข้อ (#1, 2, 3, 4, 6, 7) รอ browser QA; ที่เหลือรอทำ | task ต่อยอด: [US-CF-01B](../user-stories/archives/US-CF-01B.md) (menu drawer), [US-CF-09B](../user-stories/archives/US-CF-09B.md) (หัวข้อ G6 2 บรรทัด)
 
 ---
 
@@ -262,11 +262,11 @@ Assets ไอศกรีมและโคนใน G13 มีขนาดเ�
 | เอกสาร                                                             | ความเกี่ยวข้อง                                              |
 | ------------------------------------------------------------------ | ----------------------------------------------------------- |
 | [FB-2026-07-31-playtest.md](../feedback/FB-2026-07-31-playtest.md) | ผลตอบรับจากการทดสอบภายในวันเดียวกัน — ซ้อนทับกับข้อ #7, #10 |
-| [US-FLOW-01](../user-stories/US-FLOW-01.md)                        | นิยาม flow โดยรวม — ส่งผลต่อข้อ #6, #7                      |
-| [US-VIDEO-01](../user-stories/US-VIDEO-01.md)                      | การรื้อหน้าวิดีโอ — ส่งผลต่อข้อ #5, #7                      |
-| [US-GAME-01-R1](../user-stories/US-GAME-01-R1.md)                  | การรื้อ G1 — ส่งผลต่อข้อ #8                                 |
-| [US-GAME-06-R1](../user-stories/US-GAME-06-R1.md)                  | การรื้อ G6 — ส่งผลต่อข้อ #9, #10, #11, #12                  |
-| [US-GAME-13-R2](../user-stories/US-GAME-13-R2.md)                  | การ remake G13 — ส่งผลต่อข้อ #13, #14, #15                  |
+| [US-FLOW-01](../user-stories/archives/US-FLOW-01.md)                        | นิยาม flow โดยรวม — ส่งผลต่อข้อ #6, #7                      |
+| [US-VIDEO-01](../user-stories/archives/US-VIDEO-01.md)                      | การรื้อหน้าวิดีโอ — ส่งผลต่อข้อ #5, #7                      |
+| [US-GAME-01-R1](../user-stories/archives/US-GAME-01-R1.md)                  | การรื้อ G1 — ส่งผลต่อข้อ #8                                 |
+| [US-GAME-06-R1](../user-stories/archives/US-GAME-06-R1.md)                  | การรื้อ G6 — ส่งผลต่อข้อ #9, #10, #11, #12                  |
+| [US-GAME-13-R2](../user-stories/archives/US-GAME-13-R2.md)                  | การ remake G13 — ส่งผลต่อข้อ #13, #14, #15                  |
 | [Sprint 08](../sprint-backlog/sprint-08.md)                        | Sprint ปัจจุบัน — บริบทของทุก item ที่กำลังดำเนินการ        |
 
 

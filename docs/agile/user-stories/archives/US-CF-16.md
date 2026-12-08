@@ -2,7 +2,7 @@
 
 **Status:** 🟢 Done
 *(หมายเหตุ: โค้ดส่วนนี้ยังอยู่ครบแต่หน้าจอถูกปิดชั่วคราวด้วย flag `SHOW_SCENARIO_INTRO = false` จาก US-CF-26)*
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** Antigravity
 **Priority:** Medium
 **Estimate:** S
@@ -58,4 +58,4 @@
 
 - เกี่ยวข้อง (2 บรรทัด intro): [US-CF-09B](./US-CF-09B.md)
 - G6 remake: [US-GAME-06-R1](./US-GAME-06-R1.md)
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)

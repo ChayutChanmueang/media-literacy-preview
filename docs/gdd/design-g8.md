@@ -25,33 +25,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มด่าน] --> Show[แสดงแถวแพถัดไป: แพปลอดภัย 1 ใบ + แพมิจฉาชีพ]
-    Show --> Inspect[ผู้เล่นแตะแพเพื่อขยายอ่านข้อความเต็ม]
-    Inspect --> Decide{ยืนยันกระโดดไปแพนี้?}
-    Decide -- ดูแพอื่นก่อน --> Inspect
-    Decide -- กระโดด --> Check{แพที่เลือกปลอดภัยไหม?}
+![G8 · Core gameplay loop](./diagrams/g8-core-loop.png)
 
-    Check -- ปลอดภัย --> Land[ลงแพสำเร็จ + เสียงชื่นชม + นับสะสม 1 แพ]
-    Land --> Bonus{ครบ 5 แพติดต่อกัน?}
-    Bonus -- ครบ --> Ring[ได้ห่วงยางเพิ่ม 1 อัตโนมัติ สูงสุด 5]
-    Bonus -- ยังไม่ครบ --> Next
-    Ring --> Next{ถึงฝั่ง/จบด่าน?}
-
-    Check -- แพมิจฉาชีพ --> Splash[ตกน้ำเบาๆ ห่วงยางพยุงตัวขึ้นทันที ใช้ห่วงยาง 1]
-    Splash --> Advice[การ์ดเฉลย: ตีกรอบจุดสังเกต Red Flags + คำแนะนำนุ่มนวล]
-    Advice --> RingCheck{ห่วงยางเหลือไหม?}
-    RingCheck -- เหลือ --> Show
-    RingCheck -- หมด --> Rescue[เรือกู้ภัยมารับ พักที่ศาลาริมน้ำ สรุปจุดสังเกต แล้วเติมห่วงยาง 3]
-    Rescue --> Show
-
-    Next -- ยังไม่จบ --> Show
-    Next -- จบด่าน --> LevelEnd[ถึงท่าน้ำ ธงเชียร์ + สรุปข้อคิดประจำด่าน]
-    LevelEnd --> AllDone{ครบ 5 ด่าน?}
-    AllDone -- ยัง --> Start
-    AllDone -- ครบ --> Complete[หน้าสรุปรางวัลเชิงบวก + ส่งดาวให้ GameShell]
-```
+📊 แก้ไขใน draw.io: [g8-core-loop.drawio](./diagrams/g8-core-loop.drawio) · [PNG](./diagrams/g8-core-loop.png)
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Version:** 1.4 | **Last Updated:** 2026-07-31 | **Owner:** NAPLAB Dev Team
 
-> ⚠️ **สถานะการ implement จริง (ตรวจสอบ 2026-08-14):** เอกสารนี้บางส่วนอธิบาย Supabase BaaS แบบเต็ม (Auth / Realtime) แต่โค้ดจริง **ต่อ Postgres ตรงผ่าน `pg` Pool** (`src/lib/database.ts`) — **ไม่ได้ใช้ Supabase Auth, ไม่มี RLS** (schema ถอด RLS ออก ดู `docs/supabase-schema.sql`), **ยังไม่ใช้ Realtime**, และ **Supabase Storage ยังไม่ได้ต่อ** (ใบประกาศปัจจุบันแชร์เป็นลิงก์ข้อความ LINE ไม่ได้อัปโหลดรูป) ถ้าจะใช้ตามภาพนี้ต้อง implement เพิ่ม — ดู [US-DOC-01](../agile/user-stories/US-DOC-01.md), [US-SEC-01](../agile/user-stories/US-SEC-01.md)
+> ⚠️ **สถานะการ implement (2026-12-04):** โปรเซสเว็บเรียก Supabase API ทาง HTTPS ด้วย service role (`src/lib/dataApi.ts`) ไม่เปิด `pg` Pool แล้ว รายละเอียดอยู่ที่ [13](./13-supabase-api-instead-of-pooler.md) ผู้เล่นยังไม่ล็อกอิน หน้า `/admin` ใช้ Supabase Auth ตารางเปิด RLS แต่ไม่มี policy สคริปต์ผู้ดูแลยังใช้ `DATABASE_URL` ยังไม่ใช้ Realtime และ Supabase Storage (ใบประกาศแชร์เป็นลิงก์ข้อความ LINE) แผนภาพด้านล่างบางส่วนยังเป็นคำอธิบายชุดเดิม — เส้นที่เขียนข้อมูลใช้ API แล้ว ไม่ใช่ `pg` Pool
 
 เอกสารนี้อธิบายสถาปัตยกรรมระบบ (System Architecture) ของแอปพลิเคชันรู้ทันสื่อ Interactive ครอบคลุมการจัดแบ่งส่วนประกอบ การจัดวางระบบ (Deployment) และการไหลของข้อมูลหลัก โดยมีเป้าหมายเพื่อรองรับผู้ใช้ที่เป็นผู้สูงอายุในกลุ่มไลน์ชุมชน มีประสิทธิภาพสูงในพื้นที่ที่สัญญาณอินเทอร์เน็ตจำกัด และปฏิบัติตามหลักความปลอดภัยข้อมูลส่วนบุคคล (PDPA) อย่างเคร่งครัด
 
@@ -50,7 +50,7 @@ flowchart TD
     SPA -->|3. Play Video| YT
     SPA -->|4. Share Links| LN
     SPA -->|5. Call API /api/... or Server Actions| API
-    API -->|6. Query & Update Data via pg Pool| DB
+    API -->|6. Query & Update Data via Supabase API| DB
     SPA -.->|Read/Write State| LS
     SPA -.->|Offline Mode Support| SW
 ```
@@ -80,7 +80,7 @@ flowchart TD
 
 ### 2.3 Backend Service Layer (Postgres / Supabase)
 - **Database (PostgreSQL บน Supabase) — ใช้จริง:** เก็บข้อมูลเชิงสัมพันธ์ (ตาราง `sessions`, `page_views`, `action_logs` ฯลฯ) เข้าถึงผ่าน `pg` Pool ตรง ๆ จาก Route Handlers (`src/lib/database.ts`) ทุก query เป็น parameterized query
-- **Authentication — ยังไม่ implement:** ระบบเป็น no-login/นิรนามผ่าน client-generated session UUID (`progressService`) ไม่ได้ใช้ Supabase Auth และ **API ทุก route ยังไม่มี auth guard** (ดู [US-SEC-01](../agile/user-stories/US-SEC-01.md))
+- **Authentication — ยังไม่ implement:** ระบบเป็น no-login/นิรนามผ่าน client-generated session UUID (`progressService`) ไม่ได้ใช้ Supabase Auth และ **API ทุก route ยังไม่มี auth guard** (ดู [US-SEC-01](../agile/user-stories/archives/US-SEC-01.md))
 - **Storage — ยังไม่ต่อ (แผน):** ตั้งใจใช้เก็บภาพใบประกาศ แต่ปัจจุบัน `CertificateScreen` แชร์เป็นลิงก์ข้อความ LINE ยังไม่ได้ generate/อัปโหลดรูป
 - **Real-time — ยังไม่ใช้ (แผน):** ตั้งใจใช้ซิงก์สถิติ Facilitator Dashboard ในอนาคต
 

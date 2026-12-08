@@ -1,7 +1,7 @@
 # User Story: US-CF-19 - G13: เพิ่มไอศกรีมพิเศษ "ไอติมคู่" ให้คะแนนสองเท่า
 
 **Status:** ✅ Done
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** Dev Team
 **Priority:** Medium
 **Estimate:** M
@@ -42,7 +42,7 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - G13 remake: [US-GAME-13-R2](./US-GAME-13-R2.md)
 - Progressive difficulty: [US-CF-15](./US-CF-15.md)
 - Second spawner: [US-CF-18](./US-CF-18.md)

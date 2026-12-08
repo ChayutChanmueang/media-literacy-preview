@@ -142,7 +142,7 @@ interface PhaseAnswers {
 }
 
 /**
- * Pre/post self-assessment, one row per person. Same rules as scripts/export-self-assessment.cjs:
+ * Pre/post self-assessment, one row per person. Same rules as scripts/export/export-self-assessment.cjs:
  * dev-skip runs left out, first submission per session and phase. A total is given only when every
  * item of the set was answered.
  */

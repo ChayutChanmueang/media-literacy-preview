@@ -1,11 +1,66 @@
 # Documentation Changelog
 
-## [Unreleased]
+## [Unreleased - 2026-12-08]
 
 ### Changed
+- แบบประเมินตนเองก่อน/หลังเรียน (`src/app/self-assessment/[phase]/questions/page.tsx`): ปิดการสุ่มลำดับข้อ แสดงตามลำดับใน `src/data/self-assessment-items.json` — ก่อนเรียน `sa2-01` → `sa2-13`, หลังเรียนต่อท้ายด้วย `sa2-14` → `sa2-17`; ยังส่ง `item_order` / บันทึก `shown_position` เหมือนเดิม (ข้อมูลก่อนหน้านี้ยังเป็นลำดับสุ่ม); อัปเดต [09-research-pre-post-data-collection.md](./software/09-research-pre-post-data-collection.md), [10-research-pre-post-backend.md](./software/10-research-pre-post-backend.md) §6.2 (แถว "บนจอ" + หมายเหตุ `shown_position`), comment `sort_order` ใน `docs/supabase-schema.sql` และ e2e ให้ตรวจลำดับคงที่; ตรวจข้อความ 17 ข้อเทียบแบบสอบถามของทีมวิจัยแล้ว ลำดับตรงทุกข้อ (ต่างเฉพาะ `sa2-07` "ใด ๆ" ที่เว้นวรรคตามหลักราชบัณฑิตฯ — คงไว้)
+
+## [Unreleased - 2026-12-07]
+
+### Added
+- `docs/gdd/diagrams/`: แผนภาพ draw.io + PNG 17 ชุด แทน Mermaid ทั้งหมดใน `docs/gdd/` — system flow ([00-concept](./gdd/00-concept.md)), user journey A/B ([05-user-journey](./gdd/05-user-journey.md)), split-path ([06-quiz-spec](./gdd/06-quiz-spec.md)), core gameplay loop ของ G4–G13 และ [AI Prompt Builder](./gdd/prototype/design-ai-prompt-builder.md), UI/logic layers ของ G12 และ hint system ของ G6; node/edge/label ครบตามต้นฉบับ (journey แสดงคะแนนความรู้สึกต่อขั้นและเน้นขั้นที่คะแนนต่ำสุด)
+- `docs/wiki/deploy-camt/supabase-portainer-overview.drawio`: deployment diagram สำหรับ CAMT Portainer แทนกล่องข้อความ ASCII ใน runbook
+- [supabase-single-entry-setup.md](./wiki/deploy-camt/supabase-single-entry-setup.md): ปรับเป็น runbook จากผล deploy จริงบน CAMT Portainer รวม custom images, no published ports, live probes, volume repair และ pre-cutover gate
+- [supabase-portainer-deployment-plan.md](./implementation_plan/supabase-portainer-deployment-plan.md): แผน 5 หน่วยงานสำหรับนำ Supabase self-hosted ขึ้น CAMT Portainer พร้อม security gate, backup/restore, smoke test, rollback และ dependency ระหว่างแต่ละหน่วย
+- [camt-unified-stack-report.md](./implementation_plan/camt-unified-stack-report.md): รายงานสรุปผลการพัฒนาและทดสอบ CAMT Unified Stack, Full-Stack Docker, `/admin/monitor`, `scripts/staff-admin.mjs`, และผล Smoke Test 10 ผู้ใช้โหมดวิจัย พร้อมภาพ/GIF หลักฐานใน `docs/implementation_plan/evidence/`
+- `scripts/staff-admin.mjs` และ `src/tests/unit/staff-admin-script.test.ts`: เครื่องมือ CLI สำหรับ Portainer Console (จัดการบัญชีเจ้าหน้าที่ `/admin`, ตรวจ/รัน migration DB, สรุปและล้างข้อมูลทดสอบ)
+- `src/app/admin/monitor/page.tsx`, `src/app/api/admin/monitor/route.ts`, `src/components/admin/LiveMonitorDashboard.tsx`, `src/lib/adminMonitor.ts`: หน้าติดตามการใช้งานแบบเรียลไทม์พร้อมกราฟสำหรับเจ้าหน้าที่
+- `docs/wiki/deploy-camt/gitlab-ci-variables.md`: คู่มือตั้งค่า GitLab CI/CD Variables, Portainer Env และ Docker Hub Visibility (`Public` vs `Private`)
+
+### Changed
+- `.gitlab-ci.yml`: pipeline รันเฉพาะ MR ที่เข้า `main` (next-build), การ push เข้า `main` (build + deploy production) และ tag `vX.Y.Z` — `development` และ branch อื่นไม่รัน pipeline แล้ว; ลบ job `docker:dev` / `deploy:dev` (เครื่อง dev ไม่ deploy อัตโนมัติ ให้ redeploy ใน Portainer เอง) และอัปเดต [gitlab-ci-variables.md](./wiki/deploy-camt/gitlab-ci-variables.md)
+- ส่งมอบงาน: ย้าย user stories ทั้งหมดไป [archives/](./agile/user-stories/archives/) (รวม 117 ไฟล์ — `user-stories/` เหลือเฉพาะ `archives/`) โดยไม่แก้ Status ในไฟล์ (คงสถานะจริง ณ วันส่งมอบ เช่น In QA / Planned / Backlog) — ที่ปิดจริงก่อนย้าย: US-CF-48, US-CF-49 (Done, AC ครบ) และ US-GAME-13-R1 (superseded)
+- แก้ลิงก์ที่เกี่ยวกับ user stories ทั่ว `docs/` ให้ชี้ตำแหน่งใหม่ รวมถึงลิงก์ภายใน stories ที่ถูก archive ไว้ก่อนหน้าแต่ไม่เคยปรับ path; `AGENT.md` → `AGENTS.md`; เหลือลิงก์ไปไฟล์ที่ไม่มีอยู่จริง 7 จุด (`sprint-backlog/sprint-08.md` ×6, `src/index.css` ×1)
+- เพิ่มหมายเหตุการส่งมอบใน [index.md](./index.md) และ [01-product-backlog.md](./agile/01-product-backlog.md)
+- ย้าย `_run.ps1`, `_deploy.ps1`, `_deploy.sh` ไป [scripts/dev/](../scripts/README.md) สคริปต์ย้ายไป root ของโปรเจคเองก่อนทำงาน จึงรันจากโฟลเดอร์ใดก็ได้
+- จัด root ของโปรเจค: ย้าย `figma_export/` ไป [figma_export/](./figma_export/) ใต้ `docs/`, เลิก track `test-results/` (ผลรัน Playwright) และเพิ่มใน `.gitignore`, แก้ `CLAUDE.md` ให้ชี้ `AGENTS.md`
+- จัด `scripts/` เป็นโฟลเดอร์ตามหน้าที่ `db/`, `export/`, `analytics/`, `content/` พร้อม [scripts/README.md](../scripts/README.md) แก้ import ในเทสต์, path ในสคริปต์ และคำสั่งในเอกสารปัจจุบันให้ตรง (`staff-admin.mjs` และ `supabase-keygen/` อยู่ที่เดิม)
+- `docker/supabase-selfhost/Dockerfile`: build custom database และ Envoy images ที่รวม SQL/config ภายใน เพื่อลด bind-mount จาก Portainer Git checkout และให้ stack deploy ด้วย compose file เดียวได้
+- `docker/supabase-selfhost/docker-compose.yml`: ใช้ image tags `naplabstudio/media-literacy-supabase-db:0.1.0` และ `naplabstudio/media-literacy-supabase-envoy:0.1.0` แทน relative host files
+- `docker/supabase-selfhost/docker-compose.yml`: เปลี่ยน dependency gate จาก `service_healthy` เป็น `service_started` เพื่อไม่ให้ Portainer rollback ทั้ง stack ก่อนตรวจ log เมื่อ service หนึ่งยัง init อยู่ โดยคง healthchecks และ restart policy ไว้สำหรับการฟื้นตัว
+- `docker/supabase-selfhost/docker-compose.yml`: เพิ่ม startup grace period และ retry 30 ครั้งให้ REST, Auth, Envoy, Postgres Meta และ Studio เช่นกัน หลัง Portainer พิสูจน์ว่า `db` ผ่านแล้วแต่ `rest` ยังถูกตัด unhealthy ภายใน 15 วินาที
+- `docker/supabase-selfhost/docker-compose.yml`: เพิ่ม `start_period: 120s` และ retry 30 ครั้งสำหรับ Postgres healthcheck เพื่อไม่ให้ first-run schema initialization ถูกตัดเป็น unhealthy ก่อนสร้าง service ที่เหลือ
+- นำ credential ของ Portainer ออกจาก `docs/wiki/deploy-camt/info.md` เปลี่ยนไฟล์เป็นคำแนะนำดึงค่าจาก password manager และเพิ่ม `/.signing/` ใน `.gitignore` เพื่อป้องกัน env config ใน clone ใหม่
+- [camt-unified-stack-plan.md](./implementation_plan/camt-unified-stack-plan.md): บันทึกหมายเหตุพฤติกรรม `?staff=1` vs `STAFF_MODE_PIN` เพื่อรอทีมพัฒนายืนยัน flow
+- [supabase-single-entry-setup.md](./wiki/deploy-camt/supabase-single-entry-setup.md) และ `docker/Dockerfile`: แพ็ก `scripts/staff-admin.mjs` เข้า image และอัปเดตวิธีใช้งานผ่าน Portainer Console
 - แบบประเมินตนเองก่อน/หลังเรียน: เปลี่ยนเป็นชุดคำถามใหม่ `sa-v2` (ก่อนเรียน 13 ข้อ) / `sa-v2-post` (หลังเรียน 17 ข้อ) ใน `src/data/self-assessment-items.json` — ปรับถ้อยคำทุกข้อ ("LINE" → "ไลน์", "AI" → "เอไอ" ฯลฯ) เรียงลำดับใหม่ และเพิ่มข้อ 13 (บอกผู้ดูแลกลุ่ม/คนในชุมชน) กับข้อ 17 (แอปใช้งานง่าย, หลังเรียนเท่านั้น); รหัสข้อใหม่ `sa2-01…sa2-17`; ชุด `sa-v1`/`sa-v1-post` แช่แข็งที่ `src/data/self-assessment-items-v1.json` และ server ยังรับเพื่อคิวออฟไลน์เก่า; เพิ่ม seed ใน `docs/supabase-schema.sql` — **ต้องรัน `scripts/migrate-self-assessment.cjs` ก่อน deploy**; ตารางเทียบข้อเก่า↔ใหม่ใน `docs/software/10-research-pre-post-backend.md` §6.2
 - G6 แชทจำลอง LINE (`src/components/G6LineSimulation.jsx`): ลิงก์ท้ายการ์ดเฉลยเปลี่ยนจากโทรออก (`tel:`) เป็นเปิดเว็บไซต์ทางการในแท็บใหม่ — ตำรวจไซเบอร์ → https://www.thaipoliceonline.go.th/, อย. → https://www.fda.moph.go.th/; เบอร์สายด่วน (1441 / 1556) ยังแสดงในข้อความลิงก์; event `click_hotline` เพิ่ม field `url`; อัปเดต `docs/gdd/design-g6.md` ให้ตรง
 - คลิปบทเรียน (`src/data/videos.json`): เปลี่ยนคลิป topic-1 เป็น `5w2QZZtBC8s`, topic-6 เป็น `6SajSQA-1Vo` (คลิปเดิมถูกปิดสาธารณะ), topic-3 ใช้ลิงก์ Shorts ของคลิปเดิม `sQbYRUQKJKI`
+
+## [0.31.2] - 2026-12-07 (Docs Update)
+
+### Changed
+- [04 — Application Flow & Routing](./software/04-application-flow.md) (v1.7): อัปเดตตาราง Route Catalog ให้ครบทุกเส้นทางใน `src/app/` (`/consent/location`, `/lessons/[id]/section`, `/lessons/complete`, `/self-assessment/[phase]/*`, `/admin/*`), เพิ่มตาราง API Routes (`src/app/api/**`) และแนบภาพตัวอย่างหน้าจอแต่ละเส้นทาง (`docs/software/images/routes/*.png`) จากการทดสอบรันบน Docker
+
+## [0.31.2] - 2026-12-04
+
+### Changed
+- `.env.example` ระบุเฉพาะตัวแปรที่เว็บต้องมี (URL, anon key, service role, `APP_MODE`) และคอมเมนต์ `DATABASE_URL` ไว้ เพราะโปรเซสเว็บไม่เปิดสาย Postgres แล้ว สายนี้เหลือให้สคริปต์ผู้ดูแล
+- [13](./software/13-supabase-api-instead-of-pooler.md): บันทึกผลตรวจโฮสต์ `ml-research-app` — เขียนตารางได้เมื่อ `PGRST_JWT_SECRET` ของ container `rest` เป็น `JWT_SECRET` ชุดเดียวกับที่เซ็น anon key และ service role key ฟังก์ชัน RPC ทั้งหกยังไม่ได้ติดตั้ง
+
+**Bump rationale:** ปรับตัวอย่าง env และสถานะเอกสารให้ตรงกับผลตรวจบนโฮสต์จริง ไม่เปลี่ยนพฤติกรรมที่ผู้เล่นเรียก — อัปเดต PATCH จาก `0.31.1` เป็น `0.31.2` ตามที่ผู้ใช้กำหนด
+
+## [0.31.1] - 2026-12-04
+
+### Changed
+- เซิร์ฟเวอร์เว็บเลิกเปิดสาย Postgres (`DATABASE_URL`) แล้วเรียก Supabase API ทาง HTTPS ด้วย service role key ตาม [13](./software/13-supabase-api-instead-of-pooler.md) — ต้องรัน `scripts/migrate-supabase-api.cjs` บนฐานข้อมูลก่อน หน้า `/admin` เปิดเมื่อมี URL, anon key และ service role key
+- อาร์กิวเมนต์ของฟังก์ชันทั้งหกชื่อ `req` ไม่ใช่ `payload` เพราะคอลัมน์ `action_logs.payload` จะบังอาร์กิวเมนต์ในฟังก์ชันภาษา SQL ทำให้ตัวกรองสถิติไม่ทำงาน
+
+### Added
+- [13 — เลิกต่อ Pooler แล้วใช้ Supabase API](./software/13-supabase-api-instead-of-pooler.md): รายการ route ที่ย้าย และฟังก์ชันในฐานข้อมูลที่เว็บเรียกผ่าน API
+- เทสต์ `src/tests/unit/supabase-api.test.ts` เรียกฟังก์ชันความคืบหน้าบทเรียน กระดานคะแนน สถิติ action log และตัวเลขหน้า export บน PGlite
+
+**Bump rationale:** เปลี่ยนทางที่เซิร์ฟเวอร์เขียนข้อมูล จากสาย pooler มาเป็น Supabase API รูปแบบ JSON ที่ผู้เล่นเรียกไม่เปลี่ยน — อัปเดต PATCH จาก `0.31.0` เป็น `0.31.1` ตามที่ผู้ใช้กำหนด
 
 ## [0.31.0] - 2026-12-04
 
@@ -141,12 +196,12 @@
 ## [0.29.1] - 2026-11-13
 
 ### Added
-- ไอเดีย [US-CF-50-R1](./agile/user-stories/US-CF-50-R1.md) ใน Product Backlog (Nice to Have): ตรวจชื่อซ้ำตอนลงทะเบียนชื่อครั้งแรกบนกระดานคะแนน ผ่านคำขอส่งคะแนนเดิม — บันทึกทางเลือก (ตรวจใน `POST /api/game-results` / ตาราง `players`) และประเด็นที่ต้องตัดสินใจ รอปรึกษา backend dev
+- ไอเดีย [US-CF-50-R1](./agile/user-stories/archives/US-CF-50-R1.md) ใน Product Backlog (Nice to Have): ตรวจชื่อซ้ำตอนลงทะเบียนชื่อครั้งแรกบนกระดานคะแนน ผ่านคำขอส่งคะแนนเดิม — บันทึกทางเลือก (ตรวจใน `POST /api/game-results` / ตาราง `players`) และประเด็นที่ต้องตัดสินใจ รอปรึกษา backend dev
 
 ### Changed
 - G20 / G20K ผักบุ้งลอยฟ้า: ผักต้นถัดไปถูกโยนขึ้นมาจากใต้จอแล้วตกลงกระทะ (~1 วินาที, ระหว่างนี้ยังลากโยนไม่ได้) แทนการโผล่ในกระทะทันที — ถ้าโยนพลาด ผักโยนกลับขึ้นมาจากตำแหน่งที่ตกหายไปใต้จอ ถ้าลงถ้วย ต้นใหม่โยนขึ้นมาจากตำแหน่งสุ่มตามขอบล่าง (ฟิสิกส์อยู่ที่ `src/lib/g20PanToss.ts`); ช่วงฝึกเล่นและต้นสุดท้ายของรอบยังกลับกระทะทันทีเหมือนเดิม
 - G13 ต่อไอติม: จบการฝึกเล่นแล้วสกู๊ปฝึกยังอยู่บนโคน (ไม่ถูกเด้งทิ้ง) และกด "เล่นอีกรอบ" จะเริ่มด้วยสกู๊ปแถม 1 ลูกบนโคน — สกู๊ปแถมนี้**ไม่นับเป็นคะแนน** (ความสูงเริ่มที่ 0 ชั้น, ความยาก/ตัวปล่อยที่ 2 คิดจากคะแนน) ถ้าโดนระเบิดจนสกู๊ปแถมหลุดก็หายไปเลย ไม่เพิ่มให้ใหม่; log `game_start` มี `free_scoops`
-- เกมสนุกทุกเกม (G13, G18–G20K): กด "ใช่" ที่ "เก็บคะแนนไหม?" แล้วถ้าเครื่องมีโปรไฟล์ผู้เล่นอยู่แล้ว ข้าม popup กรอกชื่อไปกระดานคะแนนทันที (คะแนนบันทึกใต้ชื่อเดิม) — ถามชื่อเฉพาะตอนยังไม่มีโปรไฟล์ (เก็บคะแนนครั้งแรก / ล้างข้อมูลเบราว์เซอร์) ตาม [US-CF-50](./agile/user-stories/US-CF-50.md); หน้า `?step=save` เดิมทำแบบเดียวกัน
+- เกมสนุกทุกเกม (G13, G18–G20K): กด "ใช่" ที่ "เก็บคะแนนไหม?" แล้วถ้าเครื่องมีโปรไฟล์ผู้เล่นอยู่แล้ว ข้าม popup กรอกชื่อไปกระดานคะแนนทันที (คะแนนบันทึกใต้ชื่อเดิม) — ถามชื่อเฉพาะตอนยังไม่มีโปรไฟล์ (เก็บคะแนนครั้งแรก / ล้างข้อมูลเบราว์เซอร์) ตาม [US-CF-50](./agile/user-stories/archives/US-CF-50.md); หน้า `?step=save` เดิมทำแบบเดียวกัน
 - โหมดอิสระ › เกมสนุก: ซ่อน G20 รุ่นมีลูกศรเล็งชั่วคราว และใช้ G20K (เล็งด้วยจุดวิถีโยน ไม่มีลูกศรแรงโยน, lesson id `g20k`, log เป็น `game_id: "G20K"`) เป็นรุ่นหลักของ **"ผักบุ้งลอยฟ้า"** โดยถอดคำว่า `(ทดลอง)` ออกจากปุ่มเลือกเกมและหน้าแนะนำเกม (`GameIntro`) — กระดานคะแนนยังใช้ร่วมกับ `G20` เหมือนเดิม และ G20 เดิมยังเปิดทดสอบได้จาก `/dev/games`
 
 **Bump rationale:** ปรับพฤติกรรมเกมสนุก (สกู๊ปแถมของ G13, การโยนผักขึ้นกระทะของ G20/G20K, ข้ามการกรอกชื่อเมื่อมีโปรไฟล์แล้ว) โดยไม่เปลี่ยน API/schema จึงอัปเดต PATCH จาก `0.29.0` เป็น `0.29.1` ตามที่ผู้ใช้กำหนด
@@ -305,7 +360,7 @@
 - Backend แบบทดสอบก่อน/หลังเรียน (US-DATA-03 Task-02, 04–09, 15–18): `POST /api/self-assessment` (zod + ตรวจชุดข้อครบ, บันทึก submission + คำตอบ 12 แถวใน transaction เดียว, 201 / 200 duplicate `same_submission`·`phase_already_done` / 400 / 500) และ `GET /api/self-assessment?session_id=` (คืนแค่ `{ pre, post }`); `src/lib/selfAssessmentStore.ts`, `src/lib/sessionRows.ts` (`ensureSessionRow` ใช้ร่วมกับ `/api/action-logs`, `/api/page-views`), `SELF_ASSESSMENT_ITEM_SET` + `findItemSetProblem()`; ฝั่ง client `apiClient.saveSelfAssessment()` / `getSelfAssessmentStatus()` / `ApiHttpError` และ `selfAssessmentService` (คิว `naplab_ml_sa_pending` localStorage + cookie ไม่ทิ้งข้อมูล, sync อัตโนมัติ, `hasCompleted()`); สคริปต์ `migrate-self-assessment.cjs`, `backfill-self-assessment.cjs` (dry run / `--apply`), `export-self-assessment.cjs` (long / wide / items); unit test 28 เคสบน schema จริงด้วย PGlite (เพิ่ม devDependency `@electric-sql/pglite`)
 - เอกสาร [`docs/software/10-research-pre-post-backend.md`](./software/10-research-pre-post-backend.md): design ของ backend ข้างบน (สัญญา API, กติกาคิว, สคริปต์, สถานะ deploy, วิธีเปลี่ยนชุดคำถาม, test) + คู่มือต่องาน frontend ทีละไฟล์ (AppLayout, หน้าคำถาม, guard ทำครั้งเดียว, ตัดเส้นทาง `/pretest`, E2E); ลิงก์จาก `docs/index.md` และ `AGENT.md`
 - เอกสารสเปก [`docs/software/09-research-pre-post-data-collection.md`](./software/09-research-pre-post-data-collection.md): การเก็บข้อมูลแบบทดสอบก่อน/หลังเรียน (self-assessment) ในโหมดวิจัย — สภาพปัจจุบัน (คำตอบอยู่แค่ใน progress ของเครื่อง + `action_logs`) และข้อจำกัด, ตารางใหม่ `self_assessment_submissions` + view วิเคราะห์, `POST /api/self-assessment` (ใช้ pattern `attempt_uuid`/zod จาก `game-results`), คิวส่งใหม่ใน `progressService` ที่ไม่ทิ้งข้อมูล, สคริปต์ backfill/export, ความเสี่ยงการจับคู่ pre↔post และ checklist งาน — บันทึกคำตัดสินของทีม (2026-10-28): ซ่อนปุ่ม reset ในโหมดวิจัย, โหมดวิจัยใช้เฉพาะแบบ Likert (ตัดเส้นทาง `/pretest` และ guard `isTestingGroup` ใน `proxy.ts`), pre-test และ post-test ทำได้อย่างละครั้งเดียวต่อ session (guard ฝั่ง client + partial unique index `(session_id, phase)`) และเพิ่มหัวข้อ 5.4 กติกาผูกคำตอบกับรหัสข้อเมื่อสลับลำดับ
-- User Story [`US-DATA-03`](./agile/user-stories/US-DATA-03.md): เก็บผลแบบทดสอบก่อน/หลังเรียน (โหมดวิจัย) ขึ้นฐานข้อมูล — แตกงานจากสเปก 09 เป็น Task-DATA03-00…20 (เรื่องที่ต้องตัดสินก่อนเริ่ม, DB, server, client, สคริปต์, test, เอกสาร) รวมข้อแก้ DDL จากการตรวจ DB self-host 2026-10-28 (view ต้อง `security_invoker` + REVOKE เพราะ default privilege ให้ anon, FK `ON DELETE RESTRICT`, CHECK `answers`/`item_order`) และความต่างระหว่าง `supabase-schema.sql` กับ DB จริง; ลิงก์จาก Product Backlog (Should Have), Sprint 06 และสเปก 09 ข้อ 10
+- User Story [`US-DATA-03`](./agile/user-stories/archives/US-DATA-03.md): เก็บผลแบบทดสอบก่อน/หลังเรียน (โหมดวิจัย) ขึ้นฐานข้อมูล — แตกงานจากสเปก 09 เป็น Task-DATA03-00…20 (เรื่องที่ต้องตัดสินก่อนเริ่ม, DB, server, client, สคริปต์, test, เอกสาร) รวมข้อแก้ DDL จากการตรวจ DB self-host 2026-10-28 (view ต้อง `security_invoker` + REVOKE เพราะ default privilege ให้ anon, FK `ON DELETE RESTRICT`, CHECK `answers`/`item_order`) และความต่างระหว่าง `supabase-schema.sql` กับ DB จริง; ลิงก์จาก Product Backlog (Should Have), Sprint 06 และสเปก 09 ข้อ 10
 - `docs/supabase-schema.sql`: schema เก็บผลแบบทดสอบก่อน/หลังเรียน (ออกแบบใหม่ 2026-10-28) — ใช้ `sessions`/`action_logs` เดิม + ตารางใหม่ `self_assessment_item_sets`, `self_assessment_items` (seed `sa-v1` จาก `src/data/self-assessment-items.json`), `self_assessment_submissions`, `self_assessment_answers` (1 แถวต่อข้อ, CHECK 1–5, FK รหัสข้อ/ชุดคำถาม, `shown_position`) และ view `self_assessment_primary` / `self_assessment_scores` / `self_assessment_pairs` (`security_invoker` + REVOKE จาก anon/authenticated)
 
 ### Changed
@@ -333,7 +388,7 @@
 ## [0.23.0] - 2026-10-27
 
 ### Added
-- เอกสารแผน [`docs/implementation_plan/fun-game-viewport-scaling-plan.md`](./implementation_plan/fun-game-viewport-scaling-plan.md): ระบบปรับขนาดเกมสนุก (G13, G18–G20, G20K) ตามพื้นที่จอจริง — วิเคราะห์ขนาด viewport จาก log ภาคสนาม (median มือถือ 384 × 666, ใน LINE สูง 636, กว้าง 320 px 11%), สถานะแต่ละเกม, ทางเลือกที่พิจารณา, ขั้นตอน S0–S6 และไฟล์ที่ต้องแก้
+- เอกสารแผน [`docs/implementation_plan/archives/fun-game-viewport-scaling-plan.md`](./implementation_plan/archives/fun-game-viewport-scaling-plan.md): ระบบปรับขนาดเกมสนุก (G13, G18–G20, G20K) ตามพื้นที่จอจริง — วิเคราะห์ขนาด viewport จาก log ภาคสนาม (median มือถือ 384 × 666, ใน LINE สูง 636, กว้าง 320 px 11%), สถานะแต่ละเกม, ทางเลือกที่พิจารณา, ขั้นตอน S0–S6 และไฟล์ที่ต้องแก้
 - ระบบปรับขนาดเกมสนุกตามจอ (ทำตามแผนข้างบน ทางเลือก C): `src/lib/gameViewport.ts` + `useStageScale` — ตัวคูณ `s = clamp(min(w/388, h/844), 0.6, 1)` จากขนาด root ของเกม (อ้างอิง iPhone 12 Pro, จอใหญ่ไม่ขยาย) ตั้ง `--gp-s`/`--gp-t` แบบต่อเนื่อง, log `game_viewport` ครั้งเดียวต่อการเปิดเกม (ขนาดจอ, dpr, `s`, `text_zoom`) และกล่องค่าดีบักเมื่อเปิดด้วย `?vpdebug=1`
 - Test: `src/tests/unit/gameViewport.test.ts`, `src/tests/e2e/fun-game-viewport.spec.ts` (5 เกม × 5 ขนาดจอจาก log ภาคสนาม)
 
@@ -748,7 +803,7 @@
 - `LeaderboardGame` เพิ่มฟิลด์ `icon` และผูก `/assets/g13-waffle-cone.svg` ให้ G13
 
 ### Documentation
-- เพิ่ม [US-CF-52](./agile/user-stories/US-CF-52.md) และซิงก์ [Application Flow](./software/04-application-flow.md) / [Screen Design](./software/05-screen-design.md)
+- เพิ่ม [US-CF-52](./agile/user-stories/archives/US-CF-52.md) และซิงก์ [Application Flow](./software/04-application-flow.md) / [Screen Design](./software/05-screen-design.md)
 
 **Bump rationale:** เพิ่มฟีเจอร์ใหม่ (เปิด/เลือกดูกระดานคะแนนจากเมนูแบบ browse) จึงอัปเดต MINOR จาก `0.11.8` เป็น `0.12.0`
 
@@ -810,7 +865,7 @@
 - ปุ่ม "ข้ามวิดีโอ" (US-CF-49) ไม่ปรากฏเมื่อตัวเล่นพร้อมแล้วแต่เบราว์เซอร์บล็อก autoplay (เช่น LINE in-app browser) — ผู้เรียนต้องกดเล่นเอง ไม่ใช่กรณีโหลดช้า จึงไม่เสนอข้าม
 
 ### Documentation
-- อัปเดต [US-CF-49](./agile/user-stories/US-CF-49.md) เป็นเวอร์ชันเอกสาร 1.1 ให้ครอบคลุมกรณี autoplay ถูกบล็อก
+- อัปเดต [US-CF-49](./agile/user-stories/archives/US-CF-49.md) เป็นเวอร์ชันเอกสาร 1.1 ให้ครอบคลุมกรณี autoplay ถูกบล็อก
 
 **Bump rationale:** แก้พฤติกรรมปุ่มข้ามวิดีโอโดยไม่เพิ่ม functionality ใหม่ จึงอัปเดต PATCH จาก `0.11.1` เป็น `0.11.2`
 
@@ -822,7 +877,7 @@
 ### Documentation
 - อัปเดต [design-g6](./gdd/design-g6.md) เป็นเวอร์ชันเอกสาร 2.1 ให้หัวแชทตรงกับกติกาใหม่
 - อัปเดต [US-CF-08](./agile/user-stories/archives/US-CF-08.md) เป็นเวอร์ชันเอกสาร 1.2 ให้สอดคล้องกับ header ที่ตัดปุ่มจำลองออก
-- อัปเดต [US-GAME-06-R1](./agile/user-stories/US-GAME-06-R1.md), [Product Backlog](./agile/01-product-backlog.md) และ [Core Mechanics](./gdd/01-mechanics.md) ให้ชี้สเปกหัวแชทและลิงก์ US-CF-08 ที่ถูก archive แล้ว
+- อัปเดต [US-GAME-06-R1](./agile/user-stories/archives/US-GAME-06-R1.md), [Product Backlog](./agile/01-product-backlog.md) และ [Core Mechanics](./gdd/01-mechanics.md) ให้ชี้สเปกหัวแชทและลิงก์ US-CF-08 ที่ถูก archive แล้ว
 
 **Bump rationale:** แก้ UI ที่ทำให้เข้าใจผิดโดยไม่เพิ่ม functionality ใหม่ จึงอัปเดต PATCH จาก `0.11.0` เป็น `0.11.1`
 
@@ -837,7 +892,7 @@
 - หน้ากรอกชื่อย้ายปุ่ม "ไม่เก็บคะแนน" / "เก็บคะแนน" ไปแถบล่างติดจอเช่นกัน
 
 ### Documentation
-- อัปเดต [US-CF-50](./agile/user-stories/US-CF-50.md) เป็นเวอร์ชันเอกสาร 1.4 ให้ครอบคลุมปุ่มล่างติดจอ แคปซูลชื่อ+คะแนน และ toast ชื่อว่าง
+- อัปเดต [US-CF-50](./agile/user-stories/archives/US-CF-50.md) เป็นเวอร์ชันเอกสาร 1.4 ให้ครอบคลุมปุ่มล่างติดจอ แคปซูลชื่อ+คะแนน และ toast ชื่อว่าง
 - อัปเดต [Screen Design](./software/05-screen-design.md) เป็นเวอร์ชันเอกสาร 1.2 ให้ตรงกับ layout ปุ่มล่างติดจอและแคปซูลใต้ชื่อเกม
 
 **Bump rationale:** แคปซูลชื่อ+คะแนน, แถบปุ่มล่างติดจอ และ toast ชื่อว่าง เป็น functionality ใหม่แบบ backward-compatible จึงอัปเดต MINOR จาก `0.10.0` เป็น `0.11.0`
@@ -854,7 +909,7 @@
 - แก้ Leaderboard ลบ pending score เร็วเกินไปเมื่อกด "ไม่เก็บคะแนน" (US-CF-50): หากผู้เล่นเปลี่ยนใจมากรอกชื่อในหน้าเดิม ระบบจะส่งคะแนนไปฐานข้อมูลได้ตามปกติ และจะล้างคะแนนเมื่อออกจาก flow แบบไม่เก็บคะแนนจริง
 
 ### Documentation
-- อัปเดต [US-CF-50](./agile/user-stories/US-CF-50.md) เป็นเวอร์ชันเอกสาร 1.3 พร้อมระบุพฤติกรรม browse-only, popup ยืนยัน และผล Runtime QA ของเส้นทางเปลี่ยนใจเก็บคะแนน
+- อัปเดต [US-CF-50](./agile/user-stories/archives/US-CF-50.md) เป็นเวอร์ชันเอกสาร 1.3 พร้อมระบุพฤติกรรม browse-only, popup ยืนยัน และผล Runtime QA ของเส้นทางเปลี่ยนใจเก็บคะแนน
 - อัปเดต [Screen Design](./software/05-screen-design.md) ให้มี popup ยืนยันในหน้ากรอกชื่อ Leaderboard
 
 ### Validated
@@ -867,7 +922,7 @@
 ## [0.9.0] - 2026-08-17
 
 ### Added
-- เริ่ม implementation [US-CF-50](./agile/user-stories/US-CF-50.md) ระยะ name-entry:
+- เริ่ม implementation [US-CF-50](./agile/user-stories/archives/US-CF-50.md) ระยะ name-entry:
   - เพิ่ม route `/lessons/[id]/leaderboard` ตาม layout draft โดยใช้ธีมและ design tokens เดิม ไม่มี artwork เพิ่ม
   - รองรับกรอกชื่อ 1–30 ตัวอักษร, ปุ่ม "ไม่เก็บคะแนน" แบบ browse-only และปุ่ม "เก็บคะแนน"
   - เพิ่ม local player profile `{ player_uuid, name }`, validation/recovery เมื่อข้อมูลเสีย และล้างพร้อมคำสั่ง reset แอป
@@ -894,11 +949,11 @@
 - ลบปุ่ม "เล่นซ้ำ" ที่ซ้ำซ้อนออกจาก overlay หลังวิดีโอจบ (US-CF-47) เหลือปุ่มไปเล่นเกมเต็มความกว้างเพียงปุ่มเดียว โดยผู้เรียนยังเล่นซ้ำผ่าน native controls ของ YouTube/HTML5 ได้
 
 ### Documentation
-- ปิดงาน [US-CF-48 — YouTube เล่นเสียงอัตโนมัติ](./agile/user-stories/US-CF-48.md) เป็น Done หลังผู้ใช้ยืนยัน Runtime QA:
+- ปิดงาน [US-CF-48 — YouTube เล่นเสียงอัตโนมัติ](./agile/user-stories/archives/US-CF-48.md) เป็น Done หลังผู้ใช้ยืนยัน Runtime QA:
   - ซิงก์เอกสารกับ implementation จริงที่ใช้ `autoplay: 1`, `mute: 0`, `controls: 1` และ `onReady` → `playVideo()`
   - แก้ข้อกำหนดร่างเดิมที่ระบุ `unMute()`/`setVolume(100)`/`video_sound_autoplay` ซึ่งไม่ได้อยู่ในโค้ดและไม่จำเป็นต่อ flow ที่ผ่านการทดสอบ
   - อัปเดต Acceptance Criteria, Technical Tasks และ Product Backlog ให้ตรงกับสถานะ Done
-- ขยายสเปก [US-CF-50 — Leaderboard แยกตามเกม](./agile/user-stories/US-CF-50.md) ตาม product decision ล่าสุด:
+- ขยายสเปก [US-CF-50 — Leaderboard แยกตามเกม](./agile/user-stories/archives/US-CF-50.md) ตาม product decision ล่าสุด:
   - ไม่มีระบบบัญชี ผู้เล่นกรอกชื่อครั้งแรกและใช้ local player profile `{ player_uuid, name }` เพื่อข้ามฟอร์มในการเข้าครั้งถัดไป
   - เก็บคะแนนทุกครั้งเป็น history แถวใหม่ ยอมให้ชื่อ/ผู้เล่นเดิมมีหลายรายการ และแสดง Top 10 แยกตาม `gid` เท่านั้น
   - ใช้ Next.js Route Handler + `pg` Pool เดิม ไม่เพิ่ม Supabase Edge Function ใน MVP
@@ -950,11 +1005,11 @@
 
 ### Notes
 - **ที่มา:** งานแก้ autoplay ใน `0.7.2` ตีความ feedback คลาดเคลื่อน จึงเลือกทาง "เริ่มแบบปิดเสียง + ปุ่มแตะเปิดเสียง" — รอบนี้แก้กลับตามที่ผู้ใช้ต้องการจริง
-- **ข้อจำกัดเบราว์เซอร์ที่รับทราบ:** เบราว์เซอร์มือถืออาจบล็อก autoplay แบบมีเสียงหากไม่มี user gesture แต่ในโฟลว์นี้ผู้ใช้กด "ดูคลิป"/นำทางมาเอง (เป็น user gesture) และหากถูกบล็อกจริงยังมี native `controls` ของ YouTube/`<video>` ให้กดเล่นเองได้ — ไม่ต้องมีปุ่มพิเศษ ดู [US-CF-46](./agile/user-stories/US-CF-46.md)
+- **ข้อจำกัดเบราว์เซอร์ที่รับทราบ:** เบราว์เซอร์มือถืออาจบล็อก autoplay แบบมีเสียงหากไม่มี user gesture แต่ในโฟลว์นี้ผู้ใช้กด "ดูคลิป"/นำทางมาเอง (เป็น user gesture) และหากถูกบล็อกจริงยังมี native `controls` ของ YouTube/`<video>` ให้กดเล่นเองได้ — ไม่ต้องมีปุ่มพิเศษ ดู [US-CF-46](./agile/user-stories/archives/US-CF-46.md)
 
 ### Validated
 - `tsc --noEmit` ผ่าน; ไม่มี reference ค้าง (`isMuted`/`handleUnmute`/`VolumeX`/`unmute`); `eslint` ไม่มี error เพิ่มจากเดิม (8 error เดิมเป็นของเก่าที่ไม่เกี่ยวกับการแก้นี้); เวอร์ชันใน `package.json` และ `package-lock.json` ตรงกันที่ `0.8.4`
-- ⚠️ **ยังไม่ได้ทดสอบเสียงบนอุปกรณ์จริง** — AC ข้อ QA ใน [US-CF-46](./agile/user-stories/US-CF-46.md) ยังค้าง
+- ⚠️ **ยังไม่ได้ทดสอบเสียงบนอุปกรณ์จริง** — AC ข้อ QA ใน [US-CF-46](./agile/user-stories/archives/US-CF-46.md) ยังค้าง
 
 **Bump rationale:** แก้พฤติกรรม UX ของหน้าคลิป (ถอดปุ่มที่เกะกะ + เล่นมีเสียงเลย) ไม่มี breaking change จึงอัปเดต PATCH `0.0.1` จาก `0.8.3` เป็น `0.8.4`
 
@@ -964,7 +1019,7 @@
 - **Accessibility / Layout — ตรึงขนาดฟอนต์กันการขยายระดับ OS** (US-CF-45): เปลี่ยน `src/app/globals.css` จาก `text-size-adjust: none` เป็น `text-size-adjust: 100%` และครอบ selector เป็น `html, body` — เมื่อผู้สูงอายุตั้งขนาดฟอนต์ของเครื่องให้ใหญ่ layout แบบ zero-scroll จะไม่ถูกคูณขนาดซ้ำจนเพี้ยน (ทดสอบบนเครื่องจริง Android + Chrome ✅)
 
 ### Notes
-- **ข้อจำกัดที่รับทราบ:** Chrome in-browser "Text scaling" (Settings → Accessibility) ยังขยายฟอนต์อยู่ ไม่ว่าจะตั้ง `text-size-adjust` เป็นค่าใด เพราะ Chrome จงใจไม่ให้เว็บ override accessibility preference ของผู้ใช้ — ผู้ใช้ควรปรับผ่านปุ่มขนาดฟอนต์ในแอป (`data-size`) แทน ดู [FB-2026-08-07](./agile/feedback/FB-2026-08-07-font-scaling.md) / [US-CF-45](./agile/user-stories/US-CF-45.md)
+- **ข้อจำกัดที่รับทราบ:** Chrome in-browser "Text scaling" (Settings → Accessibility) ยังขยายฟอนต์อยู่ ไม่ว่าจะตั้ง `text-size-adjust` เป็นค่าใด เพราะ Chrome จงใจไม่ให้เว็บ override accessibility preference ของผู้ใช้ — ผู้ใช้ควรปรับผ่านปุ่มขนาดฟอนต์ในแอป (`data-size`) แทน ดู [FB-2026-08-07](./agile/feedback/FB-2026-08-07-font-scaling.md) / [US-CF-45](./agile/user-stories/archives/US-CF-45.md)
 
 ### Validated
 - `tsc --noEmit` ผ่าน; `npm run build` ผ่าน; เวอร์ชันใน `package.json` และ `package-lock.json` ตรงกันที่ `0.8.3`
@@ -1163,39 +1218,39 @@
 **Bump rationale:** เพิ่ม functionality ใหม่แบบ backward-compatible หลัง `0.1.0` จึงเพิ่ม **MINOR** เป็น `0.2.0` และ reset PATCH เป็น `0` ตาม SemVer; โครงการยังเป็น prototype จึงคง MAJOR `0`
 
 ## 2026-08-04 (CODE — US-CF-33 resume flow + ปุ่มจบ "บทเรียนถัดไป")
-- **[CODE] `src/app/page.tsx`** ([US-CF-33](./agile/user-stories/US-CF-33.md)) — Landing "กดที่นี่เพื่อเริ่ม" ถ้าเล่น flow ค้างกลางคัน (บางบทแต่ไม่ครบ) → resume เข้าบทที่ค้างเลย (ข้าม Start Menu) แก้ปัญหาเห็นหน้าชื่อคลิปซ้ำ (topic-1 vs topic-3); fresh/ครบแล้ว → Start Menu เหมือนเดิม
+- **[CODE] `src/app/page.tsx`** ([US-CF-33](./agile/user-stories/archives/US-CF-33.md)) — Landing "กดที่นี่เพื่อเริ่ม" ถ้าเล่น flow ค้างกลางคัน (บางบทแต่ไม่ครบ) → resume เข้าบทที่ค้างเลย (ข้าม Start Menu) แก้ปัญหาเห็นหน้าชื่อคลิปซ้ำ (topic-1 vs topic-3); fresh/ครบแล้ว → Start Menu เหมือนเดิม
 - **[CODE] ปุ่มจบเกม G1/G3/G6** — `ไปบทถัดไป` → **`บทเรียนถัดไป`** (ปรับถ้อยคำ US-CF-32); G13 คง "เสร็จสิ้นบทเรียน"
 - **[VERIFY]** `tsc`/lint ผ่าน
 
 ## 2026-08-04 (CODE — restore โลโก้ไลน์ G6 + ปุ่มจบตามตำแหน่ง flow + G6 เฉลย 30 วิ)
 - **[FIX] `G6LineSimulation.jsx`** — merge ทับทำให้ `imageSrc` โลโก้ไลน์ (US-CF-31) หาย → เพิ่มกลับ `imageSrc="/assets/icon-game/line-icon.png"`
-- **[CODE] ปุ่มจบเกมตามตำแหน่ง flow** ([US-CF-32](./agile/user-stories/US-CF-32.md) รอบ 2) — G1/G3/G6 = **"ไปบทถัดไป"** (ไม่ใช่เกมท้าย), G13 = **"เสร็จสิ้นบทเรียน"** (ปุ่ม "ไปต่อ"→); "เล่นอีกรอบ" คงไว้
+- **[CODE] ปุ่มจบเกมตามตำแหน่ง flow** ([US-CF-32](./agile/user-stories/archives/US-CF-32.md) รอบ 2) — G1/G3/G6 = **"ไปบทถัดไป"** (ไม่ใช่เกมท้าย), G13 = **"เสร็จสิ้นบทเรียน"** (ปุ่ม "ไปต่อ"→); "เล่นอีกรอบ" คงไว้
 - **[CODE] `G6LineSimulation.jsx`** — หน้าเฉลย auto-advance `delayMs={30000}` (30 วิ, เดิม default 5 วิ)
 - **[VERIFY]** `tsc` ผ่าน
 
 ## 2026-08-04 (CODE — US-CF-27: ปรับ G13 ตาม feedback)
-- **[CODE] `src/components/G13ScoopStacker.tsx`** ตาม [US-CF-27](./agile/user-stories/US-CF-27.md) — แก้ข้อความ `objective` ให้ระบุว่าเป็น "เกมฝึกสมอง", และเปลี่ยนลูกไอติมให้วาดจากภาพ sprite `public/assets/ice-cream/*.png`
+- **[CODE] `src/components/G13ScoopStacker.tsx`** ตาม [US-CF-27](./agile/user-stories/archives/US-CF-27.md) — แก้ข้อความ `objective` ให้ระบุว่าเป็น "เกมฝึกสมอง", และเปลี่ยนลูกไอติมให้วาดจากภาพ sprite `public/assets/ice-cream/*.png`
 - **[DOC]** อัปเดต `US-CF-27.md`, `01-product-backlog.md` และ `changelog.md` (ตรวจสอบแล้วว่าปุ่ม "เล่นอีกรอบ" ถูกตั้งค่าไว้ถูกต้องอยู่ก่อนแล้ว)
 - **[VERIFY]** รอ browser QA
 
 ## 2026-08-04 (CODE — US-CF-26: ปรับ G6 จำลองแชทไลน์)
-- **[CODE] `src/components/G6LineSimulation.jsx`** ตาม [US-CF-26](./agile/user-stories/US-CF-26.md) — ปรับชื่อเกมเป็น "จำลองแชทไลน์", เปลี่ยนคำว่า "LINE" ในเนื้อหาเป็น "ไลน์", ปิดหน้าสถานการณ์ intro ชั่วคราวด้วย flag `SHOW_SCENARIO_INTRO = false`, และปรับปุ่มจบเกมเป็น "ไปบทถัดไป"
+- **[CODE] `src/components/G6LineSimulation.jsx`** ตาม [US-CF-26](./agile/user-stories/archives/US-CF-26.md) — ปรับชื่อเกมเป็น "จำลองแชทไลน์", เปลี่ยนคำว่า "LINE" ในเนื้อหาเป็น "ไลน์", ปิดหน้าสถานการณ์ intro ชั่วคราวด้วย flag `SHOW_SCENARIO_INTRO = false`, และปรับปุ่มจบเกมเป็น "ไปบทถัดไป"
 - **[DOC]** อัปเดต `design-g6.md`, `US-CF-26.md`, `US-CF-09B.md`, `US-CF-16.md`, `02-sprint-planning.md` และ `index.md`
 - **[VERIFY]** `npx tsc --noEmit` และ `npm run lint` ผ่านสะอาด
 
 ## 2026-08-04 (CODE — US-CF-32: ตัดหน้าสรุปคะแนนออกจาก flow + ปุ่ม "เสร็จสิ้นบทเรียน")
-- **[CODE] `src/app/lessons/[id]/game/page.tsx`** ตาม [US-CF-32](./agile/user-stories/US-CF-32.md) — flow จบเกม **ข้ามหน้า summary** → ไปหน้าชื่อคลิปบทถัดไป (video intro) หรือ G13 เลย (re-import `nextFlowLessonAfterGame`); manual ยังมี summary เหมือนเดิม; ดาวยังบันทึกทุกกรณี — ปรับจาก [US-CF-24](./agile/user-stories/US-CF-24.md)
+- **[CODE] `src/app/lessons/[id]/game/page.tsx`** ตาม [US-CF-32](./agile/user-stories/archives/US-CF-32.md) — flow จบเกม **ข้ามหน้า summary** → ไปหน้าชื่อคลิปบทถัดไป (video intro) หรือ G13 เลย (re-import `nextFlowLessonAfterGame`); manual ยังมี summary เหมือนเดิม; ดาวยังบันทึกทุกกรณี — ปรับจาก [US-CF-24](./agile/user-stories/archives/US-CF-24.md)
 - **[CODE] ปุ่มจบบทเรียน** → `เสร็จสิ้นบทเรียน` ให้ตรงกัน: G1 (`ดูคะแนนสรุป`→) + G6 (`จบเกมและรับดาว`→); G3 ถูกอยู่แล้ว
 - **[VERIFY]** `tsc` ผ่าน; ไม่มี lint error ใหม่; รอ browser QA
 
 ## 2026-08-04 (CODE — US-CF-25 item 1: G3 header โจทย์เป็นกรอบสั้น)
-- **[CODE] `src/components/G3AIOrNot.jsx`** (หน้าโจทย์ `!isAnswered`) ตาม [US-CF-25](./agile/user-stories/US-CF-25.md) — ตัด "หัวข้อวิเคราะห์: [claim ยาว]" ออก เหลือ **"ภาพนี้เป็นภาพจริงหรือ เอไอ"** ในกรอบสีหลัก (banner: `bg-[var(--primary)]` ตัวขาว `rounded-[15px]` `py-2.5` — เตี้ยกว่าตัวอย่าง) ไม่กินที่
+- **[CODE] `src/components/G3AIOrNot.jsx`** (หน้าโจทย์ `!isAnswered`) ตาม [US-CF-25](./agile/user-stories/archives/US-CF-25.md) — ตัด "หัวข้อวิเคราะห์: [claim ยาว]" ออก เหลือ **"ภาพนี้เป็นภาพจริงหรือ เอไอ"** ในกรอบสีหลัก (banner: `bg-[var(--primary)]` ตัวขาว `rounded-[15px]` `py-2.5` — เตี้ยกว่าตัวอย่าง) ไม่กินที่
 - **[NOTE] item 2 (เพิ่มภาพถ่ายจริง 1–2 รูป) รอ asset** — q2/q4/q6 ปัจจุบันเป็น `isAi:false` แต่ดูเป็น AI-gen
 - **[VERIFY]** `tsc` ผ่าน; รอ browser QA
 
 ## 2026-08-04 (CODE — US-CF-31: ไอคอนจริงในกล่อง intro เกม)
 - **[CODE] `src/components/GameIntro.tsx`** — เพิ่ม prop `imageSrc`/`imageAlt` แสดงรูปไอคอนในกล่องหัวเรื่องเดิม (override lucide icon)
-- **[CODE] ใส่ไอคอนต่อเกม** ตาม [US-CF-31](./agile/user-stories/US-CF-31.md): G1 `g1-icon.png`, G3 `g3-icon.png` (AI-gen), **G6 `line-icon.png` (โลโก้ไลน์จริง)** จาก `public/assets/icon-game/`; G13 มี cone (mediaSlot) อยู่แล้ว
+- **[CODE] ใส่ไอคอนต่อเกม** ตาม [US-CF-31](./agile/user-stories/archives/US-CF-31.md): G1 `g1-icon.png`, G3 `g3-icon.png` (AI-gen), **G6 `line-icon.png` (โลโก้ไลน์จริง)** จาก `public/assets/icon-game/`; G13 มี cone (mediaSlot) อยู่แล้ว
 - **[VERIFY]** `tsc` ผ่าน; ไม่มี lint error ใหม่; รอ browser QA
 - **[NOTE]** ไฟล์ icon (g1/g3 ~1.5–2MB) ใหญ่สำหรับกล่อง 96px — ควร optimize/ย่อภายหลัง (แยก task ได้)
 
@@ -1206,19 +1261,19 @@
 - **[VERIFY]** `tsc`/lint ผ่าน; ไม่มี ":" หมวดข่าวเหลือ; รอ browser QA
 
 ## 2026-08-04 (CODE — US-CF-30: จัดหน้าชื่อคลิป (video intro) กึ่งกลางแบบ Start Menu)
-- **[CODE] `src/app/lessons/[id]/video/page.tsx`** (phase `intro`) ตาม [US-CF-30](./agile/user-stories/US-CF-30.md) — เปลี่ยนจาก `content-area my-auto` + ปุ่ม `mt-auto` (ชิดล่าง มีช่องว่างใหญ่) เป็น `screen-container justify-center` + ClipTitleCard + ปุ่ม "ดูคลิป" อยู่ใต้ข้อความทันที (จัดกลุ่มกึ่งกลางแบบ Start Menu)
+- **[CODE] `src/app/lessons/[id]/video/page.tsx`** (phase `intro`) ตาม [US-CF-30](./agile/user-stories/archives/US-CF-30.md) — เปลี่ยนจาก `content-area my-auto` + ปุ่ม `mt-auto` (ชิดล่าง มีช่องว่างใหญ่) เป็น `screen-container justify-center` + ClipTitleCard + ปุ่ม "ดูคลิป" อยู่ใต้ข้อความทันที (จัดกลุ่มกึ่งกลางแบบ Start Menu)
 - **[VERIFY]** `tsc` ผ่าน; ไม่มี lint error ใหม่; รอ browser QA
 
 ## 2026-08-04 (DOCS — feedback ต่อเนื่อง: US-CF-29/30/31)
 - **[NEW] 3 task docs** (ML-2026-08-04 #14–17):
-  - [US-CF-29](./agile/user-stories/US-CF-29.md) — G1 render `**bold**`→ตัวหนาจริง + ลบ ":" จากหมวดข่าว
-  - [US-CF-30](./agile/user-stories/US-CF-30.md) — จัด layout หน้าชื่อคลิป (video intro) กึ่งกลางแบบ Start Menu
-  - [US-CF-31](./agile/user-stories/US-CF-31.md) — หน้า intro เกม ใส่ไอคอนจริง (AI-gen ต่อเกม / โลโก้ไลน์ G6) แทน "?"
+  - [US-CF-29](./agile/user-stories/archives/US-CF-29.md) — G1 render `**bold**`→ตัวหนาจริง + ลบ ":" จากหมวดข่าว
+  - [US-CF-30](./agile/user-stories/archives/US-CF-30.md) — จัด layout หน้าชื่อคลิป (video intro) กึ่งกลางแบบ Start Menu
+  - [US-CF-31](./agile/user-stories/archives/US-CF-31.md) — หน้า intro เกม ใส่ไอคอนจริง (AI-gen ต่อเกม / โลโก้ไลน์ G6) แทน "?"
 - ลงทะเบียนใน backlog + เพิ่มแถว #14–17 ใน [ML-2026-08-04](./agile/meeting-log/ML-2026-08-04-client-feedback.md); docs อย่างเดียว ยังไม่แตะโค้ด
 
 ## 2026-08-04 (CODE — US-CF-24: G1 วิธีเล่น/หมวดข่าว + flow หน้าคะแนน→หน้าชื่อคลิป)
 - **[CODE] `src/components/G1FactCheck.jsx`** — objective วิธีเล่น → "ลองอ่านข้อความต่อไปนี้ แล้วพิจารณาว่าจริงหรือไม่"; claim ข้อน้ำมะนาวโซดา prefix `ข่าวสารการเตือนภัย:`→`ข่าวสารสุขภาพ:` (q4 พายุฝนคงไว้—เป็นการเตือนภัยจริง)
-- **[CODE] flow หลังจบเกม (item 3)** ตาม [US-CF-24](./agile/user-stories/US-CF-24.md):
+- **[CODE] flow หลังจบเกม (item 3)** ตาม [US-CF-24](./agile/user-stories/archives/US-CF-24.md):
   - `src/app/lessons/[id]/game/page.tsx` — flow จบเกม → ไปหน้า **summary (ดาว)** เสมอ (เดิมไปคลิปตรง)
   - `src/app/lessons/[id]/summary/page.tsx` — แก้ flow-next ให้ใช้ `flow.ts` (G1→topic-3, G3→topic-6, G6→G13); ปุ่ม "ดูคลิปบทถัดไป"/"ไปเล่นเกมฝึกสมอง"
   - `src/app/lessons/[id]/video/page.tsx` — เพิ่ม phase **"intro"** หน้าชื่อคลิป (flow + topic-3/topic-6): "รับชมคลิป / [ชื่อ] / กันเลย!" + ปุ่ม "ดูคลิป" (auto 15 วิ); ชื่อคลิป topic-3="ทำไมคนถึงเชื่อข่าวปลอม", topic-6="เชื่อได้หรือไม่"
@@ -1226,7 +1281,7 @@
 - **[VERIFY]** `tsc` ผ่าน; unit 19/19 ผ่าน; ไม่มี lint error ใหม่; รอ browser QA
 
 ## 2026-08-04 (CODE — US-CF-23: จังหวัด "อื่นๆ" + ช่วงอายุ "อื่นๆ" ในหน้ากรอกข้อมูล)
-- **[CODE] `src/app/consent/page.tsx`** ตาม [US-CF-23](./agile/user-stories/US-CF-23.md) — เพิ่ม option `อื่นๆ` ท้าย dropdown จังหวัด; เมื่อเลือก "อื่นๆ" auto-set อำเภอ/ตำบล=`อื่นๆ` (ผ่าน `.min(1)` ใน schema) + **ซ่อน dropdown อำเภอ/ตำบล** (ไม่มี detail เพิ่ม); สรุปพื้นที่แสดง "พื้นที่: อื่นๆ"
+- **[CODE] `src/app/consent/page.tsx`** ตาม [US-CF-23](./agile/user-stories/archives/US-CF-23.md) — เพิ่ม option `อื่นๆ` ท้าย dropdown จังหวัด; เมื่อเลือก "อื่นๆ" auto-set อำเภอ/ตำบล=`อื่นๆ` (ผ่าน `.min(1)` ใน schema) + **ซ่อน dropdown อำเภอ/ตำบล** (ไม่มี detail เพิ่ม); สรุปพื้นที่แสดง "พื้นที่: อื่นๆ"
 - **[CODE] ช่วงอายุ "อื่นๆ"** — เพิ่ม option `{ label: "อื่นๆ", value: "other" }` + เพิ่ม `"other"` ใน `z.enum` ของ `ageGroup` (`src/lib/validations.ts`) เพื่อรองรับผู้เล่นอายุอื่น
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; unit tests 7/7 ผ่าน; ไม่มี lint error ใหม่; รอ browser QA
 
@@ -1235,47 +1290,47 @@
 - **[NEW] `02-sprint-planning.md`** — เพิ่ม section/ตาราง **"Client Feedback รอบ 2026-08-04 (task list)"** (US-CF-23..28 งานเร่งก่อนงานแพร่ 17–18 ส.ค.)
 
 ## 2026-08-04 (DOCS — US-CF-28: คำกลางทั้งแอป (ลบ "วัยเก๋า" + ตัด ครับ/ค่ะ/คะ))
-- **[NEW] [US-CF-28](./agile/user-stories/US-CF-28.md)** — task copy sweep: ลบ "วัยเก๋า" ทุกที่ (19 จุด; live 5 ไฟล์: `app/layout.tsx`, `AppLayout.tsx`, `app/page.tsx`, `app/consent/page.tsx`, `app/certificate/page.tsx`; อีก 4 component เป็น dead) + ตัดคำลงท้าย ครับ/ค่ะ/คะ (ครับ ~66, ค่ะ ~166 บรรทัด) โดยเลี่ยง false positive `คะแนน`
+- **[NEW] [US-CF-28](./agile/user-stories/archives/US-CF-28.md)** — task copy sweep: ลบ "วัยเก๋า" ทุกที่ (19 จุด; live 5 ไฟล์: `app/layout.tsx`, `AppLayout.tsx`, `app/page.tsx`, `app/consent/page.tsx`, `app/certificate/page.tsx`; อีก 4 component เป็น dead) + ตัดคำลงท้าย ครับ/ค่ะ/คะ (ครับ ~66, ค่ะ ~166 บรรทัด) โดยเลี่ยง false positive `คะแนน`
 - **[SCOPE ยืนยัน 2026-08-04]** ตัดคำลงท้าย **ทุกที่ = UI + TTS (speaker text) + JSON เกม**; docs อย่างเดียว ยังไม่แตะโค้ด รอสั่ง implement
 - ลงทะเบียนใน [product-backlog](./agile/01-product-backlog.md)
 
 ## 2026-08-04 (DOCS — Client Feedback รอบ 2026-08-04: US-CF-23..27)
 - **[NEW] `docs/agile/meeting-log/ML-2026-08-04-client-feedback.md`** — บันทึกผลตอบรับ 13 ข้อ (หน้ากรอกข้อมูล + G1/G3/G6/G13) พร้อมตารางสรุป
 - **[NEW] แตกเป็น 5 task docs:**
-  - [US-CF-23](./agile/user-stories/US-CF-23.md) — consent: เพิ่มจังหวัด "อื่นๆ"
-  - [US-CF-24](./agile/user-stories/US-CF-24.md) — G1: วิธีเล่น + หมวดข่าว + ปุ่มข้อสุดท้าย
-  - [US-CF-25](./agile/user-stories/US-CF-25.md) — G3: ลด header โจทย์ + เพิ่มภาพจริง
-  - [US-CF-26](./agile/user-stories/US-CF-26.md) — G6: ชื่อ "จำลองแชทไลน์" + "ไลน์" + ตัดหน้าสถานการณ์ + ปุ่มจบ
-  - [US-CF-27](./agile/user-stories/US-CF-27.md) — G13: ป้าย "เกมฝึกสมอง" + ปุ่ม "เล่นอีกรอบ" + sprite ไอติม (`public/assets/ice-cream/`)
+  - [US-CF-23](./agile/user-stories/archives/US-CF-23.md) — consent: เพิ่มจังหวัด "อื่นๆ"
+  - [US-CF-24](./agile/user-stories/archives/US-CF-24.md) — G1: วิธีเล่น + หมวดข่าว + ปุ่มข้อสุดท้าย
+  - [US-CF-25](./agile/user-stories/archives/US-CF-25.md) — G3: ลด header โจทย์ + เพิ่มภาพจริง
+  - [US-CF-26](./agile/user-stories/archives/US-CF-26.md) — G6: ชื่อ "จำลองแชทไลน์" + "ไลน์" + ตัดหน้าสถานการณ์ + ปุ่มจบ
+  - [US-CF-27](./agile/user-stories/archives/US-CF-27.md) — G13: ป้าย "เกมฝึกสมอง" + ปุ่ม "เล่นอีกรอบ" + sprite ไอติม (`public/assets/ice-cream/`)
 - **[NOTE]** ยังเป็น docs อย่างเดียว (🔴 To Do) รอสั่ง implement ทีละอัน; บางข้อรอยืนยันทิศทาง (G1 ปุ่มคะแนน, G6 ปุ่มจบ) และ asset (G3 ภาพจริง)
 - ลงทะเบียนใน [product-backlog](./agile/01-product-backlog.md)
 
 ## 2026-08-04 (CODE — US-CF-22: จัดข้อความหน้าเริ่ม Flow ชวนดูคลิปแรก 3 บรรทัด)
-- **[CODE] `src/app/lessons/page.tsx`** (บล็อก `activeSubPage === "modes"`) ตาม [US-CF-22](./agile/user-stories/US-CF-22.md) — ลบ badge `รู้ทันสื่อวัยเก๋า` + หัวข้อ `พร้อมเริ่มเรียนรู้หรือยัง?` + คำอธิบายเดิม แล้วจัดข้อความชวนดูคลิป 3 บรรทัดตาม design ทีม: `พร้อมแล้วไปดูคลิป` (24px) / `"ใครๆก็ทำสื่อได้"` (34px extrabold) / `กันเลย!` (24px) จัดกึ่งกลาง + ปุ่ม `เริ่มเล่น` เดิม (ไม่แตะ logic)
+- **[CODE] `src/app/lessons/page.tsx`** (บล็อก `activeSubPage === "modes"`) ตาม [US-CF-22](./agile/user-stories/archives/US-CF-22.md) — ลบ badge `รู้ทันสื่อวัยเก๋า` + หัวข้อ `พร้อมเริ่มเรียนรู้หรือยัง?` + คำอธิบายเดิม แล้วจัดข้อความชวนดูคลิป 3 บรรทัดตาม design ทีม: `พร้อมแล้วไปดูคลิป` (24px) / `"ใครๆก็ทำสื่อได้"` (34px extrabold) / `กันเลย!` (24px) จัดกึ่งกลาง + ปุ่ม `เริ่มเล่น` เดิม (ไม่แตะ logic)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; รอ browser QA
 
 ## 2026-08-04 (CODE — US-UX-08: แสดงคำขวัญ "หยุด คิด ถาม ทำ" บนหน้าแรก)
-- **[CODE] `src/app/page.tsx`** ตาม [US-UX-08](./agile/user-stories/US-UX-08.md) — เพิ่ม tagline `หยุด · คิด · ถาม · ทำ` (ตัวหนา 26px สี `--primary-dark`) + ไอคอน `ShieldCheck` ใต้หัวข้อรอง; นำคำขวัญหลักจาก [gdd/02-narrative.md](./gdd/02-narrative.md) มาแสดง; ไม่แตะ badge (สงวนให้โลโก้)
+- **[CODE] `src/app/page.tsx`** ตาม [US-UX-08](./agile/user-stories/archives/US-UX-08.md) — เพิ่ม tagline `หยุด · คิด · ถาม · ทำ` (ตัวหนา 26px สี `--primary-dark`) + ไอคอน `ShieldCheck` ใต้หัวข้อรอง; นำคำขวัญหลักจาก [gdd/02-narrative.md](./gdd/02-narrative.md) มาแสดง; ไม่แตะ badge (สงวนให้โลโก้)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; รอ browser QA
 
 ## 2026-08-04 (CODE — US-CF-21: ปรับข้อความ/ปุ่มหน้าแรก Landing)
-- **[CODE] `src/app/page.tsx`** ตาม [US-CF-21](./agile/user-stories/US-CF-21.md) — H1 `รู้ทันสื่อ Interactive`→`รู้ทันสื่อ`; H2 →`เรียนรู้ความปลอดภัยออนไลน์ด้วยตัวคุณเอง`; ย่อหน้าแนะนำกระชับขึ้น (ตัด "ครับ!", "คุณพ่อคุณแม่และวัยเก๋า"→"ทุกท่าน", "สแกมเมอร์"→"พวกมิจฉาชีพ"); ปุ่ม `เริ่มต้นเรียนรู้`→`กดที่นี่เพื่อเริ่ม`
+- **[CODE] `src/app/page.tsx`** ตาม [US-CF-21](./agile/user-stories/archives/US-CF-21.md) — H1 `รู้ทันสื่อ Interactive`→`รู้ทันสื่อ`; H2 →`เรียนรู้ความปลอดภัยออนไลน์ด้วยตัวคุณเอง`; ย่อหน้าแนะนำกระชับขึ้น (ตัด "ครับ!", "คุณพ่อคุณแม่และวัยเก๋า"→"ทุกท่าน", "สแกมเมอร์"→"พวกมิจฉาชีพ"); ปุ่ม `เริ่มต้นเรียนรู้`→`กดที่นี่เพื่อเริ่ม`
 - **[SKIP] badge "สำหรับวัยเก๋า & ผู้สูงอายุ" → โลโก้** — ยังไม่ทำ รอ asset โลโก้จริง (เปิด follow-up เมื่อได้ไฟล์)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; รอ browser QA
 
 ## 2026-08-04 (CODE — US-UX-07: หน้าเฉลย auto-advance 30 วิ + หยุดนับตอนแตะ/เลื่อน)
 - **[CODE] `src/components/AutoAdvanceButton.jsx`** — เพิ่ม prop `paused`; เปลี่ยนตัวนับให้เก็บ "เวลาที่เหลือ" (`remainingRef`) ข้ามช่วง pause/resume แทน `setTimeout` ก้อนเดียว; แถบ progress ใช้ `animationPlayState` หยุดค้างเมื่อ paused
 - **[CODE] `src/components/CustomScrollArea.jsx`** — เพิ่ม prop `onActiveChange(active)`; ตรวจ pointer/touch/scroll/wheel → active ตอนโต้ตอบ, กลับ false เมื่อปล่อยนิ้ว+นิ่งเกิน 700ms
-- **[CODE] `G1FactCheck.jsx` / `G3AIOrNot.jsx`** — state `autoPaused` (reset ทุกโจทย์), ส่ง `onActiveChange` ให้ `CustomScrollArea` หน้าเฉลย + `delayMs={30000} paused` ให้ `AutoAdvanceButton` ตาม [US-UX-07](./agile/user-stories/US-UX-07.md)
+- **[CODE] `G1FactCheck.jsx` / `G3AIOrNot.jsx`** — state `autoPaused` (reset ทุกโจทย์), ส่ง `onActiveChange` ให้ `CustomScrollArea` หน้าเฉลย + `delayMs={30000} paused` ให้ `AutoAdvanceButton` ตาม [US-UX-07](./agile/user-stories/archives/US-UX-07.md)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; รอ browser QA
 
 ## 2026-08-03 (CODE — US-CF-09B: แยกหัวข้อสถานการณ์ G6 เป็น 2 บรรทัด)
-- **[CODE] `src/components/G6LineSimulation.jsx`** ตาม [US-CF-09B](./agile/user-stories/US-CF-09B.md) — ในหน้าแสดงโจทย์ (เฟส `!introDone`) split `scenario.title` ที่ ": " เป็น `scenarioLabel` ("สถานการณ์ที่ N") + `scenarioTitleText` (ชื่อเรื่อง) แล้ว render 2 บรรทัด; มี fallback บรรทัดเดียวถ้าไม่มี ": "
+- **[CODE] `src/components/G6LineSimulation.jsx`** ตาม [US-CF-09B](./agile/user-stories/archives/US-CF-09B.md) — ในหน้าแสดงโจทย์ (เฟส `!introDone`) split `scenario.title` ที่ ": " เป็น `scenarioLabel` ("สถานการณ์ที่ N") + `scenarioTitleText` (ชื่อเรื่อง) แล้ว render 2 บรรทัด; มี fallback บรรทัดเดียวถ้าไม่มี ": "
 - **[NOTE] แก้ความเข้าใจ**: US-CF-09B คือ **หน้าแสดงโจทย์/สถานการณ์** ไม่ใช่ how-to-play intro (ปรับชื่อ/บริบทใน doc ให้ตรง)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; ไม่เพิ่ม lint issue จากบรรทัดที่แก้ (lint errors เดิมใน G6 มาจาก commit ทีม `1c843ca` US-CF-12 — unescaped `"`, impure render)
 
 ## 2026-08-03 (CODE — US-UX-06: padding หัวข้อ+คำอธิบายโจทย์ G3)
-- **[CODE] เพิ่ม `pt-[15px] px-[15px]`** ให้ `<div text-left shrink-0>` (หัวข้อ "หัวข้อวิเคราะห์:" + claim) ในหน้าโจทย์ G3 (`G3AIOrNot.jsx`, branch `!isAnswered`) ตาม [US-UX-06](./agile/user-stories/US-UX-06.md) — เนื้อหาไม่ชิดขอบ, ไม่ใส่ padding ล่าง
+- **[CODE] เพิ่ม `pt-[15px] px-[15px]`** ให้ `<div text-left shrink-0>` (หัวข้อ "หัวข้อวิเคราะห์:" + claim) ในหน้าโจทย์ G3 (`G3AIOrNot.jsx`, branch `!isAnswered`) ตาม [US-UX-06](./agile/user-stories/archives/US-UX-06.md) — เนื้อหาไม่ชิดขอบ, ไม่ใส่ padding ล่าง
 - **[VERIFY]** `tsc` ผ่าน; รอ browser QA
 
 ## 2026-08-03 (CODE — US-FLOW-02: progress bar flow-aware + ต่อโจทย์)
@@ -1284,12 +1339,12 @@
 - **[VERIFY]** `tsc` ผ่าน; unit tests 13 ผ่าน; ค่า monotonic 22→33→44→55→66→78→89→100; set-state-in-effect เป็นหนี้เดิม (effect นี้มี setSession/setTheme อยู่แล้ว, US-DEBT-01)
 
 ## 2026-08-03 (TASK — US-FLOW-02: รื้อระบบนับ progress)
-- **[TASK] เพิ่ม [US-FLOW-02](./agile/user-stories/US-FLOW-02.md)** — progress bar ปัจจุบัน (`AppLayout.getProgressPercentage`) คิดจาก route ล้วน ๆ จึง (1) **ค้าง** ตอนอยู่ใน `/game`, และ (2) **ถอยหลัง** ในสาย video-first (`game` idx5 → `video` บทถัดไป idx4 = 66.6%→55.6%)
+- **[TASK] เพิ่ม [US-FLOW-02](./agile/user-stories/archives/US-FLOW-02.md)** — progress bar ปัจจุบัน (`AppLayout.getProgressPercentage`) คิดจาก route ล้วน ๆ จึง (1) **ค้าง** ตอนอยู่ใน `/game`, และ (2) **ถอยหลัง** ในสาย video-first (`game` idx5 → `video` บทถัดไป idx4 = 66.6%→55.6%)
 - **[GOAL] progress เดินหน้าตาม flow position** (คลิป→เกม→…→G13) แบบ monotonic (ไม่ถอยหลัง), ขยับเมื่อไปสเตปถัดไป, ถึง ~100% ตอนจบ; แนวทาง: map `FLOW_SEQUENCE`+`currentLessonId`+`currentStep` เป็น step index + กันถอยด้วย `Math.max(prev, computed)`
 - **[SYNC]** ลงทะเบียนใน Product Backlog (Sprint 08) + Project Index; ยังไม่แตะโค้ด (task ใหม่ รอเริ่ม)
 
 ## 2026-08-03 (CODE — US-CF-03B: polish Intro (font + scroll) + กฏ AGENT.md)
-- **[CODE] `src/components/GameIntro.tsx`** ตาม [US-CF-03B](./agile/user-stories/US-CF-03B.md) — ขยายฟอนต์ "วิธีเล่น" จาก `clamp(14,·,17)` เป็น `clamp(18,·,22)` (max ≥20px ตามเกณฑ์ผู้สูงอายุ); ยก min ของ objective/instructions เป็น 18px
+- **[CODE] `src/components/GameIntro.tsx`** ตาม [US-CF-03B](./agile/user-stories/archives/US-CF-03B.md) — ขยายฟอนต์ "วิธีเล่น" จาก `clamp(14,·,17)` เป็น `clamp(18,·,22)` (max ≥20px ตามเกณฑ์ผู้สูงอายุ); ยก min ของ objective/instructions เป็น 18px
 - **[FIX] intro scroll ได้** — restructure เป็น `overflow-y-auto` + inner `min-h-full` → จอสูงพอจัดกึ่งกลาง, จอเตี้ยเลื่อนได้ ไม่โดนบีบจน UI พัง (กระทบทุกเกมที่ใช้ GameIntro: G1/G3/G6/G13)
 - **[UI] ปุ่มเริ่มเล่น dock ชิดล่าง** — ย้ายปุ่มออกจากพื้นที่ scroll มาเป็นปุ่มเต็มความกว้างชิดล่าง (`btn w-full min-h-[100px] rounded-t-[25px] rounded-b-none text-[26px]`) สไตล์เดียวกับปุ่มหน้าอื่น
 - **[RULE] เพิ่ม 2 กฏใน [AGENT.md](./AGENT.md)** (Design Tokens & Accessibility): (ก) ห้ามตัวหนังสือเล็ก — ≥20px ใช้กับทุก label/eyebrow/caption ไม่ใช่แค่ body, clamp max ต้อง ≥20px; (ข) ทุกหน้า/content ใหม่ต้อง scroll ได้ (`overflow-y-auto`+`min-h-full`) ห้าม layout บีบตายตัว
@@ -1297,21 +1352,21 @@
 
 ## 2026-08-03 (DOC — เพิ่ม User Stories CF-16 ถึง CF-20 จาก Client Feedback เพิ่มเติม)
 - **[DOC] เพิ่ม 5 User Stories ใหม่ใน [Product Backlog](./agile/01-product-backlog.md) → Client Feedback** จากข้อเสนอแนะเพิ่มเติม 2026-08-03:
-    - [US-CF-16](./agile/user-stories/US-CF-16.md) — G6: แยก "สถานการณ์" ออกจากชื่อเหตุการณ์
-    - [US-CF-17](./agile/user-stories/US-CF-17.md) — G13: จำกัดแสดงไอศกรีมซ้อนสูงสุด 4 ลูก
-    - [US-CF-18](./agile/user-stories/US-CF-18.md) — G13: เพิ่มไอศกรีมลูกที่ 2 เมื่อคะแนนถึง ~10
-    - [US-CF-19](./agile/user-stories/US-CF-19.md) — G13: ไอติมคู่พิเศษ (double scoop) ให้ ×2 คะแนน
-    - [US-CF-20](./agile/user-stories/US-CF-20.md) — G13: เปลี่ยนจาก touch-to-move เป็น drag-to-move
+    - [US-CF-16](./agile/user-stories/archives/US-CF-16.md) — G6: แยก "สถานการณ์" ออกจากชื่อเหตุการณ์
+    - [US-CF-17](./agile/user-stories/archives/US-CF-17.md) — G13: จำกัดแสดงไอศกรีมซ้อนสูงสุด 4 ลูก
+    - [US-CF-18](./agile/user-stories/archives/US-CF-18.md) — G13: เพิ่มไอศกรีมลูกที่ 2 เมื่อคะแนนถึง ~10
+    - [US-CF-19](./agile/user-stories/archives/US-CF-19.md) — G13: ไอติมคู่พิเศษ (double scoop) ให้ ×2 คะแนน
+    - [US-CF-20](./agile/user-stories/archives/US-CF-20.md) — G13: เปลี่ยนจาก touch-to-move เป็น drag-to-move
 - **[DOC] Version bump** 1.5 → 1.6
 
 ## 2026-08-03 (CODE — US-CF-01B: Navigation drawer)
-- **[CODE] เพิ่ม navigation drawer ใน `src/components/AppLayout.tsx`** ตาม [US-CF-01B](./agile/user-stories/US-CF-01B.md) — ปุ่ม ☰ (Menu) มุมซ้ายของ header เปิดเมนูสไลด์จากซ้าย + overlay dim (สไตล์ Google Drive ตามภาพทีม)
+- **[CODE] เพิ่ม navigation drawer ใน `src/components/AppLayout.tsx`** ตาม [US-CF-01B](./agile/user-stories/archives/US-CF-01B.md) — ปุ่ม ☰ (Menu) มุมซ้ายของ header เปิดเมนูสไลด์จากซ้าย + overlay dim (สไตล์ Google Drive ตามภาพทีม)
 - **[CODE] ย้ายปุ่มรีเซ็ตเข้า drawer + เพิ่ม "ไปหน้าแรก"** — drawer มี 2 รายการ: "ไปหน้าแรก" (`router.push("/")` + log `nav_home_from_drawer`) และ "รีเซ็ตข้อมูล" (`handleResetAll` เดิม); **ไม่มีปุ่มปรับ font** (ตาม US-CF-01)
 - **[UX] เปิด/ปิด**: overlay แตะปิด + ปุ่ม X; `transition-transform` สไลด์; ปุ่มเมนู `min-h-14`; z-50 เหนือ header; drawer อยู่ใน main return จึงไม่โผล่ใน `/dev`, `/facilitator`
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; eslint ไม่มี issue ใหม่ (คงหนี้เดิม theme/session unused, any, set-state-in-effect); รอ browser QA
 
 ## 2026-08-03 (CODE — US-CF-08: G1 โจทย์เป็นข้อความแชท LINE/SMS)
-- **[CODE] สร้าง `src/components/NewsMessageView.jsx`** ตาม [US-CF-08](./agile/user-stories/US-CF-08.md) (client feedback #8) — แสดงโจทย์ข่าวเป็นข้อความเข้าในแอปแชทจริง 2 skin: **LINE** (พื้นครีมลายจุด/ฟองขาว แบบ G6) และ **SMS** (Google Messages ของ Android — header back+avatar+ไอคอน, ฟองเทาชิดซ้าย); แต่ละ skin มี avatar, ชื่อ/เบอร์ผู้ส่ง, timestamp + footer แจ้ง "หน้าจอจำลอง"
+- **[CODE] สร้าง `src/components/NewsMessageView.jsx`** ตาม [US-CF-08](./agile/user-stories/archives/US-CF-08.md) (client feedback #8) — แสดงโจทย์ข่าวเป็นข้อความเข้าในแอปแชทจริง 2 skin: **LINE** (พื้นครีมลายจุด/ฟองขาว แบบ G6) และ **SMS** (Google Messages ของ Android — header back+avatar+ไอคอน, ฟองเทาชิดซ้าย); แต่ละ skin มี avatar, ชื่อ/เบอร์ผู้ส่ง, timestamp + footer แจ้ง "หน้าจอจำลอง"
 - **[DECISION] สุ่มสกิน LINE/SMS ต่อโจทย์** (ทีมเลือก 2026-08-03) — deterministic จาก question id (`channelForId`) ให้ได้ mix ทั้งสองแบบ, ไม่ flicker, และเป็น pure function (เลี่ยง Math.random ใน render ที่ผิดกฎ react)
 - **[CODE] G1 render `<NewsMessageView>` แทน news card เดิม** ในสถานะโจทย์ — ไม่แตะ logic ตอบ/เฉลย/analytics
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; eslint สะอาด (0 issue) ทั้ง NewsMessageView + G1; รอ browser QA พอดีจอ mobile portrait
@@ -1321,7 +1376,7 @@
 - **[DOC] ปรับ status line ด้านบน** เป็น 🟡 กำลังดำเนินการ (เสร็จโค้ด 6/15) + ลิงก์ task ต่อยอด US-CF-01B / US-CF-09B
 
 ## 2026-08-03 (CODE — US-CF-07: รื้อ Flow กลับเป็น video-first)
-- **[CODE] รื้อสาย Flow กลับเป็น "คลิป→เกม"** ตาม [US-CF-07](./agile/user-stories/US-CF-07.md) (client feedback #7) กลับทิศจาก game-first (`863895c`):
+- **[CODE] รื้อสาย Flow กลับเป็น "คลิป→เกม"** ตาม [US-CF-07](./agile/user-stories/archives/US-CF-07.md) (client feedback #7) กลับทิศจาก game-first (`863895c`):
   - `src/lib/flow.ts`: rename `nextFlowGameAfterVideo` → `nextFlowLessonAfterGame` (advance ลำดับหลัง "เกม" จบ) + แก้ doc comment เป็น video-first
   - `lessons/page.tsx`: entry Flow → `currentStep:"video"` + `/lessons/{first}/video`
   - `game/page.tsx`: หลังเกมจบ (flow) → คลิปบทถัดไป (`nextFlowLessonAfterGame`) หรือ `/lessons/flow-g13/game` ถ้าเป็นบทสุดท้าย
@@ -1330,41 +1385,41 @@
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; unit tests 13 ผ่าน (vitest); ไม่มี lint issue ใหม่ (คงหนี้เดิมของ page files — US-DEBT-01); รอ browser QA เดินสายเต็ม + resume + ยืนยัน Manual
 
 ## 2026-08-03 (TASK — US-CF-09B: แยกหัวข้อสถานการณ์ G6 เป็น 2 บรรทัด)
-- **[TASK] เพิ่ม [US-CF-09B](./agile/user-stories/US-CF-09B.md)** (จอเดียวกับ [US-CF-09](./agile/user-stories/US-CF-09.md)) — หน้า intro สถานการณ์ของ G6 แยกหัวข้อจากบรรทัดเดียว `"สถานการณ์ที่ N: <ชื่อเรื่อง>"` เป็น 2 บรรทัด (ป้ายลำดับ + ชื่อเรื่อง) ตามภาพ before/after จากทีม
+- **[TASK] เพิ่ม [US-CF-09B](./agile/user-stories/archives/US-CF-09B.md)** (จอเดียวกับ [US-CF-09](./agile/user-stories/archives/US-CF-09.md)) — หน้า intro สถานการณ์ของ G6 แยกหัวข้อจากบรรทัดเดียว `"สถานการณ์ที่ N: <ชื่อเรื่อง>"` เป็น 2 บรรทัด (ป้ายลำดับ + ชื่อเรื่อง) ตามภาพ before/after จากทีม
 - **[SYNC]** ลงทะเบียนใน Product Backlog (บล็อก Client Feedback) และ Project Index; ยังไม่แตะโค้ด (task ใหม่ รอเริ่ม)
 
 ## 2026-08-03 (CODE — US-CF-06: จบ G13 → กลับ Start Menu)
-- **[CODE] เปลี่ยนปลายทางหลังจบ G13** ใน `src/app/lessons/[id]/game/page.tsx` (branch `FLOW_G13_ID`) ตาม [US-CF-06](./agile/user-stories/US-CF-06.md) (client feedback #6) — จาก `router.push("/posttest")` → `router.push("/lessons")` (Start Menu ที่มีปุ่ม Play) พร้อม `saveProgress({ currentStep:"lessons", currentLessonId:undefined })`
+- **[CODE] เปลี่ยนปลายทางหลังจบ G13** ใน `src/app/lessons/[id]/game/page.tsx` (branch `FLOW_G13_ID`) ตาม [US-CF-06](./agile/user-stories/archives/US-CF-06.md) (client feedback #6) — จาก `router.push("/posttest")` → `router.push("/lessons")` (Start Menu ที่มีปุ่ม Play) พร้อม `saveProgress({ currentStep:"lessons", currentLessonId:undefined })`
 - **[NOTE] posttest ถูกถอดออกจากปลาย Flow** → `/posttest` unreachable ผ่าน Flow; ทีมต้องตัดสินว่าจะย้าย/เก็บ posttest ไว้จุดใด (บันทึกใน US-CF-06 + US-FLOW-01)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; eslint ไม่มี issue ใหม่ (คงหนี้เดิม set-state-in-effect); รอ browser QA end-to-end
 
 ## 2026-08-03 (CODE — US-CF-03: หน้าแนะนำก่อนเริ่มเกม (Intro Panel))
-- **[CODE] สร้าง shared component `src/components/GameIntro.tsx`** ตาม [US-CF-03](./agile/user-stories/US-CF-03.md) (client feedback #3) — หน้าแนะนำ: ชื่อเกม + วัตถุประสงค์ 1 บรรทัด + กริดวิธีเล่น (ไอคอน+ข้อความ) + ปุ่ม "เริ่มเล่น"; props ยืดหยุ่น (icon/mediaSlot, container/startButton className) ออกแบบพอดีจอเดียวตามเกณฑ์ผู้สูงอายุ
+- **[CODE] สร้าง shared component `src/components/GameIntro.tsx`** ตาม [US-CF-03](./agile/user-stories/archives/US-CF-03.md) (client feedback #3) — หน้าแนะนำ: ชื่อเกม + วัตถุประสงค์ 1 บรรทัด + กริดวิธีเล่น (ไอคอน+ข้อความ) + ปุ่ม "เริ่มเล่น"; props ยืดหยุ่น (icon/mediaSlot, container/startButton className) ออกแบบพอดีจอเดียวตามเกณฑ์ผู้สูงอายุ
 - **[CODE] ใส่หน้าแนะนำใน G1/G3/G6** — G1/G3 เพิ่ม phase `showIntro` นำหน้าโจทย์แรก; G6 เพิ่ม phase `showHowTo` (how-to-play ระดับเกม) นำหน้า scenario intro เดิม; ทุกเกม log `game_intro_start`
 - **[REFACTOR] G13 ใช้ GameIntro แทน tutorial เดิม + แก้เนื้อหา** — เปลี่ยนชื่อเป็น "ต่อไอติมรู้ทันสื่อ" + objective เชิงชวนเล่น; คงธีมแอมเบอร์ผ่าน `containerClassName`/`startButtonClassName` และรูปกรวยผ่าน `mediaSlot` (การขัดเกลา copy สร้างแรงจูงใจเพิ่มยังอยู่ใน US-CF-13)
 - **[DECISION] แสดงหน้าแนะนำทุกครั้งที่เปิดเกม** (per-game, ไม่ใช้ localStorage flag) — ตอบ open question ของ US-CF-03
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; eslint 5 warnings เป็นหนี้เดิมทั้งหมด (`<img>` G3, `RESPONSE_*` unused G6) ไม่มี issue ใหม่; รอ browser QA พอดีจอ (AC #5)
 
 ## 2026-08-03 (CODE — US-CF-02: Start Menu เหลือปุ่ม Play เดียว)
-- **[CODE] ซ่อนโหมด Manual + เปลี่ยนปุ่ม Auto Flow เป็นปุ่ม Play** ใน `src/app/lessons/page.tsx` ตาม [US-CF-02](./agile/user-stories/US-CF-02.md) (client feedback #2) — เพิ่ม flag `SHOW_MANUAL_MODE = false` (soft-hide, ไม่ลบโค้ด), ปุ่ม Flow กลายเป็นปุ่ม "เริ่มเล่น" + ไอคอน `Play` ปุ่มเดียวกลางจอ, ปรับ heading เป็น "พร้อมเริ่มเรียนรู้หรือยัง?"
+- **[CODE] ซ่อนโหมด Manual + เปลี่ยนปุ่ม Auto Flow เป็นปุ่ม Play** ใน `src/app/lessons/page.tsx` ตาม [US-CF-02](./agile/user-stories/archives/US-CF-02.md) (client feedback #2) — เพิ่ม flag `SHOW_MANUAL_MODE = false` (soft-hide, ไม่ลบโค้ด), ปุ่ม Flow กลายเป็นปุ่ม "เริ่มเล่น" + ไอคอน `Play` ปุ่มเดียวกลางจอ, ปรับ heading เป็น "พร้อมเริ่มเรียนรู้หรือยัง?"
 - **[GUARD] mount logic ก็ gate ด้วย `SHOW_MANUAL_MODE`** — ผู้ใช้ที่มี cookie `learningMode=manual` เดิมจะไม่หลุดไปหน้า lessons list อีก แต่เข้า Start Menu (Play) เสมอ
-- **[KEEP] ไม่แตะ `handleStartFlowMode`** (ข้อกำหนด: ห้ามเปลี่ยน behavior ของ Auto Flow) — หมายเหตุ: ปัจจุบันยัง game-first ตาม `863895c`, การรื้อกลับเป็น video-first เป็นงานของ [US-FLOW-01](./agile/user-stories/US-FLOW-01.md)
+- **[KEEP] ไม่แตะ `handleStartFlowMode`** (ข้อกำหนด: ห้ามเปลี่ยน behavior ของ Auto Flow) — หมายเหตุ: ปัจจุบันยัง game-first ตาม `863895c`, การรื้อกลับเป็น video-first เป็นงานของ [US-FLOW-01](./agile/user-stories/archives/US-FLOW-01.md)
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; `eslint lessons/page.tsx` ไม่มี issue ใหม่ (คงหนี้เดิม: `useState<any>`, set-state-in-effect — US-DEBT-01); รอ browser QA (AC #4)
 
 ## 2026-08-03 (TASK — US-CF-01B: Menu Drawer + ปุ่มไปหน้าแรก)
-- **[TASK] เพิ่ม [US-CF-01B](./agile/user-stories/US-CF-01B.md)** (ต่อยอด [US-CF-01](./agile/user-stories/US-CF-01.md)) — ย้าย action ใน header (ปุ่มรีเซ็ต) เข้า **menu drawer** + เพิ่มปุ่ม **"ไปหน้าแรก"** → Start Menu / Landing (`/`)
+- **[TASK] เพิ่ม [US-CF-01B](./agile/user-stories/archives/US-CF-01B.md)** (ต่อยอด [US-CF-01](./agile/user-stories/archives/US-CF-01.md)) — ย้าย action ใน header (ปุ่มรีเซ็ต) เข้า **menu drawer** + เพิ่มปุ่ม **"ไปหน้าแรก"** → Start Menu / Landing (`/`)
 - **[CONSTRAINT] ไม่นำปุ่มปรับขนาด font (ก/ก+/ก++) กลับมา** — ทีมยืนยันไม่ต้องการให้ปรับขนาด font ได้อีก; "action เดิมบนแท็บปรับขนาด UI" ที่ย้ายเข้า drawer = ปุ่มรีเซ็ต ไม่รวม font
 - **[SYNC]** ลงทะเบียนใน Product Backlog (บล็อก Client Feedback) และ Project Index; ยังไม่แตะโค้ด (task ใหม่ รอเริ่ม)
 
 ## 2026-08-03 (CODE — US-CF-01: ลบแท็บปรับขนาด UI)
-- **[CODE] ลบ UI ปุ่มปรับขนาดตัวอักษร (ก/ก+/ก++) ออกจาก header** ใน `src/components/AppLayout.tsx` ตาม [US-CF-01](./agile/user-stories/US-CF-01.md) (client feedback #1) — ลบ state `size`, handler `changeSize`, และ `initialSize` ออกจาก destructure เพื่อไม่ให้เกิด unused-var; ปุ่มรีเซ็ต + header คงเดิม
+- **[CODE] ลบ UI ปุ่มปรับขนาดตัวอักษร (ก/ก+/ก++) ออกจาก header** ใน `src/components/AppLayout.tsx` ตาม [US-CF-01](./agile/user-stories/archives/US-CF-01.md) (client feedback #1) — ลบ state `size`, handler `changeSize`, และ `initialSize` ออกจาก destructure เพื่อไม่ให้เกิด unused-var; ปุ่มรีเซ็ต + header คงเดิม
 - **[KEEP] คงกลไก font-size เบื้องหลัง** (AC #3) — `layout.tsx` ยังอ่าน cookie `naplab_ml_size` → `data-size`, สเกลใน `globals.css` ไม่แตะ; หากต้องเปิด UI ใหม่คืนปุ่มที่ comment ไว้ใน header
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; `eslint AppLayout.tsx` ไม่มี issue ใหม่ (คงหนี้เดิม: theme/session unused, `any`, set-state-in-effect — อยู่ใน US-DEBT-01); รอ browser QA ยืนยัน layout (AC #2)
 
 ## 2026-08-03 (DECISION — Client feedback 2026-07-31: กลับ Flow เป็น video-first + G13→Start Menu)
-- **[DECISION] รับ client feedback [ML-2026-07-31](./agile/meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #6, #7** — Flow เรียนต่อเนื่องกลับเป็น **วิดีโอนำ→เกม** (คลิป→G1→คลิป→G3→คลิป→G6) และ **จบ G13 → กลับ Start Menu** (ไม่ไป posttest) → กลับทิศ [US-FLOW-01](./agile/user-stories/US-FLOW-01.md) commit `863895c` ที่เป็น game-first + posttest
-- **[DOC] เขียน [US-FLOW-01](./agile/user-stories/US-FLOW-01.md) ใหม่เป็น v2.0** — flow diagram/AC/technical tasks เป็น video-first; ปิด Open Question ปลาย G13 (= Start Menu); ระบุชัดว่าโค้ด `863895c` ต้องรื้อกลับ; สถานะ 🔁 REVISED (ยัง mark done ไม่ได้ตาม AGENT ข้อ 1)
-- **[DOC] เพิ่มหมายเหตุ Override ใน [US-CF-06](./agile/user-stories/US-CF-06.md) (ถอด posttest ปลาย Flow) และ [US-CF-07](./agile/user-stories/US-CF-07.md) (video-first แทน game-first)**
+- **[DECISION] รับ client feedback [ML-2026-07-31](./agile/meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #6, #7** — Flow เรียนต่อเนื่องกลับเป็น **วิดีโอนำ→เกม** (คลิป→G1→คลิป→G3→คลิป→G6) และ **จบ G13 → กลับ Start Menu** (ไม่ไป posttest) → กลับทิศ [US-FLOW-01](./agile/user-stories/archives/US-FLOW-01.md) commit `863895c` ที่เป็น game-first + posttest
+- **[DOC] เขียน [US-FLOW-01](./agile/user-stories/archives/US-FLOW-01.md) ใหม่เป็น v2.0** — flow diagram/AC/technical tasks เป็น video-first; ปิด Open Question ปลาย G13 (= Start Menu); ระบุชัดว่าโค้ด `863895c` ต้องรื้อกลับ; สถานะ 🔁 REVISED (ยัง mark done ไม่ได้ตาม AGENT ข้อ 1)
+- **[DOC] เพิ่มหมายเหตุ Override ใน [US-CF-06](./agile/user-stories/archives/US-CF-06.md) (ถอด posttest ปลาย Flow) และ [US-CF-07](./agile/user-stories/archives/US-CF-07.md) (video-first แทน game-first)**
 - **[SYNC] [Product Backlog](./agile/01-product-backlog.md)** — แก้แถว US-FLOW-01 (AC + สถานะ 🔁 REVISED); **sync สถานะ US-CF-04 ใน [ML-2026-07-31](./agile/meeting-log/ML-2026-07-31-client-feedback.md) เป็น 🟢 Done (`8ba7c77`)** ให้ตรงกับ backlog (ตรวจแล้ว: `GameChoiceButton.jsx` + globals.css + G1/G3/G6 แก้จริง)
 - **[NOTE] ยังไม่แตะโค้ด** — รอบนี้อัปเดตเฉพาะเอกสารตามคำสั่ง "อัปเดตเอกสารก่อน"; การรื้อโค้ด video-first + G13→Start Menu เป็น task ถัดไป
 
@@ -1375,19 +1430,19 @@
 - **[FIX] แก้จังหวะ countdown ของ `video/page.tsx`** — ก่อนคลิปจบ ปุ่ม "ต่อไป" เป็นปุ่มปกติและยังไม่จับเวลา; เมื่อ YouTube ส่งสถานะ `ENDED` จึง mount `AutoAdvanceButton` เพื่อแสดง progress เฉพาะในปุ่มถัดไปและ auto-advance หลัง 15 วินาที
 - **[FIX] เล่นซ้ำ reset countdown** — กด "เล่นซ้ำ" จะ unmount progress/ยกเลิก timer ระหว่างดูใหม่ และเริ่มรอบ 15 วินาทีใหม่เมื่อคลิปจบอีกครั้ง
 - **[UI] ทำ progress ให้มองเห็นบนปุ่มพื้นขาว** — เพิ่ม optional `progressClassName` ให้ shared `AutoAdvanceButton` (ค่า default เดิมยังเป็น `bg-white/30` จึงไม่กระทบ G1/G3/G6) และกำหนดหน้าคลิปเป็น `--primary-light`; แถบถูก clip อยู่เฉพาะครึ่งปุ่ม "ต่อไป" ส่วน "เล่นซ้ำ" ไม่มี progress
-- **[DOC] Sync [US-VIDEO-01](./agile/user-stories/US-VIDEO-01.md) และ [Sprint 08](./agile/sprint-backlog/sprint-08.md) ให้ตรงพฤติกรรมที่แก้**
+- **[DOC] Sync [US-VIDEO-01](./agile/user-stories/archives/US-VIDEO-01.md) และ [Sprint 08](./agile/sprint-backlog/sprint-08.md) ให้ตรงพฤติกรรมที่แก้**
 
 ## 2026-07-31 (CODE — รื้อหน้าคลิปวิดีโอสั้น US-VIDEO-01)
 - **[CODE] รื้อ `video/page.tsx` ตาม US-VIDEO-01** — header กระชับ (badge "บทที่ X" + ชื่อคลิป, `flex items-center` ให้ badge center แนวตั้งแม้ชื่อ wrap หลายบรรทัด); กล่องคลิปเป็น `flex-1 min-h-0` พื้นดำกรอบ teal ให้ YT iframe letterbox (fit-in) เต็มพื้นที่ที่เหลือ
 - **[MECHANIC] ปุ่มล่าง 2 ตัว (เล่นซ้ำ | ต่อไป)** สไตล์ G1/G3/G6 (ติดกัน เส้นคั่น radius 25px บน) — "ต่อไป" กดข้ามได้ทันทีและใช้ `AutoAdvanceButton` แสดง progress/ไปเกมถัดไปเองเมื่อครบ 15 วิ (`video_auto_advance`); เมื่อคลิปจบหรือผู้ใช้กด "เล่นซ้ำ" จะยกเลิก auto-advance โดย "เล่นซ้ำ" ใช้ `seekTo(0,true)` + `playVideo()` และ log `replay_video`
 - **[CLEANUP] ลบองค์ประกอบไม่จำเป็น** — subtitle "*กรุณารับชม...*", ปุ่ม external YouTube (`open_external_youtube`), ลิงก์ "ข้ามวิดีโอ (ทดสอบ)" (`skip_video`/`handleSkip`) และตัวแปรที่ค้าง (`videoFinished`, `videoUrl`)
-- **[DOC] Sync [US-VIDEO-01](./agile/user-stories/US-VIDEO-01.md) และ [Sprint 08](./agile/sprint-backlog/sprint-08.md)** ให้ตรง implementation ใหม่; คงสถานะรอ QA เพราะยังไม่ได้ playtest บนอุปกรณ์จริง
+- **[DOC] Sync [US-VIDEO-01](./agile/user-stories/archives/US-VIDEO-01.md) และ [Sprint 08](./agile/sprint-backlog/sprint-08.md)** ให้ตรง implementation ใหม่; คงสถานะรอ QA เพราะยังไม่ได้ playtest บนอุปกรณ์จริง
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; eslint ไม่เพิ่ม issue ใหม่ (คงหนี้เดิมของไฟล์: YT `any`, `sdkLoaded` let, empty catch, setState-in-effect — อยู่ใน US-DEBT-01)
 
 ## 2026-07-31 (TASK — รื้อหน้าคลิปวิดีโอสั้น)
-- **[TASK] เพิ่ม [US-VIDEO-01](./agile/user-stories/US-VIDEO-01.md)** — รื้อ UI หน้าคลิป (`video/page.tsx`) จาก design draft ผู้ใช้: header กระชับ (badge "บทที่ X" + ชื่อคลิปด้านบน, badge center แนวตั้งเมื่อชื่อยาว), คลิป fit-in ในกล่องใหญ่ขึ้น (letterbox ไม่ crop), ลบ subtitle/ปุ่ม external YouTube/ลิงก์ skip ทดสอบ
+- **[TASK] เพิ่ม [US-VIDEO-01](./agile/user-stories/archives/US-VIDEO-01.md)** — รื้อ UI หน้าคลิป (`video/page.tsx`) จาก design draft ผู้ใช้: header กระชับ (badge "บทที่ X" + ชื่อคลิปด้านบน, badge center แนวตั้งเมื่อชื่อยาว), คลิป fit-in ในกล่องใหญ่ขึ้น (letterbox ไม่ crop), ลบ subtitle/ปุ่ม external YouTube/ลิงก์ skip ทดสอบ
 - **[MECHANIC] ปุ่มล่าง 2 ตัวสไตล์ G1/G3/G6** — เล่นซ้ำ | ต่อไป (ติดกัน มีเส้นคั่น); task draft เดิมเสนอปลดล็อกเมื่อคลิปจบหรือครบ 15 วินาที แต่ implementation ล่าสุดเปลี่ยนเป็นเริ่ม progress/auto-advance 15 วินาทีหลังคลิปจบเท่านั้น; "เล่นซ้ำ" ใช้ YouTube IFrame API (`seekTo(0)` + `playVideo()`) และ reset countdown
-- **[SYNC]** register ใต้ [US-UX-05](./agile/user-stories/US-UX-05.md) ใน Sprint 08 (v1.2); ยังไม่แตะโค้ด implementation
+- **[SYNC]** register ใต้ [US-UX-05](./agile/user-stories/archives/US-UX-05.md) ใน Sprint 08 (v1.2); ยังไม่แตะโค้ด implementation
 
 ## 2026-07-31 (CODE — G13 Canvas Remake v2)
 - **[CODE] Remake `G13ScoopStacker.tsx` บน HTML Canvas** — React ดูแล tutorial/HUD/summary เท่านั้น; scoop, bomb, cone/tower, debris, collision และ wobble อยู่ใน `requestAnimationFrame` simulation
@@ -1402,10 +1457,10 @@
 - **[VERIFY]** `npx tsc --noEmit` ผ่าน; ESLint G13 ไม่มี error (warning `<img>` tutorial 1 รายการ); `git diff --check` ผ่าน
 
 ## 2026-07-30 (TASK — G13 Canvas Remake)
-- **[TASK] เพิ่ม [US-GAME-13-R2](./agile/user-stories/US-GAME-13-R2.md)** — remake เกมวางไอติมใหม่บน HTML Canvas; ตัด emoji/ข้อความความรู้จากวัตถุเกม เปลี่ยนเป็นไอติมจริงและอุปสรรคระเบิดที่ทำไอติมบนสุดร่วงไม่เกิน 2 ลูก
+- **[TASK] เพิ่ม [US-GAME-13-R2](./agile/user-stories/archives/US-GAME-13-R2.md)** — remake เกมวางไอติมใหม่บน HTML Canvas; ตัด emoji/ข้อความความรู้จากวัตถุเกม เปลี่ยนเป็นไอติมจริงและอุปสรรคระเบิดที่ทำไอติมบนสุดร่วงไม่เกิน 2 ลูก
 - **[MECHANIC] ระบุ stack/collision ใหม่** — ลูกแรกลงกรวย ส่วนลูกถัดไปต่อทันทีเมื่อชนไอติมบนสุด; หอโยกมากขึ้นตามความสูง; วัตถุพ้น playfield ต้องถูก clip/cleanup ไม่ถูก CSS บีบ; คงเวลาเดิม 75 วินาทีและไม่มี Game Over
 - **[ART] กำหนด asset กรวย SVG/vector** — ทรงกรวยจริงพร้อมลายวาฟเฟิล; runtime game object render ลง Canvas และรองรับ high-DPR โดย physics ไม่เปลี่ยน
-- **[SYNC]** mark [US-GAME-13-R1](./agile/user-stories/US-GAME-13-R1.md) เป็น superseded และอัปเดต Product Backlog, Sprint 08 และ Project Index ให้ชี้ R2; ยังไม่แตะโค้ด implementation
+- **[SYNC]** mark [US-GAME-13-R1](./agile/user-stories/archives/US-GAME-13-R1.md) เป็น superseded และอัปเดต Product Backlog, Sprint 08 และ Project Index ให้ชี้ R2; ยังไม่แตะโค้ด implementation
 
 ## 2026-07-30 (UI — responsive font + ปิด browser text autosizing, G1/G3 reveal)
 - **[DOC] ปรับ requirement หน้าเฉลย G1/G3 ให้ตรงแบบ G6** (`US-GAME-01-R1.md`, `US-GAME-03-R1.md`) — หลังตอบไม่ย้ำข่าว/ภาพเดิม; เหลือ verdict, คำอธิบายที่ scroll ภายใน และปุ่มถัดไป docked ด้านล่าง โดย G3 ยังคงแสดง `ai_disclosure` ในหน้าเฉลย
@@ -1465,14 +1520,14 @@
   - ✅ tsc + lint สะอาด
 
 ## 2026-07-30 (CODE — G6 flow ใหม่ Intro→Chat แก้ crowding)
-- **[CODE] G6 แยกเป็น 2 เฟสต่อสถานการณ์** (`G6LineSimulation.jsx`, [US-GAME-06-R1](./agile/user-stories/US-GAME-06-R1.md)): จอ 16:9 เดิม title+instruction+จอจำลอง+ปุ่ม บีบกันจนไม่เหลือที่ →
+- **[CODE] G6 แยกเป็น 2 เฟสต่อสถานการณ์** (`G6LineSimulation.jsx`, [US-GAME-06-R1](./agile/user-stories/archives/US-GAME-06-R1.md)): จอ 16:9 เดิม title+instruction+จอจำลอง+ปุ่ม บีบกันจนไม่เหลือที่ →
   - **Intro:** เต็มจอโชว์สถานการณ์ (หัวข้อ + คำนำ) + ปุ่ม "อ่านข้อความเลย →" (ข้าม) + **auto ไปแชทใน 30 วิ** (progress บางๆ, จังหวะนำทางไม่ทำโทษ)
   - **Chat:** จอจำลองได้พื้นที่เต็ม (ตัด title ใหญ่ออก เหลือ instruction เล็ก) → ฟองทยอยขึ้น (gate ด้วย `introDone`) → ปุ่ม 3 ตัวเลือกแสดงแทนปุ่มข้าม
   - state `introDone` (reset ทุกสถานการณ์), auto-advance useEffect 30s, keyframe `g6IntroProgress`
   - ✅ tsc + lint สะอาด
 
 ## 2026-07-30 (CODE — G6 ปุ่ม + จอ LINE responsive/auto-scroll)
-- **[CODE] G6 ปรับปุ่มตอบ + จอจำลอง** (`G6LineSimulation.jsx`, [US-GAME-06-R1](./agile/user-stories/US-GAME-06-R1.md)):
+- **[CODE] G6 ปรับปุ่มตอบ + จอจำลอง** (`G6LineSimulation.jsx`, [US-GAME-06-R1](./agile/user-stories/archives/US-GAME-06-R1.md)):
   - ปุ่มตอบ: สลับลำดับ **ปฏิเสธ→ยอมรับ→นิ่งเฉย**, ไอคอนนิ้วโป้ง (`ThumbsUp`/`ThumbsDown`/`EyeOff` แทน Send/Ban), **สีเต็มปุ่ม** (ปฏิเสธ=แดง, ยอมรับ=เขียว, นิ่งเฉย=เหลือง), เอา sub-label วงเล็บออก, ชิดขอบล่าง + radius `25px 25px 0 0`
   - ⚠️ **flag แล้ว/ผู้ใช้ยืนยัน:** เขียว+👍 บน "ยอมรับ" (=ทำตามมิจ, เสี่ยง) ขัดกับเป้าหมายสอน + สีคงที่ = บอกใบ้ — ให้ UX/วิชาการทบทวนก่อน production
   - **จอ LINE จำลอง responsive:** โซนแชท `max-h-[40vh]` + `overflow-y-auto` (หด/ขยายตามความสูง viewport — ใช้ `vh` รองรับ WebView เก่า A10s; ค่า 40vh tunable) + **auto-scroll** ฟองล่าสุด (ref + useEffect on revealedCount)
@@ -1480,7 +1535,7 @@
   - ✅ tsc + lint สะอาด
 
 ## 2026-07-30 (CODE — G3 เอาวงกลมจุดสังเกตออก + หน้าเฉลยแบบ G1)
-- **[CODE] G3 ลบระบบวงกลมแดง (hotspot) + หน้าเฉลยแบบ G1** (`G3AIOrNot.jsx`, [US-GAME-03-R1](./agile/user-stories/US-GAME-03-R1.md)):
+- **[CODE] G3 ลบระบบวงกลมแดง (hotspot) + หน้าเฉลยแบบ G1** (`G3AIOrNot.jsx`, [US-GAME-03-R1](./agile/user-stories/archives/US-GAME-03-R1.md)):
   - **ลบ hotspot circles + tooltip + `@keyframes pulse`** ออกจากภาพ (ผู้สูงอายุไม่เข้าใจวงกลม + รกจอ) — เหลือเฉลยแค่ผล (จริง/ปลอม) + คำอธิบายข้อความ
   - หน้าเฉลยใช้โครงแบบ G1: การ์ดภาพ + **แถบผลเป็นหัวการ์ด** (สีตามผล) + **แผงคำอธิบาย `CustomScrollArea` (scroll bar เสมอ) ยืดชิดล่าง + ปุ่ม "ต่อไป" ลอยทับ** (radius 25px top); ซ่อนหัวข้อ claim ในหน้าเฉลยเพื่อลดความรก; คงป้าย `ai_disclosure` + ปุ่มซูม
   - ⚠️ **diverge จาก GDD §G3** (ที่กำหนด bounding-box จุดสังเกต) — flag ทีมวิชาการ; data `hotspots` ใน QUESTIONS ปล่อยไว้ไม่ใช้ (ตัดทีหลังได้)
@@ -1488,13 +1543,13 @@
 - **[CODE] G3 ขยายฟอนต์หัวข้อคำถามให้เท่า G1** (`G3AIOrNot.jsx`): "หัวข้อวิเคราะห์:" 16→**29px หนา** (เท่าหัวข้อข่าว G1), ตัวโจทย์ 20→**26px** (เท่าเนื้อข่าว G1)
 
 ## 2026-07-30 (CODE — G3 ทำ layout/ปุ่มเหมือน G1)
-- **[CODE] G3 รื้อ layout ให้เหมือน G1** (`G3AIOrNot.jsx`, [US-GAME-03-R1](./agile/user-stories/US-GAME-03-R1.md)): เปลี่ยนเป็น 3 โซน (toolbar บน / หัวข้อ+ภาพ+เฉลย scroll กลาง / ปุ่มตอบ 1 แถว**ชิดขอบล่าง**), ปุ่มตอบแล้วสลับเป็นปุ่ม "ต่อไป" (สูง 100px, radius `25px 25px 0 0`)
+- **[CODE] G3 รื้อ layout ให้เหมือน G1** (`G3AIOrNot.jsx`, [US-GAME-03-R1](./agile/user-stories/archives/US-GAME-03-R1.md)): เปลี่ยนเป็น 3 โซน (toolbar บน / หัวข้อ+ภาพ+เฉลย scroll กลาง / ปุ่มตอบ 1 แถว**ชิดขอบล่าง**), ปุ่มตอบแล้วสลับเป็นปุ่ม "ต่อไป" (สูง 100px, radius `25px 25px 0 0`)
   - **เปลี่ยน label + ไอคอนให้เหมือน G1** (ตามคำสั่งผู้ใช้): จริง=👍`ThumbsUp`(เขียว)=`real`, ปลอม=👎`ThumbsDown`(แดง)=`ai`, ไม่แน่ใจ=❓`CircleHelp`(teal)=`unsure` (เลิกใช้ Bot/Camera)
   - ⚠️ **divergence จาก GDD** (คำ "สร้างโดย AI"/"ภาพถ่ายจริง" → "จริง/ปลอม") — logic (real/ai/unsure) + ai_disclosure ไม่เปลี่ยน; **flag ให้ทีมวิชาการยืนยันคำ "ปลอม"**
   - ✅ tsc + lint สะอาด (เหลือ pre-existing `<img>` warning เดิม)
 
 ## 2026-07-30 (US-DEVHUB-01 — เพิ่มฟอนต์ result modal ใน Dev Game Hub)
-- **[DOC] สร้าง [US-DEVHUB-01](./agile/user-stories/US-DEVHUB-01.md)** — task เพิ่มขนาดฟอนต์หน้าสรุปผล (result modal) ใน Dev Game Hub; ระบุชัดว่าเป็น modal **dev-only** (`/dev/games`) ไม่ใช่หน้าสรุปจริงของผู้เล่น (`RewardScreen.jsx` — นอกขอบเขต)
+- **[DOC] สร้าง [US-DEVHUB-01](./agile/user-stories/archives/US-DEVHUB-01.md)** — task เพิ่มขนาดฟอนต์หน้าสรุปผล (result modal) ใน Dev Game Hub; ระบุชัดว่าเป็น modal **dev-only** (`/dev/games`) ไม่ใช่หน้าสรุปจริงของผู้เล่น (`RewardScreen.jsx` — นอกขอบเขต)
 - **[CODE] เพิ่มฟอนต์ result modal** (`src/app/dev/games/DevGameHubClient.tsx`): caption 14→24px, "ได้ N ดาว" 24→**34px**, ดาว 28→**44**, หมายเหตุ 12→22px, ปุ่ม default→**26px** + สูงขึ้น (py-3.5); คง logic/layout เดิม; ✅ tsc + lint สะอาด
 
 ## 2026-07-30 (CODE — ปรับฟอนต์ปุ่มต่อไป / คำอธิบาย)
@@ -1518,7 +1573,7 @@
   - ✅ `tsc --noEmit` ผ่าน + vitest unit 7/7 ผ่าน | pre-existing lint (G1 unescaped `"` บรรทัด 152, G3 `<img>`) ไม่เกี่ยวกับงานนี้ (อยู่ใน backlog 79 errors) | ⏳ ยังไม่ได้ playtest คลิกจริง + audit zero-scroll บน A10s
 
 ## 2026-07-30 (เคาะสเปกปุ่มตอบ G1/G3/G6 — เอกสารก่อนแก้โค้ด)
-- **[DECISION] ปุ่มตอบเปลี่ยนจาก 3 แถวเรียงลง → 1 แถวแนวนอน** (จากภาพจริงที่ปุ่มกินเกือบครึ่งจอ) บันทึกใน [US-GAME-01-R1](./agile/user-stories/US-GAME-01-R1.md) / [US-GAME-03-R1](./agile/user-stories/US-GAME-03-R1.md) / [US-GAME-06-R1](./agile/user-stories/US-GAME-06-R1.md) — **ยังไม่แตะโค้ดตามที่ผู้ใช้สั่ง**:
+- **[DECISION] ปุ่มตอบเปลี่ยนจาก 3 แถวเรียงลง → 1 แถวแนวนอน** (จากภาพจริงที่ปุ่มกินเกือบครึ่งจอ) บันทึกใน [US-GAME-01-R1](./agile/user-stories/archives/US-GAME-01-R1.md) / [US-GAME-03-R1](./agile/user-stories/archives/US-GAME-03-R1.md) / [US-GAME-06-R1](./agile/user-stories/archives/US-GAME-06-R1.md) — **ยังไม่แตะโค้ดตามที่ผู้ใช้สั่ง**:
   - 1 แถว 3 ปุ่มเท่ากัน, **ปุ่มสูงขึ้น**, **ติดกันไม่เว้นช่องไฟแต่มีเส้น border คั่นชัด**, ไอคอนบน+คำสั้นล่าง
   - ใช้ไอคอน SVG จาก `lucide-react` (ติดตั้งแล้ว `^0.475.0` — ไม่ต้องเพิ่ม dep; Google Material Symbols เป็นทางเลือก)
   - **ไอคอนต่างกันตามความหมายของแต่ละเกม** (ไม่ก๊อป 👍/👎 ข้ามเกม): G1 จริง/ปลอม/ไม่แน่ใจ = 👍`ThumbsUp`/👎`ThumbsDown`/❓`CircleHelp`; G3 AI/ภาพจริง/ไม่แน่ใจ = 🤖`Bot`/📸`Camera`/❓`CircleHelp`; G6 ยอมรับ/ปฏิเสธ/นิ่งเฉย = `Send`/`Ban`/`EyeOff` (เสนอ รอยืนยัน)
@@ -1527,8 +1582,8 @@
   - G13-R1 ระบุว่าสเปกนี้ **ไม่เกี่ยว** (ไม่มีปุ่มตัวเลือก — input ลากโคน)
 
 ## 2026-07-30 (Doc sync + task รื้อ UI 4 มินิเกม Flow)
-- **[NEW] เพิ่ม task รื้อ UI/layout 4 มินิเกม (แยกรายเกม) ตาม GDD** — เป็น breakdown ของ [US-UX-05](./agile/user-stories/US-UX-05.md) ใน Sprint 08, ผูกกับ Flow ใหม่ ([US-FLOW-01](./agile/user-stories/US-FLOW-01.md)):
-  - [US-GAME-01-R1](./agile/user-stories/US-GAME-01-R1.md) G1 (GDD: mechanics §G1), [US-GAME-03-R1](./agile/user-stories/US-GAME-03-R1.md) G3 (+ ai_disclosure), [US-GAME-06-R1](./agile/user-stories/US-GAME-06-R1.md) G6 (LINE fidelity v2.0), [US-GAME-13-R1](./agile/user-stories/US-GAME-13-R1.md) G13 (เกมปิดท้าย Flow)
+- **[NEW] เพิ่ม task รื้อ UI/layout 4 มินิเกม (แยกรายเกม) ตาม GDD** — เป็น breakdown ของ [US-UX-05](./agile/user-stories/archives/US-UX-05.md) ใน Sprint 08, ผูกกับ Flow ใหม่ ([US-FLOW-01](./agile/user-stories/archives/US-FLOW-01.md)):
+  - [US-GAME-01-R1](./agile/user-stories/archives/US-GAME-01-R1.md) G1 (GDD: mechanics §G1), [US-GAME-03-R1](./agile/user-stories/archives/US-GAME-03-R1.md) G3 (+ ai_disclosure), [US-GAME-06-R1](./agile/user-stories/archives/US-GAME-06-R1.md) G6 (LINE fidelity v2.0), [US-GAME-13-R1](./agile/user-stories/archives/US-GAME-13-R1.md) G13 (เกมปิดท้าย Flow)
   - ขอบเขต: UI ใหม่ + layout single-screen (zero-scroll) + logic บางจุดตาม GDD — **ยืนยันจากโค้ดว่ากลไกหลักตาม GDD แล้ว** (G6 มี reply-choice v2.0, G1 มี "ไม่แน่ใจ", G3 มี swipe/กรอบ/ai_disclosure) จึงเน้น UI/layout ไม่ใช่รื้อกลไก; รายการ logic fix เจาะจงให้ groom กับทีมตอนเริ่มงาน
   - G1/G3/G6 ยังเป็น legacy `.jsx` → แนะนำย้าย `.tsx` ระหว่างรื้อ; ลงทะเบียนใน Sprint 08 committed table (กลุ่มย่อยใต้ US-UX-05)
 
@@ -1539,11 +1594,11 @@
 - **[FIX] `docs/index.md`** — Current Sprint `Sprint 03 polishing` → `Sprint 08` (active), Last Updated → 2026-07-30, แก้ count Backlog (Should 5→7, Nice 3→4), G8/G11/G13 ในรายการ GDD จาก 🟡 ข้อเสนอ → 🔨/🟢 Prototype
 - **[NEW] เพิ่ม user story ที่ขาด** — G8/G11/G13 มี component + data + ลงทะเบียน Dev Game Hub แล้วแต่ไม่มีใน backlog:
   - เพิ่มแถว US-GAME-08 (Should, 🟢 playtest แล้ว), US-GAME-11 (Should, 🔨), US-GAME-13 (Nice, 🔨 — terminal ของ US-FLOW-01) ใน Product Backlog
-  - สร้างไฟล์ [US-GAME-11.md](./agile/user-stories/US-GAME-11.md) + [US-GAME-13.md](./agile/user-stories/US-GAME-13.md) (US-GAME-08.md มีอยู่แล้ว)
+  - สร้างไฟล์ [US-GAME-11.md](./agile/user-stories/archives/US-GAME-11.md) + [US-GAME-13.md](./agile/user-stories/archives/US-GAME-13.md) (US-GAME-08.md มีอยู่แล้ว)
 - ⚠️ **ยังไม่ได้ทำ (นอกขอบเขต doc-sync):** prototype G12 (Chuzzle) + US-GAME-11/12 ที่ทำเซสชันก่อนยังค้างบน branch `game-design` (`364e270`, `06c3378`) ยังไม่ merge เข้า `development` — `design-g12.md` โผล่ใน index แต่ไม่มีโค้ดบน branch นี้ (รอทีมตัดสินใจ merge); การ์ด G11 ใน Dev Game Hub ยังไม่ผูก `designDoc`; design-g11/g13 ยังเป็น 🏗️ Draft
 
 ## 2026-07-30 (CODE — G3 เอาวงกลมจุดสังเกตออก + หน้าเฉลยแบบ G1)
-- **[CODE] G3 ลบระบบวงกลมแดง (hotspot) + หน้าเฉลยแบบ G1** (`G3AIOrNot.jsx`, [US-GAME-03-R1](./agile/user-stories/US-GAME-03-R1.md)):
+- **[CODE] G3 ลบระบบวงกลมแดง (hotspot) + หน้าเฉลยแบบ G1** (`G3AIOrNot.jsx`, [US-GAME-03-R1](./agile/user-stories/archives/US-GAME-03-R1.md)):
   - **ลบ hotspot circles + tooltip + `@keyframes pulse`** ออกจากภาพ (ผู้สูงอายุไม่เข้าใจวงกลม + รกจอ) — เหลือเฉลยแค่ผล (จริง/ปลอม) + คำอธิบายข้อความ
   - หน้าเฉลยใช้โครงแบบ G1: การ์ดภาพ + **แถบผลเป็นหัวการ์ด** (สีตามผล) + **แผงคำอธิบาย `CustomScrollArea` (scroll bar เสมอ) ยืดชิดล่าง + ปุ่ม "ต่อไป" ลอยทับ** (radius 25px top); ซ่อนหัวข้อ claim ในหน้าเฉลยเพื่อลดความรก; คงป้าย `ai_disclosure` + ปุ่มซูม
   - ⚠️ **diverge จาก GDD §G3** (ที่กำหนด bounding-box จุดสังเกต) — flag ทีมวิชาการ; data `hotspots` ใน QUESTIONS ปล่อยไว้ไม่ใช้ (ตัดทีหลังได้)
@@ -1586,7 +1641,7 @@
 ## 2026-07-26
 - **[REPORT] จัดทำและตรวจสอบ Weekly Progress Report สัปดาห์ที่ 30 (20-26 กรกฎาคม 2026)** (`docs/reports/weekly/weekly-2026-W30.md`, `docs/agile/user-stories/US-GAME-13.md`, `docs/agile/01-product-backlog.md`, `docs/index.md`):
   - ตรวจสอบประวัติ Git Log และซอร์สโค้ดในรอบสัปดาห์ (Next.js Monorepo, Portainer Env Deployment, G12 Chuzzle Refinements, G13 Scoop Stacker Prototype, Epic E-WORLD / Sprint 07 Planning)
-  - สร้าง User Story [US-GAME-13](./agile/user-stories/US-GAME-13.md) (G13 Scoop Stacker) เพื่อลงทะเบียนใน Product Backlog
+  - สร้าง User Story [US-GAME-13](./agile/user-stories/archives/US-GAME-13.md) (G13 Scoop Stacker) เพื่อลงทะเบียนใน Product Backlog
   - รวบรวมสรุปความคืบหน้า รายงานระบบที่ยังขาด (Missing Systems) และแผนงานสัปดาห์ถัดไปลงใน `docs/reports/weekly/weekly-2026-W30.md`
 
 ## 2026-07-24
@@ -1618,7 +1673,7 @@
 ## 2026-07-21
 - **[SYNC] ปิด gap เอกสารที่ค้างหลังทำ prototype G7–G12 (docs ≠ โค้ด/ backlog)** (`AGENT.md`, `docs/agile/01-product-backlog.md`, `docs/agile/user-stories/US-GAME-11.md`, `US-GAME-12.md`, `docs/index.md`, ลบ `docs/index_fixed.md`/`index_fixed2.md`):
   - **AGENT.md ตรงสแตกจริง:** แก้ Tech Stack `Vite + Express + oxlint + ไม่มี TS/test` → **Next.js 16 (App Router) + React 19 + TypeScript + Supabase/pg + Tailwind + Vitest/Playwright** (`npm test` มีจริง) · ระบุชัดว่าเป็น **hybrid mid-migration** (มีทั้ง `.js` เก่าและ `.ts` ที่ใช้จริง) · แก้ Sequence Engine `src/App.jsx` → Next.js App Router (`src/app/`) · แก้ theme token `src/index.css` → `src/app/globals.css` · เพิ่มรายชื่อเกม prototype G4/G7–G12 + Dev Hub
-  - **สร้าง User Story ที่ขาด:** [US-GAME-11](./agile/user-stories/US-GAME-11.md) (หยุดนิ้ว! คิดก่อนกด) + [US-GAME-12](./agile/user-stories/US-GAME-12.md) (match-ring/อย่ากดลิงก์จี้) — ก่อนหน้านี้มี prototype โค้ดแต่ไม่มี backlog entry เลย · ลงทะเบียน G8/G11/G12 ใน [Product Backlog](./agile/01-product-backlog.md) (Should Have) พร้อมสถานะจริง
+  - **สร้าง User Story ที่ขาด:** [US-GAME-11](./agile/user-stories/archives/US-GAME-11.md) (หยุดนิ้ว! คิดก่อนกด) + [US-GAME-12](./agile/user-stories/archives/US-GAME-12.md) (match-ring/อย่ากดลิงก์จี้) — ก่อนหน้านี้มี prototype โค้ดแต่ไม่มี backlog entry เลย · ลงทะเบียน G8/G11/G12 ใน [Product Backlog](./agile/01-product-backlog.md) (Should Have) พร้อมสถานะจริง
   - **index.md:** เพิ่มลิงก์ G4/G7 ที่หายไปในรายการ Detailed Game Design · แก้สถานะ G8 จาก "🟡 รอทีมจัด Sprint" → "🟢 Prototype (playtest ครบ 5 ด่าน)"
   - **ลบไฟล์ขยะ** `docs/index_fixed.md`, `docs/index_fixed2.md` (สำเนา index ที่ encoding พัง)
   - ⚠️ **ยังค้าง (นอกขอบรอบนี้):** Sprint 05/06 ยังวาง G5/G7/G4 เป็นงาน dev ทั้งที่เป็น QA/prototype แล้ว · deploy-camt wiki (Docker/Portainer) ยังไม่ทบทวนเทียบ Vercel · design-g11.md ยัง 🏗️ Draft ควรอัปเป็น prototype
@@ -1668,7 +1723,7 @@
   - movement ใช้ `requestAnimationFrame` (ตามบทเรียน G5 เลี่ยง `setInterval`), รองรับ `prefers-reduced-motion` (ลดระยะกระโดด ไม่มี screen shake)
   - คลังภัย `src/data/g7-hazards.json` **8 อัน** (เบอร์แปลกโทรเข้า, SMS แนบลิงก์, โฆษณารวยเร็ว, ของรางวัลฟรี, ชวนลงทุน, ยาวิเศษ, ลิงก์ย่อ, อ้างเป็นตำรวจ) มี field `advice` + `ai_disclosure`
   - จบเกมส่งดาวผ่าน `onFinish(stars)` จาก first-try accuracy (≥80% = 3, ≥50% = 2, ต่ำกว่า = 1)
-  - เชื่อมลิงก์ Detailed Design เข้า [01-mechanics.md](./gdd/01-mechanics.md), เปลี่ยนสถานะ G7 เป็น 🔨 Prototype, ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/US-03-R4.md), อัปเดต User Story [`US-GAME-07`](./agile/user-stories/US-GAME-07.md) เป็น prototype
+  - เชื่อมลิงก์ Detailed Design เข้า [01-mechanics.md](./gdd/01-mechanics.md), เปลี่ยนสถานะ G7 เป็น 🔨 Prototype, ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/archives/US-03-R4.md), อัปเดต User Story [`US-GAME-07`](./agile/user-stories/archives/US-GAME-07.md) เป็น prototype
   - ✅ ตรวจแล้ว: `npx tsc --noEmit` + `eslint` ผ่าน, route `/dev/games` ตอบ HTTP 200 มีการ์ด G7, JSON 8 อันครบ field
   - ⚠️ **ยังไม่ได้ playtest คลิกเล่นจริงในเบราว์เซอร์** — ยังไม่ mark Acceptance Criteria เป็น done ตามกติกา AGENT ข้อ 1, คลังภัยรอทีมวิชาการตรวจ, ความเร็ว/หน้าต่างกระโดดรอจูนกับผู้สูงอายุจริง, ยังไม่ผูกเข้า flow ผู้เรียน
 - **[NEW] เพิ่มเอกสารออกแบบรายละเอียดเกม G10 — นี้แอปฉัน นั้นแอปใคร? (Whose App Is That? / Spot the Fake App)** (`docs/gdd/design-g10.md`):
@@ -1692,7 +1747,7 @@
   - พัฒนาเกมตามสเปกใน [design-g10.md](./gdd/design-g10.md): 5 ด่าน (ตาราง 2×2 ×2 → 3×2 ×2 → 3×3 ×1), แตะแอปเปิดการ์ดตรวจสอบ (ชื่อ/ที่มา Store-ลิงก์/สิทธิ์ที่ขอ พร้อมไฮไลต์สิทธิ์อันตราย) → ลบปลอม/เก็บจริง, การ์ดเฉลย + red flags, ด่านผ่านเมื่อลบแอปปลอมครบ, ตัวนับ "เหลือแอปปลอมต้องหา", ปุ่มเสียงอ่าน
   - คลังแอป `src/data/g10-app-items.json` **22 รายการ** (จริง 12 + ปลอม 10) — **ไอคอน emoji ชุดเดียวกันทั้งจริงและปลอม** (ต่างที่ชื่อ/ที่มา/สิทธิ์) ตามหลักการ "หน้าตาเหมือนกันให้ผู้สูงอายุจำง่าย"
   - ไม่มีจับเวลา/จอแพ้ — ลบผิด/เก็บผิดได้การ์ดนุ่มนวล แอปยังอยู่ให้แก้ใหม่ (ไม่มี dead-end)
-  - ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/US-03-R4.md) — badge "🏗️ Prototype", เพิ่ม User Story [`US-GAME-10`](./agile/user-stories/US-GAME-10.md)
+  - ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/archives/US-03-R4.md) — badge "🏗️ Prototype", เพิ่ม User Story [`US-GAME-10`](./agile/user-stories/archives/US-GAME-10.md)
   - ✅ ตรวจแล้ว: `npx tsc --noEmit` + `eslint` ผ่าน, route `/dev/games` ตอบ HTTP 200 มีการ์ด G10, JSON 22 รายการ (real 12/fake 10) ครบ field
   - ⚠️ **ยังไม่ได้ playtest คลิกเล่นจริงในเบราว์เซอร์** — ยังไม่ mark Acceptance Criteria เป็น done ตามกติกา AGENT ข้อ 1, คลังแอปรอทีมวิชาการตรวจ, ยังไม่ผูกเข้า flow ผู้เรียน
 - **[UPDATE] ปรับ layout เกม G9 ให้ตรงโครง Facebook จริง + เพิ่มเคส URL ยาว (จาก feedback playtest)** (`src/components/G9LinkInspector.tsx`, `src/data/g9-link-items.json`, `docs/gdd/design-g9.md`):
@@ -1705,19 +1760,19 @@
   - พัฒนาเกมตามสเปกใน [design-g9.md](./gdd/design-g9.md): 3 ด่าน (ฟีดโพสต์ → คอมเมนต์ → คอมเมนต์เนียนสุด) ด่านละ 5 ข้อ, ปุ่ม "🔍 ส่องลิงก์" เปิด URL เต็มพร้อมไฮไลต์โดเมนเจ้าของจริง (ส่วนติดก่อน `/` แรก), ตัดสิน ✓ ทางการ / ✗ ปลอม, การ์ดเฉลย + red flags + กฎ .go.th, การ์ดสรุปท้ายด่าน, ปุ่มเสียงอ่าน TTS
   - คลังโจทย์ `src/data/g9-link-items.json` **18 ข้อ** (6/ด่าน สุ่มเล่น 5) — ครอบคลุมขีดกลางหลอกตา, โดเมนภาษาไทย, subdomain ลวง, ลิงก์ล่อจิตวิทยา, แอปกู้เงิน/พนัน + เคสลิงก์ `.go.th` จริง
   - **จำลองโซเชียลกลางๆ ไม่ใช้โลโก้แบรนด์จริง** และ **ลิงก์ทุกอันเป็น string กดไม่ออกเว็บจริง** (กันกดลิงก์อันตรายจริง)
-  - ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/US-03-R4.md) — badge "🏗️ Prototype", เพิ่ม User Story [`US-GAME-09`](./agile/user-stories/US-GAME-09.md)
+  - ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/archives/US-03-R4.md) — badge "🏗️ Prototype", เพิ่ม User Story [`US-GAME-09`](./agile/user-stories/archives/US-GAME-09.md)
   - ✅ ตรวจแล้ว: `npx tsc --noEmit` + `eslint` ผ่าน, route `/dev/games` ตอบ HTTP 200 มีการ์ด G9, JSON 18 ข้อสมดุล (safe 2/fake 4 ต่อด่าน, owner_domain อยู่ใน link_full ครบ)
   - ⚠️ **ยังไม่ได้ playtest คลิกเล่นจริงในเบราว์เซอร์** — ยังไม่ mark Acceptance Criteria เป็น done ตามกติกา AGENT ข้อ 1, คลังโจทย์รอทีมวิชาการตรวจ, ยังไม่ผูกเข้า flow ผู้เรียน
 - **[NEW] เพิ่มเอกสารออกแบบรายละเอียดเกม G4 — แชร์ดีไหม? (Privacy & Online Safety Game)** (`docs/gdd/design-g4.md`):
   - ร่างสเปกเกมตอบคำถามฝึกปกป้องความเป็นส่วนตัวออนไลน์ (Online Privacy) — แสดงภาพจำลองสิ่งที่ผู้สูงอายุมักแชร์ (บัตรประชาชน, ทะเบียนรถ, เช็คอินพิกัดบ้าน ฯลฯ) ให้ตัดสินใจ **แชร์ได้ปลอดภัย / ไม่ควรแชร์ / ไม่แน่ใจ ต้องเช็กก่อน**
-  - ออกแบบตัวเลือกที่ 3 "ไม่แน่ใจ / ต้องเช็กก่อน" ให้เป็น **คำตอบที่ได้รับคำชม** (ไม่ใช่คำตอบผิด) ตาม Acceptance Criteria ข้อ 6 ของ [US-GAME-04](./agile/user-stories/US-GAME-04.md)
+  - ออกแบบตัวเลือกที่ 3 "ไม่แน่ใจ / ต้องเช็กก่อน" ให้เป็น **คำตอบที่ได้รับคำชม** (ไม่ใช่คำตอบผิด) ตาม Acceptance Criteria ข้อ 6 ของ [US-GAME-04](./agile/user-stories/archives/US-GAME-04.md)
   - กำหนดคลังโจทย์แบบ data-driven (`src/data/g4-privacy-items.json`) พร้อม `category` จัดกลุ่มวิเคราะห์เชิงวิชาการ, ระบบเฉลยอธิบายผลกระทบ, ป้าย `ai_disclosure` และ event logging — component เป้าหมาย `G4ShareOrNot.tsx` คุยกับ `GameShell` ผ่าน `onFinish`/`logEvent`
   - เชื่อมลิงก์ Detailed Design เข้า [01-mechanics.md](./gdd/01-mechanics.md) (หัวข้อ G4) ให้ครบชุดเดียวกับ G5/G6/G8
 - **[NEW] พัฒนา Prototype เกม G4 แชร์ดีไหม? — US-GAME-04** (`src/components/G4ShareOrNot.tsx`, `src/data/g4-privacy-items.json`, `src/app/dev/games/page.tsx`):
   - พัฒนาเกมตามสเปกใน [design-g4.md](./gdd/design-g4.md): เกมตอบคำถาม 3 ตัวเลือก (✓ แชร์ได้ / ✗ ไม่ควรแชร์ / ❓ ไม่แน่ใจ), หน้าเฉลยอธิบายผลกระทบ + แท็ก impact + เกณฑ์วิเคราะห์ 3 ข้อ, ปุ่มเสียงอ่าน TTS, progress dots และคำนวณดาวเบื้องหลัง
   - ตัวเลือก **"ไม่แน่ใจ / ต้องเช็กก่อน" = ได้รับคำชม** (นับเป็นพฤติกรรมปลอดภัยในโจทย์ no_share) ตาม Acceptance Criteria ข้อ 6
   - คลังโจทย์ `src/data/g4-privacy-items.json` **8 ข้อ** (ไม่ควรแชร์ 5 / แชร์ได้ 3) — **ใช้ emoji เป็นภาพชั่วคราว** (ยังไม่มี assets จริง), ป้าย `ai_disclosure` wire rendering ไว้แล้วแต่ข้อมูลตั้ง `false` ทุกข้อ
-  - ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/US-03-R4.md) — G4 เปลี่ยนจาก "ยังไม่พัฒนา" เป็น badge "🏗️ Prototype" กดเข้าเล่นได้
+  - ลงทะเบียนใน [Dev Game Hub](./agile/user-stories/archives/US-03-R4.md) — G4 เปลี่ยนจาก "ยังไม่พัฒนา" เป็น badge "🏗️ Prototype" กดเข้าเล่นได้
   - ✅ ตรวจแล้ว: `npx tsc --noEmit` + `eslint` ผ่าน (ไม่มี error/warning), route `/dev/games` ตอบ HTTP 200 มีการ์ด G4, JSON 8 ข้อถูกต้อง
   - ⚠️ **ยังไม่ได้ playtest คลิกเล่นจริงในเบราว์เซอร์** (component โหลดแบบ dynamic ssr:false) — ยังไม่ mark Acceptance Criteria เป็น done ตามกติกา AGENT ข้อ 1, คลังโจทย์ยังรอทีมวิชาการ NAPLAB ตรวจ, ยังไม่ผูกเข้า flow ผู้เรียน
 - **[UPDATE] ปรับหน้ารวมเกม (Dev Game Hub) ให้แสดงป้ายสถานะรายเกม** (`src/app/dev/games/page.tsx`):
@@ -1730,8 +1785,8 @@
   - **ใช้ emoji + CSS gradient เป็นกราฟิกชั่วคราว** (ทะเลสาบไล่สี, ตัวละคร 🧓, ห่วงยาง 🛟, ธง 🚩) ยังไม่ต้องรอ assets จริงจากทีมออกแบบ
   - สร้างคลังโจทย์ `src/data/g8-raft-items.json` รวม **30 ข้อ** (SMS 18 + สายโทรเข้า 12) แต่ละข้อมี `red_flags` และ `explain` — ระบบจั่วโจทย์แบบไม่ซ้ำภายในหน้าจอเดียว (deck without replacement) และตรวจแล้วว่าทุกด่านมีโจทย์พอ
   - เพิ่มสไตล์ `.g8-*` ใน `globals.css` — ผิวน้ำไหว, แพลอย, อนิเมชั่นกระโดด, การเลื่อนฉาก พร้อม `@media (prefers-reduced-motion: reduce)` ที่ปิดการเคลื่อนไหวทั้งหมดและเปลี่ยนการเลื่อนฉากเป็น fade
-  - ลงทะเบียนเกมใน [Dev Game Hub](./agile/user-stories/US-03-R4.md) — G8 เปลี่ยนจาก "ยังไม่พัฒนา" เป็นกดเข้าเล่นได้
-  - เพิ่ม User Story [`US-GAME-08`](./agile/user-stories/US-GAME-08.md) พร้อมระบุขอบเขต prototype ชัดเจน (สิ่งที่ทำ/ไม่ทำในรอบนี้) และบรรจุเข้า [Sprint 03 polishing](./agile/sprint-backlog/sprint-03-polishing.md) + อัปเดตสถานะ G8 ใน [01-mechanics.md](./gdd/01-mechanics.md)
+  - ลงทะเบียนเกมใน [Dev Game Hub](./agile/user-stories/archives/US-03-R4.md) — G8 เปลี่ยนจาก "ยังไม่พัฒนา" เป็นกดเข้าเล่นได้
+  - เพิ่ม User Story [`US-GAME-08`](./agile/user-stories/archives/US-GAME-08.md) พร้อมระบุขอบเขต prototype ชัดเจน (สิ่งที่ทำ/ไม่ทำในรอบนี้) และบรรจุเข้า [Sprint 03 polishing](./agile/sprint-backlog/sprint-03-polishing.md) + อัปเดตสถานะ G8 ใน [01-mechanics.md](./gdd/01-mechanics.md)
   - ⚠️ **ยังไม่ผูกเข้า flow ผู้เรียน** (`/lessons/[id]/game`) และยังไม่บันทึกดาวลงระบบจริง — เข้าถึงได้ทาง `/dev/games` เท่านั้นจนกว่าทีมจะอนุมัติ เพราะ Sprint 03 มีงาน QA + migration ค้างอยู่ก่อนงานอบรมเชียงใหม่
   - ✅ ตรวจสอบจริงแล้ว: `npx tsc --noEmit` และ lint ผ่าน, เล่นจบครบ 5 ด่านทั้งแบบเล่นถูกทั้งหมด (ได้ 3 ดาว โบนัสห่วงยางทำงาน) และแบบเล่นผิด (เห็นการ์ดเฉลย + เรือกู้ภัย + ได้ 1 ดาว), ยิง event ครบ 91–149 รายการต่อรอบ, ไม่มี JS error, หน้าจอ 390×844 และ 360×640 แสดงแพครบ 5 แถวโดยไม่ต้องเลื่อนจอและไม่ล้นแนวนอน
   - 🔎 **ข้อสังเกตรอ User Testing:** ข้อความตัวอย่างบนแพใช้ฟอนต์ 17px (ต่ำกว่ากติกา ≥20px) เพราะต้องใส่แพ 5 แถวในหน้าจอเดียวโดยไม่ให้เลื่อน — ข้อความเต็มในการ์ดขยายอ่านใช้ 22px ตามกติกา ต้องให้ผู้สูงอายุจริงลองอ่านก่อนสรุปว่ารับได้ไหม
@@ -1741,7 +1796,7 @@
   - เพิ่ม **แผงแสดง event log แบบเรียลไทม์** ท้ายหน้าจอ แสดงชื่อ event + payload + เวลา เพื่อให้ QA ตรวจได้ว่าเกมยิง log ครบตามสเปก (ตรวจจริงแล้วพบว่า G1 ยิงครบ 11 event ตลอดการเล่นหนึ่งรอบ)
   - เพิ่ม `/dev` เข้า whitelist ของ Middleware Guard ใน `src/proxy.ts` (เดิมถูกดักและ redirect ไป `/consent` ด้วยสถานะ 307) และให้ `AppLayout` ข้าม chrome ของผู้เรียน (header/progress bar) รวมถึง**ไม่สร้าง session** เมื่ออยู่ใต้ path `/dev` เพื่อไม่ให้เหลือร่องรอยในคุกกี้/localStorage
   - **ปิดกั้นบน production โดยค่าเริ่มต้น** — ต้องตั้ง env `NEXT_PUBLIC_ENABLE_DEV_HUB=true` เท่านั้นจึงเข้าได้ (เพิ่มตัวแปรใน `.env.example` และตาราง Environment variables ใน [คู่มือ deploy Portainer](./wiki/deploy-camt/docker-portainer-guide.md)) ⚠️ ห้ามเปิดบนเครื่องที่ผู้สูงอายุใช้งานจริงหน้างานอบรม
-  - เพิ่ม User Story [`US-03-R4`](./agile/user-stories/US-03-R4.md) และบรรจุเข้าตารางงาน + Gantt ของ [Sprint 03 polishing](./agile/sprint-backlog/sprint-03-polishing.md)
+  - เพิ่ม User Story [`US-03-R4`](./agile/user-stories/archives/US-03-R4.md) และบรรจุเข้าตารางงาน + Gantt ของ [Sprint 03 polishing](./agile/sprint-backlog/sprint-03-polishing.md)
   - ✅ ตรวจสอบจริงแล้ว (ไม่ได้ mark done จากการอ่านโค้ด): `npx tsc --noEmit` และ `npm run build` ผ่าน, รัน dev server แล้วเปิด `/dev/games` ได้สถานะ 200 พร้อมการ์ดครบ 8 ใบ, เล่นเกม G1 จนจบเห็น overlay "ได้ 1 ดาว", คุกกี้และ localStorage ว่างเปล่าหลังเล่นจบ, และทดสอบ production build โดยไม่ตั้ง env แล้วพบข้อความ "หน้ารวมเกมถูกปิดใช้งาน" ตามที่ออกแบบไว้
 - **[NEW] เพิ่มเอกสารออกแบบรายละเอียดเกม G8 — กระโดดแพรู้ทันมิจ (Safe Raft Crossing)** (`docs/gdd/design-g8.md`):
   - ร่างสเปกเกมคัดแยกข้อความ SMS และสายโทรเข้าของมิจฉาชีพ นำเสนอในรูปแบบเกมกระโดดข้ามแพในทะเลสาบ (อ้างอิงรูปแบบเกมกบกระโดดใบบัว) โดยเปลี่ยนใบบัวเป็นแพข้อความและเปลี่ยนกบเป็นตัวละครคนตัวแทนผู้สูงวัย

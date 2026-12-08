@@ -1,8 +1,28 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isDataExportEnabled } from "@/lib/adminAuth";
-import { DEV_APP_MODE_COOKIE, getServerAppMode } from "@/lib/appMode";
+import {
+  APP_MODE_COOKIE,
+  COHORT_CODE_COOKIE,
+  DEV_APP_MODE_COOKIE,
+  getServerAppMode,
+  matchesResearchAccessCode,
+  STAFF_MODE_COOKIE,
+} from "@/lib/appMode";
 import { createSupabaseProxyClient } from "@/lib/supabase/server";
+
+const MODE_COOKIE_MAX_AGE = 86400;
+
+interface PendingCookie {
+  name: string;
+  value: string;
+  options: {
+    httpOnly?: boolean;
+    maxAge: number;
+    path: string;
+    sameSite: "lax";
+  };
+}
 
 const withAdminHeaders = (response: NextResponse) => {
   response.headers.set("Cache-Control", "private, no-store");
@@ -42,20 +62,67 @@ async function adminProxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminProxy(request);
 
-  const isResearch = getServerAppMode(request.cookies.get(DEV_APP_MODE_COOKIE)?.value) === "research";
-
-  // Let public pages, APIs, static files, and assets pass through without checks
+  // Let APIs and static files pass through without touching learner/staff cookies
   if (
-    pathname === "/" ||
-    pathname.startsWith("/facilitator") ||
-    pathname.startsWith("/dev") || // internal QA hub (US-03-R4); the page itself gates on ENABLE_DEV_HUB
     pathname.startsWith("/api") ||
+    pathname.startsWith("/supabase/") ||
     pathname.includes(".") // matches files like /favicon.ico, manifest.json, sw.js, etc.
   ) {
     return NextResponse.next();
+  }
+
+  const pendingCookies: PendingCookie[] = [];
+  const code = searchParams.get("code");
+  if (pathname === "/" && matchesResearchAccessCode(code)) {
+    const trimmedCode = code!.trim();
+    request.cookies.set(APP_MODE_COOKIE, "research");
+    request.cookies.set(COHORT_CODE_COOKIE, trimmedCode);
+    pendingCookies.push(
+      {
+        name: APP_MODE_COOKIE,
+        value: "research",
+        options: { maxAge: MODE_COOKIE_MAX_AGE, path: "/", sameSite: "lax" },
+      },
+      {
+        name: COHORT_CODE_COOKIE,
+        value: trimmedCode,
+        options: { maxAge: MODE_COOKIE_MAX_AGE, path: "/", sameSite: "lax" },
+      },
+    );
+  }
+
+  if (searchParams.get("staff") === "1") {
+    request.cookies.set(STAFF_MODE_COOKIE, "1");
+    pendingCookies.push({
+      name: STAFF_MODE_COOKIE,
+      value: "1",
+      options: { httpOnly: true, path: "/", sameSite: "lax", maxAge: MODE_COOKIE_MAX_AGE },
+    });
+  }
+
+  const finalize = (response: NextResponse): NextResponse => {
+    for (const cookie of pendingCookies) {
+      response.cookies.set(cookie.name, cookie.value, cookie.options);
+    }
+    return response;
+  };
+
+  const isResearch =
+    getServerAppMode(
+      request.cookies.get(DEV_APP_MODE_COOKIE)?.value,
+      request.cookies.get(APP_MODE_COOKIE)?.value,
+    ) === "research";
+
+  // Let public pages pass through without session guards
+  if (
+    pathname === "/" ||
+    pathname.startsWith("/facilitator") ||
+    pathname.startsWith("/dev") // internal QA hub (US-03-R4); the page itself gates on ENABLE_DEV_HUB
+  ) {
+    return finalize(NextResponse.next({ request }));
   }
 
   // 1. Session / Onboarding Guard
@@ -84,14 +151,14 @@ export async function proxy(request: NextRequest) {
     if (pathname === "/pretest" && !isResearch) {
       url.searchParams.set("redirect", "/pretest");
     }
-    return NextResponse.redirect(url);
+    return finalize(NextResponse.redirect(url));
   }
 
   // If already onboarded and trying to go back to registration, redirect to lessons selector
   if (hasSession && pathname.startsWith("/consent")) {
     const url = request.nextUrl.clone();
     url.pathname = "/lessons";
-    return NextResponse.redirect(url);
+    return finalize(NextResponse.redirect(url));
   }
 
   // Research mode: the pre/post self-assessment replaces the multiple-choice /pretest and /posttest
@@ -101,9 +168,9 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = pathname === "/pretest" ? "/self-assessment/pre" : "/lessons";
       url.search = "";
-      return NextResponse.redirect(url);
+      return finalize(NextResponse.redirect(url));
     }
-    return NextResponse.next();
+    return finalize(NextResponse.next({ request }));
   }
 
   // Auto-register as testing group if accessing test routes directly
@@ -112,13 +179,13 @@ export async function proxy(request: NextRequest) {
       const session = JSON.parse(decodeURIComponent(sessionCookie!.value));
       session.isTestingGroup = true;
       isTestingGroup = true;
-      const response = NextResponse.next();
+      const response = NextResponse.next({ request });
       response.cookies.set("naplab_ml_session", encodeURIComponent(JSON.stringify(session)), {
         path: "/",
         maxAge: 31536000,
         sameSite: "lax",
       });
-      return response;
+      return finalize(response);
     } catch (e) {
       console.error("Middleware failed to update session cookie for testing group:", e);
     }
@@ -138,7 +205,7 @@ export async function proxy(request: NextRequest) {
     if (isProtectedLearningPath && !isPretestCompleted && pathname !== "/pretest") {
       const url = request.nextUrl.clone();
       url.pathname = "/pretest";
-      return NextResponse.redirect(url);
+      return finalize(NextResponse.redirect(url));
     }
   }
 
@@ -150,22 +217,22 @@ export async function proxy(request: NextRequest) {
     if (!isPosttestCompleted) {
       const url = request.nextUrl.clone();
       url.pathname = "/posttest";
-      return NextResponse.redirect(url);
+      return finalize(NextResponse.redirect(url));
     }
   }
 
-  return NextResponse.next();
+  return finalize(NextResponse.next({ request }));
 }
 
 export const config = {
   matcher: [
     /*
      * Match all request paths except for:
-     * 1. /api routes
+     * 1. /api routes และ /supabase (reverse proxy ไป Kong — ต้องไม่ถูกบังคับ consent/redirect)
      * 2. /_next/static (static assets)
      * 3. /_next/image (image optimization files)
      * 4. /favicon.ico, manifest.json, sw.js, audio/sprites files
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sw.js|audio/|.*\\.png$|.*\\.jpg$|.*\\.mp3$).*)",
+    "/((?!api|supabase/|_next/static|_next/image|favicon.ico|manifest.json|sw.js|audio/|.*\\.png$|.*\\.jpg$|.*\\.mp3$).*)",
   ],
 };

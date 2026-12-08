@@ -1,7 +1,7 @@
 # User Story: US-CF-23 - หน้ากรอกข้อมูล: เพิ่มตัวเลือกจังหวัด "อื่นๆ"
 
 **Status:** 🟢 Done (code) 2026-08-04 — เพิ่ม option "อื่นๆ" + ซ่อนอำเภอ/ตำบล + auto-set "อื่นๆ" ให้ผ่าน validation ใน `src/app/consent/page.tsx`; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../meeting-log/ML-2026-08-04-client-feedback.md) #1)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 ([ML](../../meeting-log/ML-2026-08-04-client-feedback.md) #1)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** XS
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 
@@ -44,5 +44,5 @@
 
 ## 🔗 Related
 
-- Feedback: [ML-2026-08-04](../meeting-log/ML-2026-08-04-client-feedback.md) #1
+- Feedback: [ML-2026-08-04](../../meeting-log/ML-2026-08-04-client-feedback.md) #1
 - Component: `src/app/consent/page.tsx` (หมายเหตุ: `ConsentScreen.jsx` เป็น dead code — ห้ามแก้ผิดตัว)

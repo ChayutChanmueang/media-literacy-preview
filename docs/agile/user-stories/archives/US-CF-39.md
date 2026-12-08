@@ -1,7 +1,7 @@
 # User Story: US-CF-39 - G3 เกม AI: เปลี่ยนชื่อเป็น "AI หรือ ของจริง" ตัดคำเตือนบนรูป และตรวจสอบภาพกับคำตอบ
 
 **Status:** 🟢 Done (Needs QA)  
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../feedback/FB-2026-08-06-client-feedback.md) #6)  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../../feedback/FB-2026-08-06-client-feedback.md) #6)  
 **Owner:** TBD | **Priority:** สูง | **Estimate:** M  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -46,6 +46,6 @@
 
 ## 🔗 Related
 
-- Feedback: [FB-2026-08-06](../feedback/FB-2026-08-06-client-feedback.md) #6
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Feedback: [FB-2026-08-06](../../feedback/FB-2026-08-06-client-feedback.md) #6
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - ระบบสุ่มโจทย์ G3: [US-GAME-03-R2](./US-GAME-03-R2.md)

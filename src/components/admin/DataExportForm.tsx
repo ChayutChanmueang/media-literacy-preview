@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { signOut } from "@/app/admin/actions";
 import {
@@ -247,12 +248,28 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
             </p>
           )}
         </div>
-        <form action={signOut} className="flex flex-col items-end gap-1">
+        <div className="flex flex-col items-end gap-2">
           <span className="text-caption text-[#475569]">{email}</span>
-          <button type="submit" className="min-h-[48px] rounded-lg border border-[#475569] px-4 text-button hover:bg-[#f1f5f9]">
-            ออกจากระบบ
-          </button>
-        </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/monitor"
+              className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4c1d95] px-4 text-button text-[#4c1d95] hover:bg-[#f5f3ff]"
+            >
+              กราฟเรียลไทม์
+            </Link>
+            <Link
+              href="/admin/db-workload"
+              className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4c1d95] px-4 text-button text-[#4c1d95] hover:bg-[#f5f3ff]"
+            >
+              DB Workload
+            </Link>
+            <form action={signOut}>
+              <button type="submit" className="min-h-[48px] rounded-lg border border-[#475569] px-4 text-button hover:bg-[#f1f5f9]">
+                ออกจากระบบ
+              </button>
+            </form>
+          </div>
+        </div>
       </header>
 
       {!meta && (
@@ -262,7 +279,7 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
       )}
       {meta && !meta.dbMatchesMode && (
         <p role="alert" className="rounded-xl bg-[#fef2f2] p-4 text-body text-[#991b1b]">
-          ✗ ฐานข้อมูลอาจไม่ใช่ของเซิร์ฟเวอร์โหมดวิจัย (ไม่พบตารางแบบประเมิน) — ปิดการดาวน์โหลดไว้ แจ้งผู้ดูแลระบบให้ตรวจ DATABASE_URL
+          ✗ ฐานข้อมูลอาจไม่ใช่ของเซิร์ฟเวอร์โหมดวิจัย (ไม่พบตารางแบบประเมิน) — ปิดการดาวน์โหลดไว้ แจ้งผู้ดูแลระบบให้ตรวจโปรเจกต์ Supabase ที่เว็บเรียก
         </p>
       )}
       <section className="rounded-2xl bg-white p-6 shadow-sm">

@@ -7,7 +7,7 @@ import WORDS from "@/data/thai-no-break-words.json";
  *
  * 1. Compound words stay on one line (ผู้อื่น, ตัวเอง, ส่งต่อ, ไม่ถูกต้อง, กลุ่มไลน์…). Browsers break Thai at
  *    ICU dictionary boundaries, and that dictionary splits many real words ("ผู้ | อื่น"). Words come from
- *    src/data/thai-no-break-words.json (built by scripts/build-thai-no-break-words.mjs).
+ *    src/data/thai-no-break-words.json (built by scripts/content/build-thai-no-break-words.mjs).
  * 2. A short word right after a space moves to the next line with the word after it, instead of sitting
  *    alone at the end of a line ("… ที่ | ตรวจสอบ" → "ที่ตรวจสอบ" wraps together). After each space we glue
  *    words until the phrase start is MIN_LEAD visible letters wide. Needs Intl.Segmenter (same ICU

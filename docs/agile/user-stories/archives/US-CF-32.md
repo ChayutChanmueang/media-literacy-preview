@@ -1,7 +1,7 @@
 # User Story: US-CF-32 - ตัดหน้าสรุปคะแนนออกจาก Flow + ปุ่มจบบทเรียนเป็น "เสร็จสิ้นบทเรียน"
 
 **Status:** 🟢 Done (code) 2026-08-04 — flow จบเกม → หน้าชื่อคลิปเลย (ไม่ผ่าน summary); ปุ่มจบ G1/G6 → "เสร็จสิ้นบทเรียน"; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-04 (ปรับ flow ต่อจาก US-CF-24)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-04 (ปรับ flow ต่อจาก US-CF-24)
 **Owner:** TBD | **Priority:** Medium | **Estimate:** XS
 **Version:** 1.0 | **Last Updated:** 2026-08-04
 **Source:** feedback ทีม 2026-08-04

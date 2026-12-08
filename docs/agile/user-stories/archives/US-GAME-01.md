@@ -1,7 +1,7 @@
 # User Story: US-GAME-01 - เกม "จริงหรือมั่ว?" (G1 - News Verification Game)
 
 **Status:** ✅ Done
-**Epic:** [Product Backlog](../01-product-backlog.md)
+**Epic:** [Product Backlog](../../01-product-backlog.md)
 **Owner:** TBD
 **Version:** 1.1 | **Last Updated:** 2026-07-15
 
@@ -33,5 +33,5 @@
 ---
 
 ## 🔗 Related Files
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- GDD: [Core Mechanics](../../gdd/01-mechanics.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- GDD: [Core Mechanics](../../../gdd/01-mechanics.md)

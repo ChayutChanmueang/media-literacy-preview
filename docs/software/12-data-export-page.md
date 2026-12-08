@@ -65,8 +65,8 @@
 6. **`src/lib/supabase.ts` ยังไม่มีใคร import** และ fallback จาก service key ไป anon key เงียบๆ — ไม่ใช้ไฟล์นี้ (สร้าง helper ใหม่)
 7. **`proxy.ts` redirect ทุก path ที่ไม่รู้จักไป `/consent`** ถ้ายังไม่ลงทะเบียน → ต้องเพิ่มกิ่ง `/admin` ก่อน onboarding guard
 8. `getServerAppMode()` (`src/lib/appMode.ts`) รับ cookie override `naplab_ml_dev_app_mode` เฉพาะ dev build / `NEXT_PUBLIC_ENABLE_DEV_HUB=true` — **หน้า export ต้องอ่าน `APP_MODE` จาก env ตรง ไม่รับ cookie override** เพราะโหมดเป็นตัวกำหนดว่าข้อมูลมาจากไหน (dev ทดสอบสลับโหมดด้วยการตั้ง env)
-9. `scripts/export_sep19_csvs.cjs` คำนวณ funnel ด้วยตัวหาร hard-code (`453`, `291`) — ไม่นำมาใช้ต่อ; `scripts/export-self-assessment.cjs` (`longQuery`, `toWide`) มี unit test แล้ว นำ logic มาใช้ต่อได้
-10. ⚠️ `scripts/export_logs.js` มี connection string + รหัสผ่าน DB ฝังอยู่และ commit เข้า git แล้ว → เปลี่ยนรหัสผ่านและแก้ไปใช้ `DATABASE_URL` (Task DX-00)
+9. `scripts/analytics/export_sep19_csvs.cjs` คำนวณ funnel ด้วยตัวหาร hard-code (`453`, `291`) — ไม่นำมาใช้ต่อ; `scripts/export/export-self-assessment.cjs` (`longQuery`, `toWide`) มี unit test แล้ว นำ logic มาใช้ต่อได้
+10. ⚠️ `scripts/analytics/export_logs.js` มี connection string + รหัสผ่าน DB ฝังอยู่และ commit เข้า git แล้ว → เปลี่ยนรหัสผ่านและแก้ไปใช้ `DATABASE_URL` (Task DX-00)
 
 ---
 
@@ -126,7 +126,7 @@ sequenceDiagram
 | `src/lib/validations.ts` (แก้) | zod schema ของ request export; `player_info` รับ `session_id` (optional) |
 | `src/app/api/game-results/route.ts`, `src/services/apiClient.ts`, `src/app/lessons/[id]/leaderboard/page.tsx` (แก้) | ส่ง/บันทึก `session_id` กับคะแนน + `attempt_uuid` ใน log (ข้อ [11.2](#112-player_infosession_id--backfill-ทั้ง-2-db)) |
 | `supabase/functions/ml_functions/` | Edge Function อ่านตารางที่มีอยู่แล้ว แล้วคืนไฟล์ให้ `POST /api/admin/export` |
-| `docs/supabase-schema.sql` + `scripts/migrate-data-export.cjs` + `scripts/backfill-leaderboard-session.cjs` | คอลัมน์ `player_info.session_id` เท่านั้น — ไม่มีตารางเก็บรายงาน |
+| `docs/supabase-schema.sql` + `scripts/db/migrate-data-export.cjs` + `scripts/db/backfill-leaderboard-session.cjs` | คอลัมน์ `player_info.session_id` เท่านั้น — ไม่มีตารางเก็บรายงาน |
 
 ---
 
@@ -155,18 +155,17 @@ sequenceDiagram
 | ตัวแปร | เว็บโหมดปกติ (202) | เว็บโหมดวิจัย (233) | หมายเหตุ |
 |---|---|---|---|
 | `APP_MODE` | `normal` | `research` | มีอยู่แล้ว — กำหนดชุดข้อมูลที่เปิดให้ดึง |
-| `DATABASE_URL` | DB ของ 202 | DB ของ 233 | มีอยู่แล้ว — **ต้องชี้ DB ของเครื่องตัวเอง** |
-| `SUPABASE_URL` | Supabase ของ 202 | Supabase ของ 233 | ใหม่ — URL ที่ **container** เข้าถึงได้ (เบราว์เซอร์ไม่ต้องเข้าถึง) |
-| `SUPABASE_PUBLISHABLE_KEY` | key ของ 202 | key ของ 233 | ใหม่ — publishable key หรือ anon key ถ้า self-host รุ่นนั้นยังไม่มี publishable key |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase ของ 202 | Supabase ของ 233 | มีอยู่แล้ว — ใช้ล็อกอินเจ้าหน้าที่ เรียก API และเรียก Edge Function ของโปรเจกต์นั้น |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon/publishable key ของ 202 | key ของ 233 | มีอยู่แล้ว — คีย์ที่ Supabase Auth ใช้ตรวจบัญชี |
+| `SUPABASE_SERVICE_ROLE_KEY` | service role ของ 202 | service role ของ 233 | ฝั่งเซิร์ฟเวอร์เท่านั้น — เว็บใช้เรียก API เพื่ออ่านตัวเลขบนหน้านี้และบันทึกข้อมูลผู้เล่น ห้ามใส่ในตัวแปรที่เบราว์เซอร์อ่านได้ |
 
-- หน้าเปิดได้เมื่อตั้ง `SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY` ครบ — ขาด → `/admin/*`, `/api/admin/*` ตอบ 404 (ไม่บอกว่ามีหน้านี้อยู่) + log ฝั่ง server ครั้งเดียวว่าตั้งค่าไม่ครบ → **ปิดหน้านี้บนเครื่องใดก็ได้ด้วยการไม่ตั้ง 2 ตัวนี้**
-- **กันตั้งค่าผิดเครื่อง** (เช่น เว็บโหมดวิจัยแต่ `DATABASE_URL` ชี้ DB ของ 202): `meta` ตรวจว่า DB มีหลักฐานของโหมดนั้น — โหมดวิจัยต้องมีตาราง `self_assessment_submissions`; ถ้าไม่ตรง หน้าแสดงคำเตือนสีแดง "ฐานข้อมูลอาจไม่ใช่ของเซิร์ฟเวอร์โหมดวิจัย" และปิดปุ่มดาวน์โหลด
-- **ไม่ใช้** `NEXT_PUBLIC_SUPABASE_*` และ **ไม่ใช้** `SUPABASE_SERVICE_ROLE_KEY` ในเบราว์เซอร์
-- การดึงไฟล์ (ค่าเริ่มต้น) ให้เว็บเรียก Edge Function `POST {SUPABASE_URL}/functions/v1/ml_functions/read-database/exportDataset` ด้วย access token ของผู้ใช้ที่ login แล้ว ฟังก์ชันตรวจบัญชีกับ Auth server และปฏิเสธ anonymous โดยไม่ตรวจ role ก่อนเปิด transaction อ่านอย่างเดียวผ่าน `SUPABASE_DB_URL`
+- หน้าเปิดได้เมื่อตั้ง `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` + `SUPABASE_SERVICE_ROLE_KEY` ครบ — ขาดตัวใดตัวหนึ่ง → `/admin/*`, `/api/admin/*` ตอบ 404 (ไม่บอกว่ามีหน้านี้อยู่) + log ฝั่ง server ครั้งเดียวว่าตั้งค่าไม่ครบ → **ปิดหน้านี้บนเครื่องใดก็ได้ด้วยการไม่ตั้งค่าเหล่านี้**
+- **กันตั้งค่าผิดเครื่อง** (เช่น เว็บโหมดวิจัยแต่ URL ชี้โปรเจกต์ของโหมดปกติ): `meta` จาก RPC `export_page_meta` ตรวจว่าฐานข้อมูลมีหลักฐานของโหมดนั้น — โหมดวิจัยต้องมีตาราง `self_assessment_submissions`; ถ้าไม่ตรง หน้าแสดงคำเตือนสีแดงและปิดปุ่มดาวน์โหลด
+- ไม่มีตัวแปร `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` แยกสำหรับหน้านี้ โปรเซสเว็บไม่เปิด `DATABASE_URL`
+- การดึงไฟล์ให้เว็บเรียก Edge Function `POST {NEXT_PUBLIC_SUPABASE_URL}/functions/v1/ml_functions/read-database/exportDataset` ด้วย access token ของผู้ใช้ที่ login แล้ว ฟังก์ชันตรวจบัญชีกับ Auth server และปฏิเสธ anonymous โดยไม่ตรวจ role ก่อนเปิด transaction อ่านอย่างเดียวผ่าน `SUPABASE_DB_URL`
 - `SUPABASE_DB_URL` ตั้งที่ container ของ Edge Function (ไม่ใช่ที่เว็บ) ต้องเป็นการเชื่อมต่อตรง/session ไป Postgres เช่น `postgresql://postgres:<รหัส>@db:5432/postgres` — **อย่าใช้พอร์ต pooler 6543** เพราะการดึงค้าง transaction เดียว
 - `APP_MODE` ของ Edge Function ต้องตรงกับเว็บเครื่องนั้น
-- `DATA_EXPORT_DIRECT=true` ที่เว็บ = ไม่เรียกฟังก์ชัน อ่าน `DATABASE_URL` ในโปรเซส Next แทน ใช้ตอนพัฒนาที่ยังไม่ได้รัน Edge Runtime ผลลัพธ์ชุดเดียวกัน และก็ไม่เขียนตารางรายงาน
-- เพิ่มตัวแปรใหม่ใน `.env.example` (ค่าตัวอย่างปลอม), `docker/docker-compose.yml`, `docker/docker-compose.portainer.yml`
+- ส่ง `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` และ `SUPABASE_SERVICE_ROLE_KEY` เข้า container ผ่าน `docker/docker-compose.yml` และ `docker/docker-compose.portainer.yml` รายละเอียดการย้ายออกจาก pooler อยู่ที่ [13](./13-supabase-api-instead-of-pooler.md)
 
 ### 5.4 Package
 - อัปเกรด `@supabase/ssr` และ `@supabase/supabase-js` เป็นเวอร์ชันล่าสุดที่มี `auth.getClaims()` — **pin เวอร์ชันตรง (ไม่มี `^`)** + commit `package-lock.json`
@@ -364,7 +363,7 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 | `province` | `payload.province` ของ `consent_submitted` แรก |
 | `district`, `sub_district` | `payload` แรก, fallback `sessions.selected_district` / `selected_sub_district` |
 
-**กลุ่ม `self_assessment` — แบบประเมินตนเองก่อน/หลังเรียน** (โหมดวิจัยเท่านั้น; logic เดียวกับ `scripts/export-self-assessment.cjs`: ไม่รวม dev-skip, ใช้ submission แรกต่อ session ต่อ phase — port `longQuery`/`toWide` เป็น TypeScript และ test เทียบผลกับสคริปต์)
+**กลุ่ม `self_assessment` — แบบประเมินตนเองก่อน/หลังเรียน** (โหมดวิจัยเท่านั้น; logic เดียวกับ `scripts/export/export-self-assessment.cjs`: ไม่รวม dev-skip, ใช้ submission แรกต่อ session ต่อ phase — port `longQuery`/`toWide` เป็น TypeScript และ test เทียบผลกับสคริปต์)
 | คอลัมน์ | ความหมาย |
 |---|---|
 | `sa_item_set` | ชุดคำถาม (ปัจจุบัน `sa-v2` / `sa-v2-post`; ข้อมูลเก่าเป็น `sa-v1` / `sa-v1-post`) |
@@ -454,13 +453,13 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 
 ## 11. การเปลี่ยนแปลงฐานข้อมูล
 
-`scripts/migrate-data-export.cjs` (idempotent แบบ `migrate-self-assessment.cjs`) รันกับ **DB ทั้ง 2 เครื่อง** + อัปเดต `docs/supabase-schema.sql` — **ต้อง migrate ก่อน deploy image ใหม่** เพราะ `POST /api/game-results` รุ่นใหม่เขียนคอลัมน์ `player_info.session_id` (image เดียวกันทั้ง 2 เครื่อง — ข้อ 3.4)
+`scripts/db/migrate-data-export.cjs` (idempotent แบบ `migrate-self-assessment.cjs`) รันกับ **DB ทั้ง 2 เครื่อง** + อัปเดต `docs/supabase-schema.sql` — **ต้อง migrate ก่อน deploy image ใหม่** เพราะ `POST /api/game-results` รุ่นใหม่เขียนคอลัมน์ `player_info.session_id` (image เดียวกันทั้ง 2 เครื่อง — ข้อ 3.4)
 
 ### 11.1 ไม่มีตารางเก็บรายงาน
 
 การดึงข้อมูลเป็นคำสั่ง `SELECT` บนตารางที่แอปเขียนอยู่แล้ว (`sessions`, `action_logs`, `lesson_progress`, แบบประเมิน, `player_info`) ผ่าน Edge Function ใน `supabase/functions/ml_functions/` รูปแบบ router เดียวกับโปรเจกต์ MCI (`read-database` + action) แต่ตรวจบัญชีที่ไม่ใช่ anonymous ก่อนเปิดฐานข้อมูล และไม่ใช้ anon key อ่านข้อมูลวิจัย
 
-วิธี deploy ที่รันผ่านบน Supabase Cloud และทาง self-host อยู่ที่ [wiki — Deploy Edge Function](../wiki/deploy-supabase-function.md) เว็บใช้ `SUPABASE_URL` ของโปรเจกต์นั้นเรียก `/functions/v1/ml_functions/...`
+วิธี deploy ที่รันผ่านบน Supabase Cloud และทาง self-host อยู่ที่ [wiki — Deploy Edge Function](../wiki/deploy-supabase-function.md) เว็บใช้ `NEXT_PUBLIC_SUPABASE_URL` ของโปรเจกต์นั้นเรียก `/functions/v1/ml_functions/...`
 
 ### 11.2 `player_info.session_id` + backfill (ทั้ง 2 DB)
 ```sql
@@ -471,7 +470,7 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
 ```
 - **คะแนนใหม่**: `apiClient.saveGameResult` ส่ง `session_id` (จาก `progressService`) → `POST /api/game-results` ตรวจ UUID, `ensureSessionRow` (แบบ `/api/action-logs`) แล้วบันทึก `session_link = 'exact'`; `session_id` เป็น optional ใน schema เพื่อไม่ให้ client รุ่นเก่าที่ยังแคชอยู่บันทึกคะแนนไม่ได้ — ดู [08 — เพิ่มเกมเข้า Leaderboard](./08-leaderboard-add-game.md) ว่ามีจุดอื่นที่บันทึกคะแนนหรือไม่
 - เพิ่ม `attempt_uuid` ใน payload ของ event `leaderboard_score_saved`
-- **คะแนนเก่า** (สำคัญกับ DB 202): `scripts/backfill-leaderboard-session.cjs` (มี `--dry-run`) จับคู่แถว `session_id IS NULL` กับ event `leaderboard_score_saved` ที่ `game_id` + `score` ตรงกันและเวลาห่าง ≤ ±10 วินาที — ตั้ง `matched` เฉพาะที่จับคู่ได้ **คู่เดียว**; รายงานจำนวน exact/matched/none ก่อนเขียน
+- **คะแนนเก่า** (สำคัญกับ DB 202): `scripts/db/backfill-leaderboard-session.cjs` (มี `--dry-run`) จับคู่แถว `session_id IS NULL` กับ event `leaderboard_score_saved` ที่ `game_id` + `score` ตรงกันและเวลาห่าง ≤ ±10 วินาที — ตั้ง `matched` เฉพาะที่จับคู่ได้ **คู่เดียว**; รายงานจำนวน exact/matched/none ก่อนเขียน
 
 ---
 
@@ -479,7 +478,7 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
 
 | Phase | Task | รายละเอียด | ประมาณ |
 |---|---|---|---|
-| **0 เตรียม** | DX-00 | เปลี่ยนรหัสผ่าน DB ที่หลุดใน `scripts/export_logs.js` และแก้สคริปต์ไปใช้ `DATABASE_URL` | 0.5 ชม. |
+| **0 เตรียม** | DX-00 | เปลี่ยนรหัสผ่าน DB ที่หลุดใน `scripts/analytics/export_logs.js` และแก้สคริปต์ไปใช้ `DATABASE_URL` | 0.5 ชม. |
 | | DX-01 | (ผู้ดูแลเซิร์ฟเวอร์) **ทั้ง 202 และ 233**: ตรวจ GoTrue + URL ที่ container เรียกได้, ปิด signup/anonymous (ข้อ 5.1), ยืนยันว่า `DATABASE_URL` ของแต่ละเว็บชี้ DB ของเครื่องตัวเอง | 1–2 ชม./เครื่อง |
 | | DX-02 | migration ข้อ 11.1 + 11.2 บน DB ทั้ง 2 เครื่อง | 1 ชม. |
 | **1 Auth** | DX-10 | อัปเกรด + pin `@supabase/ssr`, `@supabase/supabase-js`, เพิ่ม `fflate`; env ใน `.env.example` / compose | 1 ชม. |
@@ -517,16 +516,16 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
   - โหมดวิจัย ติ๊ก อายุ + ที่อยู่ + แบบประเมิน (ไม่เอารายข้อ) → คอลัมน์ตรงตัวอย่างข้อ 8 พอดี
   - funnel มีคอลัมน์ตามโหมดตามตารางข้อ 8.2
   - `scope = session` และตัวกรองแถวให้ชุดคนเดียวกันในทุกไฟล์
-- `self_assessment` ให้คะแนน/คำตอบเท่ากับ `scripts/export-self-assessment.cjs --shape=wide` บน fixture เดียวกัน
+- `self_assessment` ให้คะแนน/คำตอบเท่ากับ `scripts/export/export-self-assessment.cjs --shape=wide` บน fixture เดียวกัน
 - validation ของ request: กลุ่ม/ไฟล์ที่ไม่รู้จัก, session id ไม่ใช่ UUID, field เกิน, ไม่เลือกอะไรเลย, `self_assessment` ในโหมดปกติ → 422, `leaderboard` ในโหมดวิจัย → 422
 - `getExportMode` อ่าน `APP_MODE` ตรง ไม่สนใจ cookie `naplab_ml_dev_app_mode`; โหมดวิจัยแต่ DB ไม่มีตาราง self-assessment → `db_matches_mode = false`
-- `isDataExportEnabled`: ไม่มี `SUPABASE_URL` → false
+- `isDataExportEnabled`: ไม่มี `DATABASE_URL` หรือ `NEXT_PUBLIC_SUPABASE_URL` → false
 - `getAdminIdentity`: ไม่มี session → `anonymous` (401), เซสชัน anonymous → `forbidden` (403), บัญชีปกติไม่มี role ใดๆ → `ok`
 - `POST /api/game-results`: มี/ไม่มี `session_id` บันทึกได้ทั้งคู่
 - guard: ไม่มีลิงก์ไป `/admin` จาก UI ส่วนอื่น
 
 **E2E (Playwright)** — mock Supabase Auth หรือบัญชีทดสอบ, รันทั้ง `APP_MODE=normal` และ `research`
-- ไม่ตั้ง `SUPABASE_URL` → `/admin/data-export`, `POST /api/admin/export` ได้ 404
+- ไม่ตั้ง `DATABASE_URL` หรือ `NEXT_PUBLIC_SUPABASE_URL` → `/admin/data-export`, `POST /api/admin/export` ได้ 404
 - ไม่ login → `/admin/login`; login ผิด → ข้อความกลาง; login ถูก → เข้าหน้าดึงข้อมูลได้
 - ทั้ง 2 โหมดแสดงรายการชุดข้อมูลครบเท่ากัน
 - โหมดวิจัย: checkbox "คะแนน Leaderboard" กดไม่ได้ + หมายเหตุ "มีเฉพาะเว็บโหมดปกติ (202)" และถูกอ่านผ่าน `aria-describedby`; ติ๊กเฉพาะกลุ่มรายคน → ได้ `participants_research_….csv` ไฟล์เดียว
@@ -541,7 +540,7 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
 - [ ] ชุดที่เว็บนั้นไม่มี: checkbox กดไม่ได้ + มีหมายเหตุต่อท้ายบอกว่ามีที่เว็บไหน (ตรวจทั้ง 2 เว็บ)
 - [ ] เปิดใน Excel แล้วภาษาไทยถูก, คอลัมน์แรกทุกไฟล์คือ `session_id`
 - [ ] ดึงรายคนด้วย session id ที่รู้ว่ามีข้อมูล → ทุกไฟล์มีเฉพาะคนนั้น
-- [ ] คะแนน `sa_pre_total`/`sa_post_total` ตรงกับ `scripts/export-self-assessment.cjs --shape=wide` บน 233
+- [ ] คะแนน `sa_pre_total`/`sa_post_total` ตรงกับ `scripts/export/export-self-assessment.cjs --shape=wide` บน 233
 - [ ] คะแนน leaderboard ใหม่หลัง deploy มี `session_link = exact`
 - [ ] ดึงไฟล์ได้โดยไม่ต้องมีตาราง `data_export_audit` (ฟังก์ชันอ่านตารางเดิม)
 - [ ] เจ้าหน้าที่เพิ่ม/ถอนบัญชีตามข้อ 5.2 ได้เองโดยไม่ต้องแก้โค้ด
@@ -551,7 +550,7 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
 ## 14. สิ่งที่ไม่ทำในรอบนี้
 - ดึงข้ามเซิร์ฟเวอร์ในครั้งเดียว (รวม 202 + 233 เป็นไฟล์เดียว) — ถ้าต้องการภายหลัง: Postgres role อ่านอย่างเดียว (`SELECT` เฉพาะตารางที่ใช้, `default_transaction_read_only`) บนอีกเครื่อง, connection string ของเครื่องนั้นเก็บใน env ฝั่ง server, คอลัมน์ `source_server` ต่อจาก `session_id` ในทุกไฟล์ และต้องตรวจว่า container ต่อ DB ข้ามเครื่องผ่าน NetBird ได้
 - เพศ (D1 — ตัดออกถาวร), ตัวกรองช่วงวันที่ (D6), หน้าดู audit log, จัดการบัญชีในแอป (สมัคร/ลืมรหัส/MFA — ทำผ่าน Studio), export เป็น Excel/JSON, dashboard/กราฟ
-- ไฟล์แบบประเมินแบบ 1 แถวต่อข้อ (long) — ใช้ `scripts/export-self-assessment.cjs --shape=long` ถ้าต้องการ
+- ไฟล์แบบประเมินแบบ 1 แถวต่อข้อ (long) — ใช้ `scripts/export/export-self-assessment.cjs --shape=long` ถ้าต้องการ
 - **ตัวกรอง "เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน" (`self_assessment_pair_only`) — ซ่อนจากหน้าเว็บตั้งแต่ 2026-11-16** รอเปิดใหม่ถ้าลูกค้าขอ
   - **อาการ:** ติ๊กช่องนี้บน Vercel แล้วได้ 500 `export_failed` (Edge Function ส่งกลับมา) ไม่ติ๊กดึงได้ปกติ
   - **สาเหตุที่น่าจะเป็น:** ตัวกรองนี้เป็นจุดเดียวที่อ่าน view `self_assessment_pairs` ([queries.ts](../../src/lib/export/queries.ts) `selectSessions`) ส่วนคอลัมน์แบบประเมินอื่นอ่านจากตารางตรง ฐานข้อมูล Supabase Cloud (ML Project) จึงน่าจะยังไม่มี view นี้ (หรือ `self_assessment_scores` / `self_assessment_primary` ที่มันพึ่ง) — **ยังไม่ได้ยืนยัน** ตรวจได้ด้วย `select to_regclass('public.self_assessment_pairs');` ใน SQL Editor หรือดู log ของ `ml_functions`
@@ -564,18 +563,18 @@ CREATE INDEX IF NOT EXISTS player_info_session_id_idx ON public.player_info(sess
 ## 15. สถานะการ implement (2026-11-06)
 
 **ทำแล้วในโค้ด (DX-00 ส่วนโค้ด, DX-10–DX-13, DX-20–DX-25, DX-30, DX-40–DX-42):**
-- ระบบ login (Supabase Auth ฝั่ง server, cookie `httpOnly`, rate limit, ปฏิเสธ anonymous โดยไม่ตรวจ role), กิ่ง `/admin` ใน `proxy.ts`, ปิดหน้าเมื่อไม่ตั้ง `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY`
+- ระบบ login (Supabase Auth ฝั่ง server, cookie `httpOnly`, rate limit, ปฏิเสธ anonymous โดยไม่ตรวจ role), กิ่ง `/admin` ใน `proxy.ts`, ปิดหน้าเมื่อไม่ตั้ง `DATABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - หน้า `/admin/data-export` + API `POST /api/admin/export` ครบทุกชุดข้อมูล, ชุดที่เว็บนั้นไม่มีแสดง checkbox ปิดพร้อมหมายเหตุ; การอ่านข้อมูลอยู่ที่ Edge Function `ml_functions` และไม่เขียนตารางรายงาน
-- `player_info.session_id` (บันทึกคะแนนใหม่พร้อม session), `attempt_uuid` ใน event `leaderboard_score_saved`, `scripts/migrate-data-export.cjs`, `scripts/backfill-leaderboard-session.cjs`
+- `player_info.session_id` (บันทึกคะแนนใหม่พร้อม session), `attempt_uuid` ใน event `leaderboard_score_saved`, `scripts/db/migrate-data-export.cjs`, `scripts/db/backfill-leaderboard-session.cjs`
 - package: `@supabase/ssr@0.12.7`, `@supabase/supabase-js@2.118.0`, `fflate@0.8.3` (pin เวอร์ชันตรง)
-- เอา connection string + รหัสผ่าน DB ที่ฝังอยู่ออกจาก `scripts/export_logs.js`, `.env.example` และ `docs/wiki/deploy-camt/docker-portainer-guide.md` — **รหัสผ่านนี้ยังอยู่ใน git history ต้องเปลี่ยนรหัสผ่านที่ Supabase (DX-00)**
+- เอา connection string + รหัสผ่าน DB ที่ฝังอยู่ออกจาก `scripts/analytics/export_logs.js`, `.env.example` และ `docs/wiki/deploy-camt/docker-portainer-guide.md` — **รหัสผ่านนี้ยังอยู่ใน git history ต้องเปลี่ยนรหัสผ่านที่ Supabase (DX-00)**
 
 **ตรวจแล้ว:** `src/tests/unit/data-export.test.ts` 32 tests ผ่านหลังตัดตาราง audit (PGlite) — ยังไม่ได้ยิง Edge Function จริงกับ GoTrue/Postgres
 
 **ยังไม่ได้ทำ / ยังไม่ได้ตรวจ:**
 - [ ] DX-00: เปลี่ยนรหัสผ่าน DB ที่หลุด (ผู้ดูแล Supabase)
 - [ ] DX-01: ตั้งค่า Supabase Auth บน 202 และ 233 (ปิด signup ฯลฯ ข้อ 5.1), สร้างบัญชีแรก (ข้อ 5.2)
-- [ ] DX-02: รัน `scripts/migrate-data-export.cjs` บน DB ทั้ง 2 เครื่อง **ก่อน deploy image ใหม่** แล้ว `scripts/backfill-leaderboard-session.cjs --dry-run` → รันจริงบน 202
+- [ ] DX-02: รัน `scripts/db/migrate-data-export.cjs` บน DB ทั้ง 2 เครื่อง **ก่อน deploy image ใหม่** แล้ว `scripts/db/backfill-leaderboard-session.cjs --dry-run` → รันจริงบน 202
 - [ ] ทดสอบ login / ดึงไฟล์จริงกับ Supabase Auth จริง (ยังไม่เคยรันกับ GoTrue จริง), ตรวจเปิดไฟล์ใน Excel
 - [ ] E2E (Playwright) ตามข้อ 13 — ยังไม่ได้เขียน เพราะต้องมี Supabase Auth สำหรับทดสอบ
 - [ ] DX-51: คู่มือสั้นสำหรับเจ้าหน้าที่/ทีมวิจัย, อัปเดต 03-data-schema, 08-leaderboard-add-game, 09 §9.5

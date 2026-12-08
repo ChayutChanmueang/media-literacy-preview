@@ -8,9 +8,9 @@ import ITEMS from "@/data/self-assessment-items-v1.json";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(__dirname, "../../..");
-const { buildBackfillRows, writeBackfillRows } = require(path.join(root, "scripts/backfill-self-assessment.cjs"));
-const { longQuery, toWide, toCsv } = require(path.join(root, "scripts/export-self-assessment.cjs"));
-const { readMigrationSql } = require(path.join(root, "scripts/migrate-self-assessment.cjs"));
+const { buildBackfillRows, writeBackfillRows } = require(path.join(root, "scripts/db/backfill-self-assessment.cjs"));
+const { longQuery, toWide, toCsv } = require(path.join(root, "scripts/export/export-self-assessment.cjs"));
+const { readMigrationSql } = require(path.join(root, "scripts/db/migrate-self-assessment.cjs"));
 
 // backfilled logs are sa-v1: the 12 items shared by pre and post (not the postOnly sa-13…sa-15)
 const ids = ITEMS.filter((item) => !item.postOnly).map((item) => item.id);

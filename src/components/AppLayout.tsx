@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Home, RotateCcw, Trophy, X, SkipForward, FlaskConical, ArrowLeft, ClipboardCheck } from "lucide-react";
-import { DEV_APP_MODE_COOKIE } from "@/lib/appMode";
+import { APP_MODE_COOKIE, COHORT_CODE_COOKIE, DEV_APP_MODE_COOKIE } from "@/lib/appMode";
 import { progressService, type AppMode, type UserSession } from "@/services/progressService";
 import { loggingService } from "@/services/loggingService";
 // Also needed for its side effect: the pending pre/post queue syncs on load and on "online" from every page.
@@ -18,8 +18,10 @@ import pkg from "../../package.json";
 interface AppLayoutProps {
   children: React.ReactNode;
   initialTheme: string;
-  // โหมดของ deployment นี้ จาก env APP_MODE (อ่านฝั่ง server ใน layout.tsx)
+  // โหมดของ deployment/session นี้ (อ่านฝั่ง server ใน layout.tsx)
   appMode: AppMode;
+  cohortCode?: string | null;
+  staffUnlocked?: boolean;
 }
 
 // US-FLOW-02: progress bar แบบ flow-aware — เดินหน้าตามตำแหน่งจริงในสาย Flow (คลิป→เกม→…→แบบทดสอบหลังเรียน)
@@ -47,10 +49,16 @@ function flowStepIndex(pathname: string, lessonId?: string): number {
 // TEMP: ซ่อนปุ่ม "กระดานคะแนน" ในเมนู drawer ชั่วคราว (ตั้งเป็น true เพื่อเปิดคืน) — ปุ่มกระดานคะแนนในหน้าเกมสนุกยังใช้ได้
 const SHOW_DRAWER_LEADERBOARD = false;
 
-export default function AppLayout({ children, initialTheme, appMode }: AppLayoutProps) {
+export default function AppLayout({
+  children,
+  initialTheme,
+  appMode,
+  cohortCode = null,
+  staffUnlocked = false,
+}: AppLayoutProps) {
   // ตั้งระหว่าง render (ไม่ใช่ใน effect) เพราะ effect ของหน้าลูกรันก่อน effect ของ layout
   // และบางหน้าอ่าน getAppMode() ใน effect ตั้งแต่ mount (เช่น /lessons)
-  progressService.configureAppMode(appMode);
+  progressService.configureAppMode(appMode, cohortCode);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -141,10 +149,16 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
       clearAudioSettings();
       loggingService.logEvent("reset_application_state");
 
-      // Clear cookie size & theme
+      // Clear cookie size, session, and progress; preserve APP_MODE_COOKIE / COHORT_CODE_COOKIE
+      // so resetting in ?code=research stays in research mode and restarts from landing -> /consent.
       document.cookie = "naplab_ml_size=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
       document.cookie = "naplab_ml_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
       document.cookie = "naplab_ml_progress=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+
+      if (appMode === "research" && cohortCode) {
+        window.location.href = `/?code=${encodeURIComponent(cohortCode)}`;
+        return;
+      }
 
       window.location.href = "/";
     }
@@ -163,7 +177,11 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
       progressService.resetAll();
       loggingService.logEvent("dev_switch_app_mode", { to: nextMode });
 
+      document.cookie = `${APP_MODE_COOKIE}=${nextMode}; path=/; max-age=86400; samesite=lax`;
       document.cookie = `${DEV_APP_MODE_COOKIE}=${nextMode}; path=/; max-age=31536000; samesite=lax`;
+      if (nextMode === "normal") {
+        document.cookie = `${COHORT_CODE_COOKIE}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+      }
       document.cookie = "naplab_ml_size=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
       document.cookie = "naplab_ml_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
       document.cookie = "naplab_ml_progress=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
@@ -300,9 +318,9 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
         </button>
       )}
 
-      {/* โหมดวิจัย: หน้าที่ซ่อน top bar (หน้าแรก / หน้าเล่นเกม / กระดานคะแนนหลังเกม) ยังเปิด drawer ได้
-          ผ่านปุ่ม ☰ ลอยมุมซ้ายบน (มุมขวาบนเป็นที่ของปุ่ม DEV ข้าม) — โหมดปกติไม่มีปุ่มนี้ */}
-      {hideHeader && appMode === "research" && (
+      {/* โหมดวิจัย หรือเมื่อเจ้าหน้าที่ปลดล็อก (?staff=1 / PIN): หน้าที่ซ่อน top bar ยังเปิด drawer ได้
+          ผ่านปุ่ม ☰ ลอยมุมซ้ายบน (มุมขวาบนเป็นที่ของปุ่ม DEV ข้าม) — โหมดปกติของผู้เรียนไม่มีปุ่มนี้ */}
+      {hideHeader && (appMode === "research" || staffUnlocked) && (
         <button
           type="button"
           onClick={() => {
@@ -494,7 +512,7 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
             </section>
           )}
 
-          {DEV_SKIP_ENABLED && (
+          {(DEV_SKIP_ENABLED || staffUnlocked) && (
             <nav className="flex flex-col gap-1 p-2">
               <button
                 onClick={() => {
@@ -506,7 +524,7 @@ export default function AppLayout({ children, initialTheme, appMode }: AppLayout
               >
                 <FlaskConical size={24} className="shrink-0" />
                 <span>
-                  โหมด: {appMode === "research" ? "วิจัย" : "ปกติ"} (DEV แตะเพื่อสลับเป็น
+                  โหมด: {appMode === "research" ? "วิจัย" : "ปกติ"} ({DEV_SKIP_ENABLED ? "DEV" : "เจ้าหน้าที่"} แตะเพื่อสลับเป็น
                   {appMode === "research" ? "ปกติ" : "วิจัย"})
                 </span>
               </button>

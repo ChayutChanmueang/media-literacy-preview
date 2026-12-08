@@ -53,7 +53,7 @@
 
 ## 4. การใช้ในโค้ด (ณ 4 พ.ย. 2569)
 
-แผนและบันทึกการนำไปใช้: [docs/implementation_plan/typography-implementation-plan.md](../../implementation_plan/typography-implementation-plan.md)
+แผนและบันทึกการนำไปใช้: [docs/implementation_plan/archives/typography-implementation-plan.md](../../implementation_plan/archives/typography-implementation-plan.md)
 
 - **ฟอนต์:** Noto Looped Thai ตั้งครั้งเดียวที่ `<html>` (`notoLoopedThai.variable` ใน `src/app/layout.tsx`) — ทุกหน้า/ทุกเกมได้เอง ไม่ต้องใส่ class ฟอนต์ที่ component; Mali import ได้ที่ `src/components/StagePopup.tsx` เท่านั้น; ข้อความบน canvas ใช้ `notoLoopedThai.style.fontFamily`
 - **ขนาด/น้ำหนัก/line height:** ใช้ utility ของแต่ละ style เท่านั้น — `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-body-lg`, `text-body`, `text-button`, `text-caption`, `text-small` (ตั้งทั้งสามค่าในตัว ห้ามเติม `font-*` / `leading-*`) — ในเกมที่ย่อตามจอใช้ `gp-type-<style>` (ย่อตาม `--gp-t` ไม่ต่ำกว่า 18px) — กำหนดใน `src/app/globals.css`

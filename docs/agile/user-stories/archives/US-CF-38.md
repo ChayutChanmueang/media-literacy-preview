@@ -1,7 +1,7 @@
 # User Story: US-CF-38 - G1 จริงหรือมั่ว: ปรับข้อความอธิบายวิธีเล่น และอัปเดตเนื้อหาโจทย์พร้อมจุดสังเกต 4 ข้อ
 
 **Status:** 🟢 Done (Note: Needs checking/QA)  
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../feedback/FB-2026-08-06-client-feedback.md) #5)  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../../feedback/FB-2026-08-06-client-feedback.md) #5)  
 **Owner:** TBD | **Priority:** สูง | **Estimate:** M  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -69,6 +69,6 @@
 
 ## 🔗 Related
 
-- Feedback: [FB-2026-08-06](../feedback/FB-2026-08-06-client-feedback.md) #5
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Feedback: [FB-2026-08-06](../../feedback/FB-2026-08-06-client-feedback.md) #5
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - งานก่อนหน้าของ G1: [US-CF-24](./US-CF-24.md), [US-CF-29](./US-CF-29.md)

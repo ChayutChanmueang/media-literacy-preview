@@ -17,22 +17,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-```mermaid
-flowchart TD
-    Start[เริ่มเกม G5] --> Spawn[ปล่อยฟองอากาศภัยพิบัติลอยลงมาช้าๆ]
-    Spawn --> CheckTouch{ผู้เล่นแตะฟองสแกมทันไหม?}
-    
-    CheckTouch -- ทัน (Touch Success) --> Shield[กางโล่สลายภัย + ได้ความมั่นใจ +20%]
-    Shield --> SlowMotion[สโลว์โมชั่นและฉายสโลแกน หยุด คิด ถาม ทำ]
-    SlowMotion --> ScoreCheck{หลอดความมั่นใจเต็ม 100%?}
-    
-    CheckTouch -- ไม่ทัน (Hit Baseline) --> Advice[แสดงการ์ดคำแนะนำนุ่มนวล]
-    Advice --> TapClose[แตะปุ่ม 'เข้าใจแล้ว' เพื่อเล่นต่อ]
-    TapClose --> ScoreCheck
-    
-    ScoreCheck -- ยังไม่เต็ม --> Spawn
-    ScoreCheck -- เต็ม 100% --> Complete[จบเกม: แสดงรางวัลเชิงบวกเชิงจิตวิทยา]
-```
+![G5 · Core gameplay loop](./diagrams/g5-core-loop.png)
+
+📊 แก้ไขใน draw.io: [g5-core-loop.drawio](./diagrams/g5-core-loop.drawio) · [PNG](./diagrams/g5-core-loop.png)
 
 ---
 

@@ -8,6 +8,7 @@ import {
   TIME_NOTE,
   type DatasetAvailability,
   type DatasetId,
+  type ExportPageMeta,
   type FileId,
   type GroupId,
 } from "./registry.ts";
@@ -53,6 +54,27 @@ export function datasetAvailability(mode: AppMode, facts: DbFacts): DatasetAvail
 /** A research site whose DB has no self-assessment tables is probably pointed at the wrong server. */
 export function dbMatchesMode(mode: AppMode, facts: DbFacts): boolean {
   return mode !== "research" || facts.hasSelfAssessment;
+}
+
+/** Counts and flags returned by the export_page_meta database function. */
+export interface ExportMetaFacts extends DbFacts {
+  sessionCount: number;
+  eventCount: number;
+  leaderboardWithoutSession: number | null;
+}
+
+/** Page payload for /admin/data-export. The unlinked-score count is shown only when that dataset can be downloaded. */
+export function exportPageMetaFromFacts(mode: AppMode, facts: ExportMetaFacts, generatedAt: string): ExportPageMeta {
+  const datasets = datasetAvailability(mode, facts);
+  const leaderboardOn = datasets.some((dataset) => dataset.id === "leaderboard" && dataset.available);
+  return {
+    generatedAt,
+    sessionCount: facts.sessionCount,
+    eventCount: facts.eventCount,
+    datasets,
+    dbMatchesMode: dbMatchesMode(mode, facts),
+    leaderboardWithoutSession: leaderboardOn ? facts.leaderboardWithoutSession : null,
+  };
 }
 
 export interface ExportFile {

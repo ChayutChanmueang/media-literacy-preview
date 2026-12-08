@@ -84,7 +84,7 @@ Animation ที่ช้าลงจากต้นแบบ (ต้นแบ�
 
 ## การปรับขนาดตามจอ
 
-ดู [แผนระบบปรับขนาดเกมสนุกตามขนาดจอ](../implementation_plan/fun-game-viewport-scaling-plan.md)
+ดู [แผนระบบปรับขนาดเกมสนุกตามขนาดจอ](../implementation_plan/archives/fun-game-viewport-scaling-plan.md)
 - กระดานกว้างเท่าที่พื้นที่ใต้หัวการ์ดมีจริง (วัดด้วย `ResizeObserver` แบบ G18) สูงสุด 352px ตาม Figma ต่ำสุด 264px (ช่องผลไม้ ≥ 48px) — จอที่เตี้ยกว่านั้นเลื่อนดูได้ (แทน `min(352px, 56dvh)` เดิมที่อิงความสูงทั้งจอ)
 - หัวการ์ด/หน้าสรุปย่อแบบต่อเนื่องตาม `s` (`useStageScale`)
 

@@ -28,16 +28,25 @@ services:
       - "8080:8080"
     environment:
       - DATABASE_URL=${DATABASE_URL}
+      - SUPABASE_URL=${SUPABASE_URL:-http://kong:8000}
+      - SUPABASE_INTERNAL_URL=${SUPABASE_INTERNAL_URL:-}
       - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
       - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
       - APP_MODE=${APP_MODE:-normal}
-      # หน้าดึงข้อมูลเจ้าหน้าที่ /admin (docs/software/12) — ไม่ตั้ง = ปิดหน้า
-      - SUPABASE_URL=${SUPABASE_URL:-}
-      - SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
-      - DATA_EXPORT_DIRECT=${DATA_EXPORT_DIRECT:-}
+      - RESEARCH_ACCESS_CODE=${RESEARCH_ACCESS_CODE:-research}
+      - STAFF_MODE_PIN=${STAFF_MODE_PIN:-}
+      # หน้า /admin และการเขียนข้อมูลเรียก Supabase API — คีย์นี้ห้ามขึ้นเว็บ
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - ANALYTICS_EXPORT_KEY=${ANALYTICS_EXPORT_KEY:-}
       - ENABLE_DEV_HUB=${ENABLE_DEV_HUB:-false}
       - NEXT_PUBLIC_ENABLE_DEV_HUB=${NEXT_PUBLIC_ENABLE_DEV_HUB:-false}
       - NODE_ENV=production
+    networks:
+      - supabase_default
+
+networks:
+  supabase_default:
+    external: true
 
 # volumes:
 #   postgres_data:

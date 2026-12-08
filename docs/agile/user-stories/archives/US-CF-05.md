@@ -1,13 +1,13 @@
 # User Story: US-CF-05 - วิดีโอแสดงแบบเต็มหน้าจอ / ใช้พื้นที่หน้าจอสูงสุด
 
 **Status:** 🟢 Done (code) — รอ browser QA
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** High
 **Estimate:** S
 **Version:** 1.0 | **Last Updated:** 2026-07-31
 **Deadline:** 2026-08-04
-**Source:** [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #5
+**Source:** [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #5
 
 ---
 
@@ -49,6 +49,6 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Video rework: [US-VIDEO-01](./US-VIDEO-01.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)

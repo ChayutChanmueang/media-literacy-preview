@@ -4,7 +4,13 @@ import "./globals.css";
 import AppLayout from "@/components/AppLayout";
 import AudioProvider from "@/components/AudioProvider";
 import ThaiWordJoiner from "@/components/ThaiWordJoiner";
-import { DEV_APP_MODE_COOKIE, getServerAppMode } from "@/lib/appMode";
+import {
+  APP_MODE_COOKIE,
+  COHORT_CODE_COOKIE,
+  DEV_APP_MODE_COOKIE,
+  getServerAppMode,
+  STAFF_MODE_COOKIE,
+} from "@/lib/appMode";
 import { notoLoopedThai } from "@/lib/fonts";
 
 export const metadata: Metadata = {
@@ -77,7 +83,15 @@ export default async function RootLayout({
         <AudioProvider />
         {/* กันคำประสมภาษาไทยถูกตัดขึ้นบรรทัดใหม่กลางคำ (ผู้ | อื่น) ทุกหน้า — src/lib/thaiWordJoin.ts */}
         <ThaiWordJoiner />
-        <AppLayout initialTheme={theme} appMode={getServerAppMode(cookieStore.get(DEV_APP_MODE_COOKIE)?.value)}>
+        <AppLayout
+          initialTheme={theme}
+          appMode={getServerAppMode(
+            cookieStore.get(DEV_APP_MODE_COOKIE)?.value,
+            cookieStore.get(APP_MODE_COOKIE)?.value,
+          )}
+          cohortCode={cookieStore.get(COHORT_CODE_COOKIE)?.value ?? null}
+          staffUnlocked={cookieStore.get(STAFF_MODE_COOKIE)?.value === "1"}
+        >
           {children}
         </AppLayout>
       </body>

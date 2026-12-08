@@ -13,21 +13,37 @@ export interface SupabaseAuthConfig {
   key: string;
 }
 
-/** Runtime env (not NEXT_PUBLIC_*): one Docker image serves both servers, each with its own Supabase. */
+/** Read at request time. A static `process.env.NEXT_PUBLIC_*` access is inlined at build and would ignore the container env. */
+function runtimeEnv(name: string): string {
+  return process.env[name]?.trim() ?? "";
+}
+
+/**
+ * Auth for /admin uses the same Supabase project the site already has, preferring internal Docker URLs:
+ * `SUPABASE_INTERNAL_URL` -> `SUPABASE_URL` -> `NEXT_PUBLIC_SUPABASE_URL`, plus `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+ */
 export function getSupabaseAuthConfig(): SupabaseAuthConfig | null {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  const url =
+    runtimeEnv("SUPABASE_INTERNAL_URL") ||
+    runtimeEnv("SUPABASE_URL") ||
+    runtimeEnv("NEXT_PUBLIC_SUPABASE_URL");
+  const key = runtimeEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY");
   return url && key ? { url, key } : null;
 }
 
 let warnedMissingConfig = false;
 
-/** The page and its API exist only when Supabase Auth is configured; otherwise they answer 404. */
+/**
+ * The page and its API exist only when this process can sign staff in and call the Supabase
+ * API with the service role key. Otherwise they answer 404.
+ */
 export function isDataExportEnabled(): boolean {
-  const enabled = getSupabaseAuthConfig() !== null;
+  const enabled = getSupabaseAuthConfig() !== null && runtimeEnv("SUPABASE_SERVICE_ROLE_KEY") !== "";
   if (!enabled && !warnedMissingConfig) {
     warnedMissingConfig = true;
-    console.info("[DataExport] SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY not set — /admin is disabled.");
+    console.info(
+      "[DataExport] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY not set — /admin is disabled.",
+    );
   }
   return enabled;
 }

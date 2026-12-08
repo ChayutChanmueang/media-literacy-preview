@@ -1,7 +1,7 @@
 # User Story: US-CF-40 - G6 แชทไลน์: ปรับคำอธิบายจุดน่าสงสัย คำถามก่อนตอบ และตัวเลือก "กดตอบทันที / หยุดคิด"
 
 **Status:** 🟢 Done  
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../feedback/FB-2026-08-06-client-feedback.md) #7)  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../../feedback/FB-2026-08-06-client-feedback.md) #7)  
 **Owner:** TBD | **Priority:** สูง | **Estimate:** M  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -50,6 +50,6 @@
 
 ## 🔗 Related
 
-- Feedback: [FB-2026-08-06](../feedback/FB-2026-08-06-client-feedback.md) #7
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Feedback: [FB-2026-08-06](../../feedback/FB-2026-08-06-client-feedback.md) #7
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - งานก่อนหน้า: [US-CF-12](./US-CF-12.md) (เปลี่ยนเป็นระบบ 2 ตัวเลือก), [US-CF-26](./US-CF-26.md) (ชื่อจำลองแชทไลน์)

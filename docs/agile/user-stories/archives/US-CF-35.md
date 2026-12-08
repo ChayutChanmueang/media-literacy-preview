@@ -1,7 +1,7 @@
 # User Story: US-CF-35 - หน้าก่อนดูคลิป: แก้คำผิดและเปลี่ยนข้อความชวนดูคลิป "ยุคโซเชียลมีเดีย ใคร ๆ ก็ทำสื่อได้"
 
 **Status:** 🟢 Done  
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../feedback/FB-2026-08-06-client-feedback.md) #2)  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback 2026-08-06 ([FB](../../feedback/FB-2026-08-06-client-feedback.md) #2)  
 **Owner:** TBD | **Priority:** สูง | **Estimate:** XS  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -43,6 +43,6 @@
 
 ## 🔗 Related
 
-- Feedback: [FB-2026-08-06](../feedback/FB-2026-08-06-client-feedback.md) #2
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Feedback: [FB-2026-08-06](../../feedback/FB-2026-08-06-client-feedback.md) #2
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - สื่อที่เกี่ยวข้องก่อนหน้า: [US-CF-22](./US-CF-22.md), [US-CF-30](./US-CF-30.md)

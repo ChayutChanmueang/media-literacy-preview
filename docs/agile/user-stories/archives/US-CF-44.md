@@ -1,7 +1,7 @@
 # User Story: US-CF-44 - ระบบเล่นวิดีโอสำรอง (MP4 Fallback & Direct Player) สำหรับบทเรียน
 
 **Status:** 🟢 Done  
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client Feedback / Fail-safe Video Player  
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client Feedback / Fail-safe Video Player  
 **Owner:** TBD | **Priority:** ปานกลาง | **Estimate:** M  
 **Version:** 1.0 | **Last Updated:** 2026-08-06  
 
@@ -47,6 +47,6 @@
 
 ## 🔗 Related
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Video Component: `src/app/lessons/[id]/video/page.tsx`
 - Facilitator View: `src/app/facilitator/[id]/page.tsx`

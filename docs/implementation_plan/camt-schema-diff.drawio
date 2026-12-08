@@ -1,0 +1,135 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T08:10:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="camt-schema-diff" name="Schema Parity &amp; CAMT Additions">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="820" background="#f5f5f5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Page Header -->
+        <mxCell id="eyebrow" value="SCHEMA &amp; INFRASTRUCTURE DIFF · CLOUD VS CAMT SELF-HOSTED" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#4f5d75;fontFamily=Courier New;letter-spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="32" y="16" width="680" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Database Schema Parity &amp; CAMT Self-hosted Additions" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=0;fontColor=#2d3142;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="32" y="36" width="760" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LEFT ZONE: PARITY (100% SAME) ==================== -->
+        <mxCell id="zone-parity" value="1 · SCHEMA PARITY (100% ตรงกันบน CLOUD ↔ CAMT)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="32" y="96" width="544" height="624" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-tracking" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PUBLIC · 3 TABLES · RLS ON&lt;/font&gt;&lt;br&gt;&lt;b&gt;Session &amp; Tracking&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;sessions · page_views · action_logs&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="136" width="496" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-games" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PUBLIC · 3 TABLES · RLS ON&lt;/font&gt;&lt;br&gt;&lt;b&gt;Progress &amp; Games&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;lesson_progress · game_id · player_info (Leaderboard)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="216" width="496" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-quiz" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PUBLIC · 4 TABLES · RLS ON&lt;/font&gt;&lt;br&gt;&lt;b&gt;Quiz &amp; Research&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;quiz_questions · quiz_options · quiz_attempts · quiz_answers&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="296" width="496" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-assess" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;PUBLIC · 4 TABLES · RLS ON&lt;/font&gt;&lt;br&gt;&lt;b&gt;Self-Assessment (Pre / Post)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;self_assessment_item_sets · items · submissions · answers&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="376" width="496" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-rpc" value="&lt;font style=&quot;font-size:9px;color:#2e5aa8&quot;&gt;PUBLIC · 6 RPC FUNCTIONS (ARG: req jsonb)&lt;/font&gt;&lt;br&gt;&lt;b&gt;Stored Procedures&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;save_self_assessment_submission · upsert_lesson_progress · get_leaderboard&lt;br&gt;get_action_log_analytics · get_self_assessment_status · export_page_meta&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="464" width="496" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-auth" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;AUTH SCHEMA · GOTRUE&lt;/font&gt;&lt;br&gt;&lt;b&gt;Staff Auth (auth.users)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;ล็อกอินหน้า /admin ผ่าน httpOnly cookie (No public signup)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="56" y="572" width="496" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-note" value="หมายเหตุ: ทั้ง 14 ตารางเปิด RLS โดยไม่มี policy ให้ anon เขียน — ใช้ service_role ฝั่ง Server เท่านั้น" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=2;fontColor=#4f5d75;fontFamily=Georgia;" vertex="1" parent="1">
+          <mxGeometry x="56" y="664" width="496" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== RIGHT ZONE: CAMT ADDITIONS / CHANGES ==================== -->
+        <mxCell id="zone-camt" value="2 · CAMT SELF-HOSTED ADDITIONS &amp; CHANGES (ส่วนที่ปรับ / ทำเพิ่มบน CAMT)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fillColor=#ececec;strokeColor=#bfc0c0;strokeWidth=1;fontColor=#5a6580;fontSize=9;fontStyle=1;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="688" y="96" width="560" height="624" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-net" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;+ ADDED / CHANGED · DOCKER NETWORK&lt;/font&gt;&lt;br&gt;&lt;b&gt;1. ช่องทาง Data Access ภายใน (supabase_default)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• Server อ่าน SUPABASE_URL=http://kong:8000 ก่อน Public URL&lt;br&gt;• ไม่วิ่งอ้อมออก Cloudflare / NAT สำหรับ API Routes ทั้งหมด&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="712" y="136" width="512" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-export" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;~ CHANGED · ADMIN EXPORT&lt;/font&gt;&lt;br&gt;&lt;b&gt;2. ต่อ Postgres ตรงสำหรับ /api/admin/export&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• ใช้ DATABASE_URL=postgres://...@db:5432/postgres ภายใน Docker&lt;br&gt;• ลดการพึ่ง Edge Function ml_functions (เคยติด InvalidWorkerCreation)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="712" y="248" width="512" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-migrate" value="&lt;font style=&quot;font-size:9px;color:#2e5aa8&quot;&gt;+ ADDED · SCHEMA &amp; DATA MIGRATION&lt;/font&gt;&lt;br&gt;&lt;b&gt;3. ติดตั้ง Schema, 6 RPCs และย้ายข้อมูลตั้งต้น&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• รัน docs/supabase-schema.sql + scripts/migrate-supabase-api.cjs&lt;br&gt;• Seed ตาราง master: game_id · quiz_* · self_assessment_item*&lt;br&gt;• ตั้ง Persistent Docker Volume ให้ Postgres บนเครื่อง CAMT&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="712" y="368" width="512" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-secrets" value="&lt;font style=&quot;font-size:9px;color:#4f5d75&quot;&gt;+ ADDED · SELF-HOSTED ROLES &amp; SECRETS&lt;/font&gt;&lt;br&gt;&lt;b&gt;4. ซิงค์ Secrets, Roles และบัญชีเจ้าหน้าที่ใหม่&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• ตั้ง PGRST_JWT_SECRET ให้ตรงกับ JWT_SECRET ของ Kong (กัน 401)&lt;br&gt;• ตั้งรหัส supabase_read_only_user == POSTGRES_PASSWORD&lt;br&gt;• ปิด GOTRUE_DISABLE_SIGNUP=true + สร้างบัญชี /admin ใน Studio&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="712" y="504" width="512" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c-optional" value="&lt;font style=&quot;font-size:9px;color:#bf4520&quot;&gt;+ ADDED · SCHEMA &amp; MODE SWITCH (1 DOMAIN · 1 DB)&lt;/font&gt;&lt;br&gt;&lt;b&gt;5. เพิ่ม sessions.app_mode / cohort_code + Link Code&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#4f5d75&quot;&gt;• เพิ่มคอลัมน์ app_mode (&apos;normal&apos;|&apos;research&apos;) และ cohort_code ใน public.sessions&lt;br&gt;• เข้า /?code=research → เซ็ต Cookie + แถบสลับโหมดเจ้าหน้าที่ที่เมนูซ้ายบน&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#2d3142;fontSize=12;align=left;spacingLeft=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="712" y="624" width="512" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CONNECTORS (PARITY -> CAMT) ==================== -->
+        <mxCell id="e-1" value="INTERNAL KONG" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.35;entryX=0;entryY=0.5;" edge="1" parent="1" source="p-tracking" target="c-net">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-5" value="+ app_mode" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="p-tracking" target="c-optional">
+          <mxGeometry x="0.82" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="608" y="184" />
+              <mxPoint x="608" y="664" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-2" value="DIRECT PG :5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#bf4520;strokeWidth=1.5;fontColor=#bf4520;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p-games" target="c-export">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-3" value="MIGRATE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2e5aa8;strokeWidth=1.4;fontColor=#2e5aa8;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p-rpc" target="c-migrate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="632" y="508" />
+              <mxPoint x="632" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-4" value="NEW ADMIN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f5d75;strokeWidth=1.2;fontColor=#4f5d75;fontSize=9;labelBackgroundColor=#f5f5f5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p-auth" target="c-secrets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="632" y="608" />
+              <mxPoint x="632" y="556" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== LEGEND STRIP ==================== -->
+        <mxCell id="leg-bg" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d8dae0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="32" y="744" width="1216" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5d75;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="56" y="758" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1-t" value="Schema Parity (14 tables + auth.users)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="80" y="754" width="240" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#fbece8;strokeColor=#bf4520;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="360" y="758" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2-t" value="Key CAMT Changes (Internal Kong + Direct pg)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="384" y="754" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3" value="" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e5aa8;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="720" y="758" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3-t" value="RPC &amp; Migration Script (migrate-supabase-api.cjs)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#2d3142;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="744" y="754" width="320" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

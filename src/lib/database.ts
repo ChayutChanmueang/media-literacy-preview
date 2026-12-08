@@ -50,13 +50,19 @@ function getConnectionString(): string {
   return validateDatabaseConnectionString(connectionString);
 }
 
+function resolvePoolMax(isProduction: boolean): number {
+  const raw = Number.parseInt(process.env.DATABASE_POOL_MAX ?? "", 10);
+  if (Number.isFinite(raw) && raw > 0) return raw;
+  return isProduction ? 20 : 10;
+}
+
 function createDatabasePool(): pg.Pool {
   const isProduction = process.env.NODE_ENV === "production";
   const pool = new pg.Pool({
     connectionString: getConnectionString(),
-    max: isProduction ? 3 : 10,
+    max: resolvePoolMax(isProduction),
     idleTimeoutMillis: isProduction ? 15_000 : 30_000,
-    connectionTimeoutMillis: isProduction ? 4_000 : 3_000,
+    connectionTimeoutMillis: isProduction ? 10_000 : 3_000,
   });
 
   pool.on("error", (error) => {

@@ -1,7 +1,7 @@
 # User Story: US-CF-21 - ปรับข้อความ/ปุ่มหน้าแรก (Landing) ตาม feedback
 
 **Status:** 🟢 Done (code) 2026-08-04 — แก้ H1/H2/ย่อหน้า/ปุ่มใน `src/app/page.tsx`; **ข้ามข้อ badge→โลโก้** (ยังไม่มี logo จริง); `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — Client/Internal Feedback (กลุ่มเดียวกับ US-CF-16..20)
+**Epic:** [Product Backlog](../../01-product-backlog.md) — Client/Internal Feedback (กลุ่มเดียวกับ US-CF-16..20)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** S
@@ -56,6 +56,6 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - Component: `src/app/page.tsx`
 - Feedback อื่นในชุดเดียวกัน: US-CF-16 .. US-CF-20

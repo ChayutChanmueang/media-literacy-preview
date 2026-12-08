@@ -1,13 +1,13 @@
 ﻿# User Story: US-CF-01 - ลบ / ซ่อนแท็บปรับขนาด UI
 
 **Status:** 🟢 Done (code) 2026-08-03 — ลบ UI ปุ่ม ก/ก+/ก++ ใน `AppLayout.tsx`; `tsc` ผ่าน ไม่มี lint issue ใหม่ (แนะนำ browser QA ยืนยัน layout ตาม AC #2)
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** S
 **Version:** 1.1 | **Last Updated:** 2026-08-03
 **Deadline:** 2026-08-04
-**Source:** [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #1
+**Source:** [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md) ข้อ #1
 
 ---
 
@@ -45,5 +45,5 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)

@@ -1,7 +1,7 @@
 # User Story: US-CF-20 - G13: โคนต้องลากจริง (drag) ไม่ใช่แตะตำแหน่ง (touch-to-move)
 
 **Status:** ✅ Done
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** Dev Team
 **Priority:** High
 **Estimate:** M
@@ -54,6 +54,6 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - G13 remake: [US-GAME-13-R2](./US-GAME-13-R2.md)
 - ขยายขนาด sprite: [US-CF-14](./US-CF-14.md)

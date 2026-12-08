@@ -1,7 +1,7 @@
 # User Story: US-CF-01B - ย้าย action ใน header ไปไว้ใน Menu Drawer + ปุ่มไปหน้าแรก
 
 **Status:** 🟢 Done (code) 2026-08-03 — navigation drawer (☰ → สไลด์ซ้าย + overlay) ใน `AppLayout.tsx`: ไปหน้าแรก + รีเซ็ต, ไม่มีปุ่ม font; `tsc` ผ่าน ไม่มี lint issue ใหม่ (แนะนำ browser QA)
-**Epic:** [Client Feedback — 4 ส.ค. 2569](../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
+**Epic:** [Client Feedback — 4 ส.ค. 2569](../../01-product-backlog.md#client-feedback--deadline-4-สค-2569)
 **Owner:** TBD
 **Priority:** Medium
 **Estimate:** M
@@ -63,6 +63,6 @@
 
 - ต้นทาง: [US-CF-01](./US-CF-01.md) (ลบแท็บปรับขนาด UI)
 - Start Menu ที่เกี่ยวข้อง: [US-CF-02](./US-CF-02.md), [US-CF-06](./US-CF-06.md)
-- Backlog: [Product Backlog](../01-product-backlog.md)
-- Meeting Log: [ML-2026-07-31-client-feedback.md](../meeting-log/ML-2026-07-31-client-feedback.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
+- Meeting Log: [ML-2026-07-31-client-feedback.md](../../meeting-log/ML-2026-07-31-client-feedback.md)
 </content>

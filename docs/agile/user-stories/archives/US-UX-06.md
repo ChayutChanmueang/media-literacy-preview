@@ -1,7 +1,7 @@
 # User Story: US-UX-06 - Polish: เพิ่ม padding 15px (บน/ซ้าย/ขวา) ให้หัวข้อ+คำอธิบายโจทย์ G3
 
 **Status:** 🟢 Done (code) 2026-08-03 — เพิ่ม `pt-[15px] px-[15px]` ให้ `<div text-left shrink-0>` ใน `G3AIOrNot.jsx`; `tsc` ผ่าน (แนะนำ browser QA)
-**Epic:** [Product Backlog](../01-product-backlog.md) — UX polish (กลุ่มเดียวกับ [US-UX-05](./US-UX-05.md))
+**Epic:** [Product Backlog](../../01-product-backlog.md) — UX polish (กลุ่มเดียวกับ [US-UX-05](./US-UX-05.md))
 **Owner:** TBD
 **Priority:** Low
 **Estimate:** S
@@ -48,6 +48,6 @@
 
 ## 🔗 Related Documents
 
-- Backlog: [Product Backlog](../01-product-backlog.md)
+- Backlog: [Product Backlog](../../01-product-backlog.md)
 - G3: [US-GAME-03](./US-GAME-03.md)
 </content>

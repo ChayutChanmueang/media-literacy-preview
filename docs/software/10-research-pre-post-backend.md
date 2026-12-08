@@ -1,6 +1,6 @@
 # รู้ทันสื่อ Interactive — Backend แบบทดสอบก่อน/หลังเรียน (โหมดวิจัย) + คู่มือต่องาน Frontend
 
-**Status:** 🟢 Backend เสร็จ + unit test ผ่าน (2026-10-28) — 🔍 Frontend ต่อแล้ว + E2E ผ่าน (2026-10-28, ส่วนที่ 9) รอตรวจรับบน deployment จริง (9.6) | **อ้างอิงโค้ด ณ เวอร์ชัน:** `0.24.0` | **User Story:** [US-DATA-03](../agile/user-stories/US-DATA-03.md)
+**Status:** 🟢 Backend เสร็จ + unit test ผ่าน (2026-10-28) — 🔍 Frontend ต่อแล้ว + E2E ผ่าน (2026-10-28, ส่วนที่ 9) รอตรวจรับบน deployment จริง (9.6) | **อ้างอิงโค้ด ณ เวอร์ชัน:** `0.24.0` | **User Story:** [US-DATA-03](../agile/user-stories/archives/US-DATA-03.md)
 
 > เอกสารนี้อธิบายว่า backend ของการเก็บผลแบบประเมินตนเองก่อน/หลังเรียน (self-assessment) **ถูกสร้างไว้อย่างไร** และ **frontend ต้องเรียกอะไรตรงไหน** — เขียนให้ dev หรือ AI agent ที่มาทำหน้าจอต่ออ่านจบแล้วทำได้เลย
 >
@@ -45,7 +45,7 @@ flowchart LR
 | API | `src/app/api/self-assessment/route.ts` | `POST` บันทึก, `GET` สถานะ |
 | Client API | `src/services/apiClient.ts` | `saveSelfAssessment()`, `getSelfAssessmentStatus()`, `ApiHttpError` |
 | Client queue | `src/services/selfAssessmentService.ts` | `submit()`, `syncPending()`, `hasCompleted()`, `getPending()`, `getRejected()`, `fetchServerStatus()` |
-| สคริปต์ทีม | `scripts/migrate-self-assessment.cjs`, `backfill-self-assessment.cjs`, `export-self-assessment.cjs` | สร้างตาราง, ย้ายข้อมูลเก่าจาก `action_logs`, ส่งออก CSV/JSON |
+| สคริปต์ทีม | `scripts/db/migrate-self-assessment.cjs`, `backfill-self-assessment.cjs`, `export-self-assessment.cjs` | สร้างตาราง, ย้ายข้อมูลเก่าจาก `action_logs`, ส่งออก CSV/JSON |
 
 ---
 
@@ -132,8 +132,8 @@ selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean
 
 | สคริปต์ | ใช้ทำอะไร | ตัวอย่าง |
 |---|---|---|
-| `migrate-self-assessment.cjs` | สร้างตาราง/view/seed `sa-v1` บน DB ที่มีตารางหลักแล้ว — ใช้บล็อกท้าย `docs/supabase-schema.sql` รันซ้ำได้ | `node scripts/migrate-self-assessment.cjs` / `--print` ดู SQL |
-| `backfill-self-assessment.cjs` | ย้าย `self_assessment_submitted` ใน `action_logs` เข้าตารางใหม่ — ค่าเริ่มต้นเป็น dry run | `node scripts/backfill-self-assessment.cjs` แล้ว `--apply` |
+| `migrate-self-assessment.cjs` | สร้างตาราง/view/seed `sa-v1` บน DB ที่มีตารางหลักแล้ว — ใช้บล็อกท้าย `docs/supabase-schema.sql` รันซ้ำได้ | `node scripts/db/migrate-self-assessment.cjs` / `--print` ดู SQL |
+| `backfill-self-assessment.cjs` | ย้าย `self_assessment_submitted` ใน `action_logs` เข้าตารางใหม่ — ค่าเริ่มต้นเป็น dry run | `node scripts/db/backfill-self-assessment.cjs` แล้ว `--apply` |
 | `export-self-assessment.cjs` | ส่งออกให้ทีมวิจัย | `--shape=long` (1 แถว/ข้อ + ข้อความคำถาม + อายุ/พื้นที่), `--shape=wide` (1 แถว/คน `pre_sa-01…`, `post_…`, total, `has_pair`, `diff_total`, `demographics_unknown`), `--shape=items`; `--from/--to`, `--include-dev-skip`, `--all-attempts`, `--format=json`, `--out=` |
 
 กติกา backfill: ใช้ `action_logs.id` เป็นทั้ง `submission_uuid` และ `source_log_id`; ตัดแถวซ้ำจากคิวออฟไลน์ (session + phase + คำตอบ + ลำดับเหมือนกัน); dev skip = มี event `self_assessment_dev_skip` ของ session+phase เดียวกันก่อนหน้า ≤ 5 วินาที; `started_at` จาก `self_assessment_start` ล่าสุดก่อนหน้า; ข้ามแถวที่คำตอบไม่ครบ/ค่านอก 1–5/ไม่มี session — **ไฟล์ที่ export เป็นข้อมูลวิจัย ห้าม commit เข้า repo**
@@ -170,11 +170,11 @@ selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean
 | บนจอ | สลับลำดับ 12 ข้อ | สลับลำดับทั้ง 15 ข้อ (ข้อใหม่ปนกับข้อเดิม) |
 | คะแนนรวม | 12–60 | 15–75 (นับข้อใหม่ด้วย ตามที่ทีมวิจัยเลือก) |
 
-- **การจับคู่ pre ↔ post:** view `self_assessment_pairs`, `toWide()` ใน `scripts/export-self-assessment.cjs` และหน้า `/admin/data-export` ถือว่าเป็นคู่เมื่อชุดหลังเรียนมีทุกข้อของชุดก่อนเรียน (รหัส + ข้อความเดียวกัน) — `sa-v1` → `sa-v1-post` จึงเป็นคู่ และ `diff = post_total (15 ข้อ) − pre_total (12 ข้อ)` ซึ่ง**ไม่ใช่การเทียบข้อต่อข้อ** — ถ้าต้องการเทียบเฉพาะ 12 ข้อเดิม ให้รวมคอลัมน์ `post_sa-01`…`post_sa-12` เอง
+- **การจับคู่ pre ↔ post:** view `self_assessment_pairs`, `toWide()` ใน `scripts/export/export-self-assessment.cjs` และหน้า `/admin/data-export` ถือว่าเป็นคู่เมื่อชุดหลังเรียนมีทุกข้อของชุดก่อนเรียน (รหัส + ข้อความเดียวกัน) — `sa-v1` → `sa-v1-post` จึงเป็นคู่ และ `diff = post_total (15 ข้อ) − pre_total (12 ข้อ)` ซึ่ง**ไม่ใช่การเทียบข้อต่อข้อ** — ถ้าต้องการเทียบเฉพาะ 12 ข้อเดิม ให้รวมคอลัมน์ `post_sa-01`…`post_sa-12` เอง
 - view `self_assessment_pairs` เพิ่มคอลัมน์ท้าย `post_item_set` (`item_set` เดิม = ชุดก่อนเรียน); `/admin/data-export` คอลัมน์ `sa_item_set` เป็น `"sa-v1 / sa-v1-post"` เมื่อสองชุดต่างกัน และคอลัมน์คำตอบคงชื่อ `sa_pre_01…12` / `sa_post_01…15`
 - คิวออฟไลน์ที่ส่ง post เป็น `sa-v1` (12 ข้อ) ก่อนอัปเดตยังบันทึกได้ — server ยังรับ `sa-v1` ทุก phase
-- `scripts/backfill-self-assessment.cjs` ยังเป็น `sa-v1` (ใช้เฉพาะข้อที่ไม่ใช่ `postOnly`)
-- **ลำดับ deploy:** รัน `DATABASE_URL=... node scripts/migrate-self-assessment.cjs` (เพิ่ม seed `sa-v1-post` + แทน view `self_assessment_pairs`) **ก่อน** deploy โค้ด — ถ้า deploy ก่อน post-test จะได้ 500 แล้วค้างในคิวจนกว่าจะ migrate (ไม่หาย)
+- `scripts/db/backfill-self-assessment.cjs` ยังเป็น `sa-v1` (ใช้เฉพาะข้อที่ไม่ใช่ `postOnly`)
+- **ลำดับ deploy:** รัน `DATABASE_URL=... node scripts/db/migrate-self-assessment.cjs` (เพิ่ม seed `sa-v1-post` + แทน view `self_assessment_pairs`) **ก่อน** deploy โค้ด — ถ้า deploy ก่อน post-test จะได้ 500 แล้วค้างในคิวจนกว่าจะ migrate (ไม่หาย)
 
 ### 6.2 ชุด `sa-v2` / `sa-v2-post` (2026-12-03)
 
@@ -183,11 +183,13 @@ selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean
 | | ก่อนเรียน | หลังเรียน |
 |---|---|---|
 | ชุด | `sa-v2` — 13 ข้อ (`sa2-01`…`sa2-13`) | `sa-v2-post` — 13 ข้อเดิม + `sa2-14`…`sa2-17` = 17 ข้อ |
+| บนจอ | ลำดับคงที่ `sa2-01` → `sa2-13` | ลำดับคงที่ 13 ข้อเดิม แล้วต่อท้าย `sa2-14` → `sa2-17` |
 | คะแนนรวม | 13–65 | 17–85 |
 
-- รหัสข้อใหม่ใช้ prefix `sa2-` เพื่อไม่ให้ `sa-01` มีสองความหมายข้ามชุด — ถ้อยคำ `sa-v1` ถูกแช่แข็งไว้ที่ `src/data/self-assessment-items-v1.json` (ใช้ตรวจคิวออฟไลน์เก่าและ `scripts/backfill-self-assessment.cjs` เท่านั้น ห้ามแก้)
+- รหัสข้อใหม่ใช้ prefix `sa2-` เพื่อไม่ให้ `sa-01` มีสองความหมายข้ามชุด — ถ้อยคำ `sa-v1` ถูกแช่แข็งไว้ที่ `src/data/self-assessment-items-v1.json` (ใช้ตรวจคิวออฟไลน์เก่าและ `scripts/db/backfill-self-assessment.cjs` เท่านั้น ห้ามแก้)
 - server ยังรับ `sa-v1` / `sa-v1-post` — ผู้ที่ทำก่อนเรียนด้วย `sa-v1` แล้วทำหลังเรียนด้วย `sa-v2-post` จะ**ไม่ถูกจับคู่** (ข้อความต่างกัน) — ใช้ตารางเทียบด้านล่างถ้าต้องการวิเคราะห์ข้ามชุด
 - **ลำดับ deploy:** รัน `migrate-self-assessment.cjs` (เพิ่ม seed `sa-v2` / `sa-v2-post`) **ก่อน** deploy โค้ด
+- **ลำดับบนจอ (2026-12-08):** ปิดการสลับลำดับ — หน้า `/self-assessment/[phase]/questions` แสดงตามลำดับใน `src/data/self-assessment-items.json` ตรงกับแบบสอบถามของทีมวิจัย (ก่อนหน้านี้สลับลำดับทุกครั้งที่เปิดหน้า); client ยังส่ง `item_order` และ server ยังบันทึก `shown_position` เหมือนเดิม จึงไม่ต้อง migrate — ข้อมูลก่อนวันที่นี้ `shown_position` เป็นลำดับสุ่ม ข้อมูลหลังจากนี้ `shown_position` = `sort_order`
 
 ตารางเทียบ `sa-v2` ↔ `sa-v1` (ข้อที่ปรับถ้อยคำ — ความหมายเดิม):
 
@@ -228,7 +230,7 @@ selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean
 
 ## 9. คู่มือต่องาน Frontend (สำหรับ dev / AI agent ที่มาทำต่อ)
 
-> **ขอบเขต:** Task-DATA03-10 ถึง 14 และ 19 ใน [US-DATA-03](../agile/user-stories/US-DATA-03.md) — แก้เฉพาะหน้าจอ/route guard **ไม่ต้องแก้ไฟล์ใน `src/lib/selfAssessment*`, `src/services/selfAssessmentService.ts`, `src/app/api/self-assessment/`** ถ้าจำเป็นต้องแก้ ให้แก้ test คู่กันและอัปเดตเอกสารนี้
+> **ขอบเขต:** Task-DATA03-10 ถึง 14 และ 19 ใน [US-DATA-03](../agile/user-stories/archives/US-DATA-03.md) — แก้เฉพาะหน้าจอ/route guard **ไม่ต้องแก้ไฟล์ใน `src/lib/selfAssessment*`, `src/services/selfAssessmentService.ts`, `src/app/api/self-assessment/`** ถ้าจำเป็นต้องแก้ ให้แก้ test คู่กันและอัปเดตเอกสารนี้
 
 ### กติกาที่ห้ามพลาด
 1. **ห้าม `await` การส่ง** ในหน้า UI — เรียก `selfAssessmentService.submit()` แล้วเปลี่ยนหน้าทันที
@@ -301,4 +303,4 @@ useDevSkip(() => {
 - **ที่ทำจริง:** `src/tests/e2e/self-assessment.spec.ts` (mock `/api/**` ทั้งหมด) — ต้องรันกับ server โหมดวิจัย: `npm run build` → `APP_MODE=research npx next start -p 3100` → `E2E_BASE_URL=http://localhost:3100 npx playwright test self-assessment` (`E2E_BASE_URL` เพิ่มใน `playwright.config.ts`); บน server โหมดปกติทุกเคสจะ skip
 
 ### 9.6 ตรวจรับ
-เมื่อทำครบ ให้เทียบ [US-DATA-03 Acceptance Criteria](../agile/user-stories/US-DATA-03.md#-acceptance-criteria) ข้อ 1–11 บน deployment โหมดวิจัยที่ต่อ DB `100.75.146.233` (ตรวจแถวด้วย view `self_assessment_scores` / `self_assessment_pairs`) แล้วติ๊กใน US — ห้ามติ๊กจากการอ่านโค้ดอย่างเดียว (AGENT.md กติกา agile ข้อ 1)
+เมื่อทำครบ ให้เทียบ [US-DATA-03 Acceptance Criteria](../agile/user-stories/archives/US-DATA-03.md#-acceptance-criteria) ข้อ 1–11 บน deployment โหมดวิจัยที่ต่อ DB `100.75.146.233` (ตรวจแถวด้วย view `self_assessment_scores` / `self_assessment_pairs`) แล้วติ๊กใน US — ห้ามติ๊กจากการอ่านโค้ดอย่างเดียว (AGENT.md กติกา agile ข้อ 1)

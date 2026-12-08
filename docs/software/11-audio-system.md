@@ -316,7 +316,7 @@ const { bgmMuted, sfxMuted } = useAudioSettings();                       // ใ�
 
 ## 10. การ optimize (ขนาดดาวน์โหลด / RAM / CPU / แบตเตอรี่)
 
-ผู้ใช้หลักใช้มือถือสเปกต่ำ ผ่านเน็ตมือถือในต่างจังหวัด หรือ Wi-Fi ห้องอบรมที่ใช้ร่วมกันหลายสิบเครื่อง ([แผน performance](../implementation_plan/performance-optimization-plan.md) พบว่า bandwidth ตอนเปิดแอปครั้งแรกเป็นคอขวดหลัก) → ระบบเสียงต้อง **ไม่ทำให้แอปเปิดช้าลง ไม่แย่ง bandwidth กับ YouTube และไม่ทำให้เกมกระตุก**
+ผู้ใช้หลักใช้มือถือสเปกต่ำ ผ่านเน็ตมือถือในต่างจังหวัด หรือ Wi-Fi ห้องอบรมที่ใช้ร่วมกันหลายสิบเครื่อง ([แผน performance](../implementation_plan/archives/performance-optimization-plan.md) พบว่า bandwidth ตอนเปิดแอปครั้งแรกเป็นคอขวดหลัก) → ระบบเสียงต้อง **ไม่ทำให้แอปเปิดช้าลง ไม่แย่ง bandwidth กับ YouTube และไม่ทำให้เกมกระตุก**
 
 ### 10.1 งบประมาณ (budget) ที่ต้องผ่านก่อน merge
 
@@ -340,9 +340,9 @@ const { bgmMuted, sfxMuted } = useAudioSettings();                       // ใ�
 
 ### 10.2 เครือข่ายและแคช
 
-1. **ตัด `public/audio/` ออกจาก precache ของ PWA** — ตอนนี้ `next-pwa` precache ทุกไฟล์ใน `public/` ตอน Service Worker ติดตั้ง → ถ้าไม่ตัด ทุกเครื่องใหม่จะโหลด BGM + SFX **ของทุกเกม** ตั้งแต่เปิดแอปครั้งแรก แม้ไม่เคยเล่นเกมนั้น (ปัญหาเดียวกับวิดีโอ 170 MB ใน [P0-1](../implementation_plan/performance-optimization-plan.md#p0-1-ตัดไฟล์ที่ไม่ได้ใช้ออกจาก-precache)) — เพิ่ม `"!audio/**/*"` ใน `publicExcludes` ของ `withPWAInit` (array เดียวกับที่ P0-1 เสนอ — ถ้าทำ P0-1 แล้วให้เพิ่มบรรทัดเดียว ถ้ายังต้องใส่ `"!noprecache/**/*"` ซึ่งเป็นค่า default ด้วย)
+1. **ตัด `public/audio/` ออกจาก precache ของ PWA** — ตอนนี้ `next-pwa` precache ทุกไฟล์ใน `public/` ตอน Service Worker ติดตั้ง → ถ้าไม่ตัด ทุกเครื่องใหม่จะโหลด BGM + SFX **ของทุกเกม** ตั้งแต่เปิดแอปครั้งแรก แม้ไม่เคยเล่นเกมนั้น (ปัญหาเดียวกับวิดีโอ 170 MB ใน [P0-1](../implementation_plan/archives/performance-optimization-plan.md#p0-1-ตัดไฟล์ที่ไม่ได้ใช้ออกจาก-precache)) — เพิ่ม `"!audio/**/*"` ใน `publicExcludes` ของ `withPWAInit` (array เดียวกับที่ P0-1 เสนอ — ถ้าทำ P0-1 แล้วให้เพิ่มบรรทัดเดียว ถ้ายังต้องใส่ `"!noprecache/**/*"` ซึ่งเป็นค่า default ด้วย)
 2. **Runtime cache ของเราเอง** แทนกฎ default (เพดาน 32 ไฟล์ / อายุ 1 วัน): เพิ่ม `workboxOptions.runtimeCaching` สำหรับ `/\/audio\/.*\.(?:mp3|wav)$/` แบบ `CacheFirst`, `maxEntries: 64`, `maxAgeSeconds: 30 วัน` — ปลอดภัยเพราะชื่อไฟล์มีเวอร์ชัน (ข้อ 8) · ตรวจใน `public/sw.js` ที่ build ออกมาว่ากฎของเราอยู่ **ก่อน** กฎ default (กฎแรกที่ match ชนะ)
-3. **HTTP `Cache-Control` สำหรับเครื่องที่ไม่มี Service Worker** (in-app browser บางรุ่น): เพิ่ม `headers()` ใน `next.config.ts` → `/audio/:path*` = `public, max-age=31536000, immutable` (Next.js เสิร์ฟ `public/` ด้วย `max-age=0` เป็นค่าเริ่มต้น — แนวเดียวกับ [P2-3](../implementation_plan/performance-optimization-plan.md#p2-3-ตั้ง-cache-control-ให้รูปใน-public)) — ใช้ `immutable` ได้ก็เพราะกติกา **ไฟล์ที่ปล่อยแล้วห้ามแก้เนื้อหาใต้ชื่อเดิม** (ข้อ 8)
+3. **HTTP `Cache-Control` สำหรับเครื่องที่ไม่มี Service Worker** (in-app browser บางรุ่น): เพิ่ม `headers()` ใน `next.config.ts` → `/audio/:path*` = `public, max-age=31536000, immutable` (Next.js เสิร์ฟ `public/` ด้วย `max-age=0` เป็นค่าเริ่มต้น — แนวเดียวกับ [P2-3](../implementation_plan/archives/performance-optimization-plan.md#p2-3-ตั้ง-cache-control-ให้รูปใน-public)) — ใช้ `immutable` ได้ก็เพราะกติกา **ไฟล์ที่ปล่อยแล้วห้ามแก้เนื้อหาใต้ชื่อเดิม** (ข้อ 8)
 4. **ลำดับการโหลด** — เสียงต้องไม่แย่งกับของที่ผู้ใช้รออยู่:
    - Howler (โค้ด ~10 KB): โหลดหลังหน้า interactive ผ่าน `requestIdleCallback` (fallback `setTimeout` 1.5 วิ) — ไม่ใช่ตอน render
    - BGM: เริ่มดาวน์โหลด **หลังผู้ใช้แตะจอครั้งแรก** (= ตอนปลดล็อกเสียง) เท่านั้น ตาม budget "0 คำขอไฟล์เสียงก่อนแตะ" — ช่วงรอโหลดถูกกลบด้วย fade in
