@@ -33,7 +33,7 @@ export default function GameAnswerButton({
     <button
       type="button"
       {...props}
-      className={`group relative block gp-h-104 min-w-0 flex-1 cursor-pointer rounded-[24px] bg-transparent disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`text-fit-cap group relative block gp-h-104 min-w-0 flex-1 cursor-pointer rounded-[24px] bg-transparent disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       <span
         aria-hidden="true"

@@ -1,6 +1,7 @@
 # Detailed Design Document: G8 — กระโดดแพรู้ทันมิจ (Safe Raft Crossing)
 
-**สถานะ:** 🏗️ Draft / Proposal (รอทีมจัดลำดับความสำคัญและกำหนด Sprint)
+**สถานะ:** 🏗️ Draft / Proposal (รอทีมจัดลำดับความสำคัญและกำหนด Sprint)  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** 🔨 สร้างแล้วเป็น prototype (`src/components/G8RaftCrossing.tsx`) เล่นได้ใน Dev Game Hub (`/dev/games`) เท่านั้น — ไม่อยู่ในโหมดใด กราฟิกยังเป็น emoji/CSS ชั่วคราว  
 **หมวดหมู่:** 3. Motivation & Empowerment Action Game (ลูกผสม Content-Focused: คัดแยก SMS/สายโทรเข้า)
 **ความสำคัญ:** เสนอเป็น Should — Topic 2: Scams
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)

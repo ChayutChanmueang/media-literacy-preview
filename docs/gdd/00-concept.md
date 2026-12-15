@@ -76,7 +76,7 @@ Web Application เชิง Interactive สำหรับ "โครงกา�
 |---|-----|-----------------------|----------------|----------|
 | G1 | จริงหรือมั่ว? (Fact-Check Quiz) | 1. Content-Focused | Topic 1 — MIL | Must |
 | G2 | จับสัญญาณมิจ (Spot the Scam Quiz) | 1. Content-Focused | Topic 2 — Scams | Must |
-| G3 | AI หรือ คน? (AI or Not) | 1. Content-Focused | Topic 3 — AI | Must |
+| G3 | เอไอ หรือ ของจริง (AI or Not — เดิม "AI หรือ คน?") | 1. Content-Focused | Topic 3 — AI | Must |
 | G4 | แชร์ดีไหม? (Privacy Game) | 1. Content-Focused | Topic 1 — Online Safety | Nice |
 | G5 | หยุด คิด ถาม ทำ (กางโล่กู้ชีพ) | 3. Motivation & Action | ชุดที่ 2 — ทัศนคติ | Should |
 | G6 | จำลองแชท LINE (LINE Simulation) | 2. Simulation | Topic 2 — Scams | Must |

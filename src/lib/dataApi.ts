@@ -82,6 +82,13 @@ export async function ensureSession(
   if (error) throw asError(error);
 }
 
+/** Bulk insert that ignores rows already there (by `id`), so a retried batch never duplicates. */
+export async function insertIgnoreDuplicates(table: string, rows: Record<string, unknown>[]): Promise<void> {
+  const { error } = await serviceClient().from(table).upsert(rows, { onConflict: "id", ignoreDuplicates: true });
+  // Keep the Postgres error code: callers tell a bad row (22xxx/23xxx) from an outage.
+  if (error) throw Object.assign(asError(error), { code: error.code });
+}
+
 export async function upsertRow<T>(
   table: string,
   values: Record<string, unknown>,

@@ -207,6 +207,6 @@ docs/
 ## 🔗 Referencing Examples
 
 สามารถอ้างอิงเทมเพลตตัวอย่างในไดเรกทอรีนี้:
-- [User Story Template](file:///c:/Users/noppon/source/03-NAPLAB/Catxel/.agents/skills/task-tracker/examples/user-story-template.md)
-- [Sprint Log Template](file:///c:/Users/noppon/source/03-NAPLAB/Catxel/.agents/skills/task-tracker/examples/sprint-log-template.md)
-- [Weekly Report Template](file:///c:/Users/noppon/source/03-NAPLAB/Catxel/.agents/skills/task-tracker/examples/weekly-report-template.md)
+- [User Story Template](c:Users/noppon/source/03-NAPLAB/Catxel/.agents/skills/task-tracker/examples/user-story-template.md)
+- [Sprint Log Template](c:Users/noppon/source/03-NAPLAB/Catxel/.agents/skills/task-tracker/examples/sprint-log-template.md)
+- [Weekly Report Template](c:Users/noppon/source/03-NAPLAB/Catxel/.agents/skills/task-tracker/examples/weekly-report-template.md)

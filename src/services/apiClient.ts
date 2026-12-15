@@ -4,6 +4,7 @@
 import type { LeaderboardResponse } from "@/lib/leaderboard";
 import type { DuplicateReason, SavedSubmission, SelfAssessmentStatus } from "@/lib/selfAssessmentStore";
 import type { LeaderboardResultInput, SelfAssessmentSubmissionInput } from "@/lib/validations";
+import { isTrialPage } from "@/lib/trialPage";
 import type { AppMode, UserSession } from "./progressService";
 
 /** Row sent to POST /api/action-logs (also queued offline by loggingService). */
@@ -36,6 +37,8 @@ let sessionSync: Promise<unknown> = Promise.resolve();
 
 export const apiClient = {
   async post(url: string, data: unknown, init?: Pick<RequestInit, "keepalive">) {
+    // Games tried from /admin or /dev behave as if saved, but nothing is sent.
+    if (isTrialPage()) return { trial: true };
     const response = await fetch(url, {
       method: "POST",
       headers: {

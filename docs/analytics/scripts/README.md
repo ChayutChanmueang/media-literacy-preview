@@ -4,19 +4,67 @@
 
 ---
 
-## 📂 รายการสคริปต์ในโฟลเดอร์นี้
+## 📂 โครงสร้างโฟลเดอร์ (แยกตามหน้าที่)
 
-| ไฟล์สคริปต์ | ประเภท | หน้าที่การทำงาน |
-|---|---|---|
-| `export_all_analytics.cjs` | Node.js | สกัดข้อมูลสรุปสถิติระดับภาพรวม (Demographics, Timeline, Funnel) บันทึกลง `unique_users_data.json` |
-| `export_domain_csvs.cjs` | Node.js | ส่งออกข้อมูลสถิติแยกตาม 4 โดเมนหลักเป็น 8 ไฟล์ CSV พร้อม UTF-8 BOM สำหรับเปิดใน Excel |
-| `export_quiz_analytics.cjs` | Node.js | ส่งออกข้อมูลสถิติผลสัมฤทธิ์ Pre-test และ Post-test รายบุคคล (Paired Scores), ความยากรายข้อ (Item Difficulty) และ Distractor Analysis |
-| `export_raw_logs.cjs` | Node.js | ดึง Raw Action Logs ทั้งหมดจากตาราง `action_logs` ลงไฟล์ `action_logs.csv` |
-| `export-action-logs.cjs` | Node.js | ดึงข้อมูล Raw Logs แบบกำหนดเงื่อนไข (`--from`, `--to`, `--event`, `--session`) |
-| `generate_unique_user_charts.py` | Python | อ่านไฟล์ JSON แล้วพล็อตแผนภูมิ Demographics, Timeline และ Funnel (PNG) |
-| `generate_quiz_charts.py` | Python | พล็อตแผนภูมิเปรียบเทียบคะแนนก่อน-หลังเรียน (Pre vs Post Mean & Donut) และความถูกต้องรายข้อ (Item Accuracy) |
-| `generate_field_analytics.py` | Python | ประมวลผลและสร้างแผนภูมิกิจกรรมสำหรับการอบรมภาคสนาม |
-| `analytics-queries.sql` | SQL | รวมชุดคำสั่ง Master SQL สำหรับ Query ข้อมูลผ่าน Supabase Studio หรือ psql |
+```
+scripts/
+├── export/       ← ดึงข้อมูลจากฐานข้อมูล / HTTP export เป็น JSON, CSV
+├── analysis/     ← วิเคราะห์เชิงสถิติจากข้อมูลรายคนที่ export แล้ว
+├── charts/       ← อ่านข้อมูลที่ export แล้วสร้างแผนภูมิ PNG
+├── monitor-api/  ← ดึงข้อมูลรวมผ่าน Monitor API (ไม่ต้องต่อฐานข้อมูล) และแปลงเป็น CSV
+├── sql/          ← SQL สำหรับรันเองใน Supabase Studio / psql
+└── lib/          ← โค้ดที่ใช้ร่วมกัน (ไม่ได้รันตรงๆ)
+```
+
+ทุกสคริปต์เขียนผลลัพธ์ลง `docs/analytics/reports-by-date/<รอบ>/` (ยกเว้น `sql/` และ `lib/`)
+
+### `export/` — ดึงข้อมูลจากฐานข้อมูล (ต้องมี `DATABASE_URL` หรือ HTTP export key)
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `export_all_analytics.cjs` | สกัดสถิติภาพรวม (Demographics, Timeline, Funnel) บันทึกลง `unique_users_data.json` |
+| `export_domain_csvs.cjs` | ส่งออกสถิติแยกตาม 4 โดเมนหลักเป็น 8 ไฟล์ CSV (UTF-8 BOM เปิดใน Excel ได้) |
+| `export_quiz_analytics.cjs` | ผลสัมฤทธิ์ Pre/Post-test รายบุคคล, ความยากรายข้อ, Distractor Analysis |
+| `export_raw_logs.cjs` | ดึง Raw Action Logs ทั้งหมดลง `action_logs.csv` |
+| `export-action-logs.cjs` | ดึง Raw Logs แบบกำหนดเงื่อนไข (`--from`, `--to`, `--event`, `--session`) |
+| `export_sessions_cohort.cjs` | ดึง session id + cohort/อายุ/อำเภอ (อ่านอย่างเดียว) ใช้ตัด cohort ทดสอบก่อนวิเคราะห์ |
+
+แบบประเมิน pre/post รายคน ใช้ `scripts/export/export-self-assessment.cjs` ของโปรเจกต์ (นอกโฟลเดอร์นี้)
+
+### `analysis/` — วิเคราะห์เชิงสถิติ (Python: pandas, scipy)
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `paired_self_assessment.py` | pre/post แบบจับคู่: Wilcoxon, Cohen's dz, bootstrap CI, รายข้อ + Holm, ตามกลุ่ม, ผู้ออกกลางคัน, straight-line (`python paired_self_assessment.py <โฟลเดอร์ข้อมูล>`) ข้อมูลรายคนเก็บนอก repo |
+
+### `charts/` — สร้างแผนภูมิ (Python: matplotlib, seaborn)
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `generate_unique_user_charts.py` | อ่าน `unique_users_data.json` แล้วพล็อต Demographics, Timeline, Funnel |
+| `generate_quiz_charts.py` | เปรียบเทียบคะแนนก่อน-หลังเรียน และความถูกต้องรายข้อ |
+| `generate_field_analytics.py` | ประมวลผลและสร้างแผนภูมิกิจกรรมสำหรับการอบรมภาคสนาม (อ่าน `action_logs.csv`) |
+
+### `monitor-api/` — วิธีดึงข้อมูลแบบใหม่ (0.32.0 เป็นต้นไป)
+
+ใช้ Bearer token เรียก `/api/monitor/*` ได้เฉพาะค่ารวม ไม่ต้องต่อฐานข้อมูลและไม่ต้องล็อกอินแอดมิน รายละเอียด API: `docs/software/14-monitor-api.md`
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `fetch_monitor_api.sh` | `fetch_monitor_api.sh [รอบ] [FROM] [TO]` ดึง self-assessment, usage, db-workload, client-issues เป็น JSON ลง `reports-by-date/<รอบ>/data/` (token อ่านจากไฟล์ env ใน `.secrets/config/` ไม่พิมพ์ค่า) |
+| `json_to_csv.py` | `python json_to_csv.py [รอบ]` แปลง JSON ข้างบนเป็น CSV ใน `data/csv/` |
+
+### `sql/` และ `lib/`
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `sql/analytics-queries.sql` | ชุด Master SQL สำหรับ Query ผ่าน Supabase Studio หรือ psql |
+| `lib/http_export_client.cjs` | โค้ดร่วมโหลด `.env` และเรียก HTTP export (ใช้โดย `export_quiz_analytics.cjs`, `export_raw_logs.cjs`, `run_analytics.ps1`) |
+
+### เลือกวิธีไหน
+
+- ต้องการตัวเลขรวม (pre/post, usage, funnel) และไม่ต้องการข้อมูลรายคน: ใช้ `monitor-api/`
+- ต้องการข้อมูลรายคน/รายเหตุการณ์ (Wilcoxon, Cohen's dz, action log ดิบ): ใช้ `export/` ซึ่งต้องมีสิทธิ์เข้าฐานข้อมูล
 
 ---
 

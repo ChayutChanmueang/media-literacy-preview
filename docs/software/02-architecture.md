@@ -1,8 +1,8 @@
 # รู้ทันสื่อ Interactive — System Architecture
 
-**Version:** 1.4 | **Last Updated:** 2026-07-31 | **Owner:** NAPLAB Dev Team
+**Version:** 2.0 | **Last Updated:** 2026-12-09 (ตรวจกับโค้ด `development` แอปเวอร์ชัน `0.31.2`) | **Owner:** NAPLAB Dev Team
 
-> ⚠️ **สถานะการ implement (2026-12-04):** โปรเซสเว็บเรียก Supabase API ทาง HTTPS ด้วย service role (`src/lib/dataApi.ts`) ไม่เปิด `pg` Pool แล้ว รายละเอียดอยู่ที่ [13](./13-supabase-api-instead-of-pooler.md) ผู้เล่นยังไม่ล็อกอิน หน้า `/admin` ใช้ Supabase Auth ตารางเปิด RLS แต่ไม่มี policy สคริปต์ผู้ดูแลยังใช้ `DATABASE_URL` ยังไม่ใช้ Realtime และ Supabase Storage (ใบประกาศแชร์เป็นลิงก์ข้อความ LINE) แผนภาพด้านล่างบางส่วนยังเป็นคำอธิบายชุดเดิม — เส้นที่เขียนข้อมูลใช้ API แล้ว ไม่ใช่ `pg` Pool
+> **สถานะการ implement (ตรวจ 2026-12-09):** โปรเซสเว็บเรียก Supabase API ทาง HTTPS ด้วย service role (`src/lib/dataApi.ts`) สำหรับทุก route ของผู้เล่น ไม่เปิด `pg` Pool แล้ว ([13](./13-supabase-api-instead-of-pooler.md)) — `pg` + `DATABASE_URL` เหลือเฉพาะ API ฝั่งเจ้าหน้าที่ (monitor, db-workload, analytics export) และสคริปต์ผู้ดูแล ผู้เล่นไม่ล็อกอิน หน้า `/admin` ใช้ Supabase Auth ตารางเปิด RLS แต่ไม่มี policy ยังไม่ใช้ Realtime และ Supabase Storage — เนื้อหาด้านล่างอัปเดตให้ตรงโค้ดแล้ว ส่วนที่ยังเป็นแผน (ไม่ได้ทำ) ระบุไว้ชัดในแต่ละหัวข้อ
 
 เอกสารนี้อธิบายสถาปัตยกรรมระบบ (System Architecture) ของแอปพลิเคชันรู้ทันสื่อ Interactive ครอบคลุมการจัดแบ่งส่วนประกอบ การจัดวางระบบ (Deployment) และการไหลของข้อมูลหลัก โดยมีเป้าหมายเพื่อรองรับผู้ใช้ที่เป็นผู้สูงอายุในกลุ่มไลน์ชุมชน มีประสิทธิภาพสูงในพื้นที่ที่สัญญาณอินเทอร์เน็ตจำกัด และปฏิบัติตามหลักความปลอดภัยข้อมูลส่วนบุคคล (PDPA) อย่างเคร่งครัด
 
@@ -62,25 +62,32 @@ flowchart TD
 ### 2.1 Client Layer (Next.js App Router Client Components)
 สถาปัตยกรรมฝั่งผู้ใช้เน้นความมีน้ำหนักเบาและตอบสนองได้รวดเร็ว (Mobile-First):
 - **Next.js Client Components (TypeScript):** ส่วนติดต่อผู้ใช้ พัฒนาด้วย React ภายใต้ Next.js App Router ซึ่งจะทำ Code-Splitting และ Server-Side Rendering (SSR) / Static Site Generation (SSG) อัตโนมัติ เพื่อรีดประสิทธิภาพในการดาวน์โหลดครั้งแรกบนเครือข่ายมือถือ 3G
-- **UI & Styling Stack:** จัดการหน้าตาของระบบผ่าน **Tailwind CSS** เพื่อความรวดเร็วและกระชับในการเขียนคลาสสไตล์ พร้อมใช้งาน **shadcn/ui** (โครงสร้างจาก Radix UI Primitives) เป็นคลังคอมโพเนนต์สำเร็จรูปที่มีความยืดหยุ่นสูง สามารถคัดลอกโค้ดมาปรับแต่งโครงสร้าง CSS เพิ่มเติมในโครงการได้โดยตรงเพื่อตอบโจทย์ Accessibility ของผู้สูงอายุ
-- **Form & Data Validation:** การกรอกข้อมูลและการทำแบบฟอร์ม (เช่น ฟอร์ม Onboarding ขอความยินยอม/ระบุช่วงอายุ/เลือกสถานที่ และ ฟอร์มกรอกชื่อเล่นบนใบประกาศ) จะถูกจัดการผ่าน **React Hook Form** เพื่อประสิทธิภาพในการเรนเดอร์และการทำ State Management ร่วมกับ **Zod** ในการทำ Schema Validation เพื่อตรวจสอบเงื่อนไขความถูกต้องของฟิลด์ข้อมูล ทั้งในระดับ UI ฝั่งไคลเอ็นต์ และจุดรับข้อมูลฝั่งเซิร์ฟเวอร์ (API Route Handlers)
-- **Progressive Web App (PWA):** ใช้ PWA configuration (เช่น `@ducanh2912/next-pwa` หรือคล้ายกัน) เพื่อแคช Static assets (ไฟล์รูปภาพ, CSS, เสียงอ่านโจทย์) บน Service Worker ช่วยเพิ่มความเร็วในการเปิดซ้ำ และแก้ปัญหาสัญญาณอินเทอร์เน็ตหลุด
-- **Hybrid Persistence Store:** ผสมผสานการใช้ `localStorage` และ Cookie (`SameSite=Lax`, `Max-Age` 1 ปี) ในการรักษาสถานะ `session_id`, `age_range` และความคืบหน้าของบทเรียน ป้องกันการสูญหายของข้อมูลจากการเคลียร์แคชโดยอัตโนมัติบน LINE In-App Browser
+- **UI & Styling Stack:** **Tailwind CSS v4** + design tokens/text styles ใน `src/app/globals.css` (ตาม [07-typography](../wiki/design/07-typography.md)) และคอมโพเนนต์ที่เขียนเองในโปรเจกต์ (`Button3D`, `GamePopupShell`, `GameSolutionCard` ฯลฯ) ไอคอนจาก `lucide-react` — **ไม่ได้ใช้ shadcn/ui / Radix** (เคยอยู่ในแผน)
+- **Form & Data Validation:** **React Hook Form** ใช้ในฟอร์มกรอกชื่อเล่น (`NameEntryPopup`, หน้ากระดานคะแนน, หน้าใบประกาศ) — หน้า onboarding (ยินยอม/อายุ/สถานที่) เป็นปุ่ม/dropdown ธรรมดา; **Zod** schemas อยู่ที่ `src/lib/validations.ts` ใช้ตรวจข้อมูลที่ API (เช่น `/api/leaderboard`) และใน service ฝั่ง client
+- **Progressive Web App (PWA):** `@ducanh2912/next-pwa` (ตั้งค่าใน `next.config.ts`) precache static assets และ runtime cache หน้า/RSC แบบ NetworkFirst ส่วนไฟล์เสียง `/audio/*` แบบ CacheFirst (64 ไฟล์ / 30 วัน) — `/admin`, `/api/admin` และ `/supabase` เป็น NetworkOnly (ไม่แคชข้อมูลเจ้าหน้าที่) ดูหัวข้อ 6
+- **Hybrid Persistence Store:** ผสมผสานการใช้ `localStorage` และ Cookie (`SameSite=Lax`, `Max-Age` 1 ปี) ในการรักษาสถานะ `session_id`, `age_range` และความคืบหน้าของบทเรียน (`src/services/progressService.ts`) ป้องกันการสูญหายของข้อมูลจากการเคลียร์แคชโดยอัตโนมัติบน LINE In-App Browser
+- **Edge Proxy (`src/proxy.ts`):** ทำงานก่อนทุกหน้า — ตั้งคุกกี้โหมด (`naplab_ml_app_mode`) จาก `/?code=…`, คุกกี้ cohort และ staff, ส่งผู้ที่ยังไม่ผ่าน onboarding ไป `/consent`, ส่ง `/pretest` ไปแบบประเมินก่อนเรียนในโหมดวิจัย และ guard `/admin` (ยังไม่ล็อกอิน → `/admin/login`) — ไม่วิ่งกับ `/api/*` และไฟล์ static
 
 ### 2.2 Backend & Server API Layer (Next.js API Route Handlers)
 - **TypeScript Backend:** Next.js รันสภาวะแวดล้อม Node.js หลังบ้านเพื่อทำ API Service ในตัวโดยไม่ต้องมี Backend Service แยกต่างหาก 
-- **Next.js Route Handlers:** พัฒนา REST API ในรูปแบบ TypeScript ไฟล์แยกตาม path ภายใต้ `app/api/` เพื่อเชื่อมต่อกับ Database:
-  * `app/api/sessions/route.ts` - บันทึกข้อมูลอายุ/Consent พร้อมพื้นที่ที่ผู้เรียนเลือกเอง
-  * `app/api/page-views/route.ts` - เก็บบันทึกประวัติการเข้าหน้าจอและคำนวณ Duration
-  * `app/api/action-logs/route.ts` - `POST` เก็บบันทึก Event log ของปุ่มและพฤติกรรมในหน้าจอ, `GET` ดึงข้อมูลสรุปเชิงวิเคราะห์ (Analytics) จาก log ที่เก็บไว้ — ดูวิธีเรียกใช้ที่ [03-data-schema.md § Analytics API](./03-data-schema.md#analytics-api-get-apiaction-logs)
-  * `app/api/lesson-progress/route.ts` - บันทึกดาวและความสำเร็จของคลิปและเกมรายบท
-  * `app/api/quiz-questions/route.ts` - ดึงโจทย์และเฉลย Pretest/Posttest
-  * `app/api/quiz-attempts/route.ts` & `app/api/quiz-answers/route.ts` - บันทึกคะแนนผลทดสอบและการตอบรายข้อ
-- **Server-Side Integration:** สามารถเข้าถึง Database ได้โดยตรงผ่าน Next.js Server Components หรือ Server Actions ในจุดที่เหมาะสมเพื่อลด Latency ในการเรียก API หลายขั้นตอน
+- **Next.js Route Handlers:** REST API แยกไฟล์ตาม path ใต้ `src/app/api/` (ตรวจ 2026-12-09):
+  * ผู้เล่น (ผ่าน `dataApi.ts` → Supabase API):
+    * `sessions` `POST` — บันทึกอายุ/consent/พื้นที่ที่เลือก + `app_mode`, `cohort_code`
+    * `page-views` `POST` — ประวัติการเข้าหน้าจอและ duration
+    * `action-logs` `POST` event log, `GET` สรุปเชิงวิเคราะห์ — ดู [03-data-schema.md § Analytics API](./03-data-schema.md#analytics-api-get-apiaction-logs)
+    * `lesson-progress` `POST` — ดาว/ความคืบหน้า (RPC `upsert_lesson_progress`)
+    * `self-assessment` `POST` / `GET` — แบบประเมินก่อน/หลังเรียนโหมดวิจัย (RPC `save_self_assessment_submission`) ดู [10](./10-research-pre-post-backend.md)
+    * `game-results` `POST` (จำกัดความถี่ในโปรเซส), `leaderboard` `GET`, `leaderboard/games` `GET` — กระดานคะแนน ดู [08](./08-leaderboard-add-game.md)
+    * `quiz-questions` `GET`, `quiz-attempts` `POST`, `quiz-answers` `POST` — pretest/posttest แบบเลือกตอบ (กลุ่มทดสอบโหมดปกติ)
+    * `staff/unlock` `POST` — ตรวจ PIN `STAFF_MODE_PIN` เปิดสวิตช์โหมดสำหรับเจ้าหน้าที่
+    * `health` `GET`
+  * เจ้าหน้าที่: `admin/export` `POST` (ตรวจ Supabase Auth session แล้วเรียก Edge Function `ml_functions`), `admin/monitor` `GET`, `admin/db-workload` `GET`, `analytics/export` `GET` (ต้องมี `ANALYTICS_EXPORT_KEY`) — ดู [12](./12-data-export-page.md)
+- **Supabase proxy (`src/app/supabase/[...path]/route.ts`):** ส่งต่อเฉพาะ `auth/v1/` และ `rest/v1/` ไป Supabase (`SUPABASE_INTERNAL_URL` / `SUPABASE_URL`) ให้หน้า `/admin` ใช้ Supabase Auth ผ่านโดเมนเว็บเดียวกัน
+- **ไม่ใช้ Server Actions** — ทุกการเขียนข้อมูลผ่าน Route Handlers ข้างต้น
 
 ### 2.3 Backend Service Layer (Postgres / Supabase)
-- **Database (PostgreSQL บน Supabase) — ใช้จริง:** เก็บข้อมูลเชิงสัมพันธ์ (ตาราง `sessions`, `page_views`, `action_logs` ฯลฯ) เข้าถึงผ่าน `pg` Pool ตรง ๆ จาก Route Handlers (`src/lib/database.ts`) ทุก query เป็น parameterized query
-- **Authentication — ยังไม่ implement:** ระบบเป็น no-login/นิรนามผ่าน client-generated session UUID (`progressService`) ไม่ได้ใช้ Supabase Auth และ **API ทุก route ยังไม่มี auth guard** (ดู [US-SEC-01](../agile/user-stories/archives/US-SEC-01.md))
+- **Database (PostgreSQL บน Supabase cloud หรือ self-host) — ใช้จริง:** route ของผู้เล่นเขียน/อ่านผ่าน PostgREST + RPC ด้วย `SUPABASE_SERVICE_ROLE_KEY` (`src/lib/dataApi.ts`: `insertRow`, `upsertRow`, `selectRows`, `callRpc`, `ensureSession`) — `src/lib/database.ts` (`pg` Pool, parameterized query) เหลือใช้เฉพาะ API เจ้าหน้าที่และสคริปต์ใน `scripts/`; DDL อยู่ที่ [`docs/supabase-schema.sql`](../supabase-schema.sql)
+- **Authentication — เฉพาะเจ้าหน้าที่:** ผู้เล่นเป็น no-login/นิรนามผ่าน client-generated session UUID (`progressService`); หน้า `/admin/*` ใช้ **Supabase Auth** (`@supabase/ssr`, proxy refresh session) — API ของผู้เล่นไม่มี auth guard แต่ตารางเปิด RLS ไม่มี policy จึงเขียนได้ผ่านเซิร์ฟเวอร์ (service role) เท่านั้น (ดู [US-SEC-01](../agile/user-stories/archives/US-SEC-01.md))
 - **Storage — ยังไม่ต่อ (แผน):** ตั้งใจใช้เก็บภาพใบประกาศ แต่ปัจจุบัน `CertificateScreen` แชร์เป็นลิงก์ข้อความ LINE ยังไม่ได้ generate/อัปโหลดรูป
 - **Real-time — ยังไม่ใช้ (แผน):** ตั้งใจใช้ซิงก์สถิติ Facilitator Dashboard ในอนาคต
 
@@ -94,7 +101,7 @@ flowchart TD
   2. `build`: ทำการ build bundle (`npm run build`) โดยกำหนด `ARG BUILD_DATABASE_URL=postgresql://build:build@localhost:5432/build` เป็น placeholder ป้องกันไม่ให้ Next.js ถอนตัวเนื่องจากไม่มีค่า database ในขั้นตอนดึง metadata
   3. `runner`: สร้างคอนเทนเนอร์ขนาดเล็กสุด คัดลอกเฉพาะ `.next`, `public`, `node_modules`, `package.json` แล้วรัน `npm run start` บนพอร์ต `8080`
 - **Dynamic Runtime Environment Control:**
-  - รองรับการกำหนดตัวแปร `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ENABLE_DEV_HUB`, และ `NEXT_PUBLIC_ENABLE_DEV_HUB` ผ่าน Environment Variables ของ Portainer
+  - รองรับตัวแปรผ่าน Environment Variables ของ Portainer (`docker/docker-compose.portainer.yml`): `APP_MODE`, `RESEARCH_ACCESS_CODE`, `STAFF_MODE_PIN`, `SUPABASE_URL`, `SUPABASE_INTERNAL_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (ห้ามขึ้นต้น `NEXT_PUBLIC_`), `DATABASE_URL` (เฉพาะส่วนเจ้าหน้าที่), `ANALYTICS_EXPORT_KEY`, `ENABLE_DEV_HUB`, `NEXT_PUBLIC_ENABLE_DEV_HUB`
   - หน้า `/dev/games` อ่านค่า `ENABLE_DEV_HUB` ฝั่งเซิร์ฟเวอร์แบบ dynamic (`force-dynamic`) ทำให้สามารถเปิด/ปิดการเข้าถึง Tool หน้างาน Production ได้จาก Portainer dashboard ทันทีโดยไม่ต้อง Rebuild Docker Image
 - **Deployment Topology Options:**
   - **Local Development / Container Test (`docker/docker-compose.yml`):** แมปพอร์ต `8080:8080` และมีทางเลือกสปินอัป Postgres 15 local container พร้อม mount DDL script `docs/supabase-schema.sql`
@@ -125,18 +132,20 @@ sequenceDiagram
     API->>DB: บันทึกข้อมูลลงตาราง sessions
     DB-->>API: ยืนยันสำเร็จ
     API-->>Browser: ส่งกลับ session_id และบันทึกลง Cookie / LocalStorage
-    Browser->>Elder: พาเข้าสู่หน้าแบบทดสอบก่อนเรียน (Pretest)
+    Browser->>Elder: โหมดวิจัย → แบบประเมินก่อนเรียน (/self-assessment/pre) · โหมดปกติ → หน้าเลือกโหมด (/lessons) (กลุ่มทดสอบ → /pretest)
 ```
 
 ### 3.2 ระบบประมวลผลพฤติกรรมการใช้งาน (Asynchronous Event Logging)
 เพื่อความเร็วในการแสดงผลฝั่ง Client ทุกการส่งสถิติพฤติกรรมผู้ใช้จะไม่บล็อกการทำกิจกรรมบนจอภาพ:
 
 1. **ดักจับพฤติกรรม (Client-side Listeners):** ระบบตรวจจับการกดปุ่ม (เช่น ปุ่มเล่นเสียงอ่าน, ปุ่มข้าม, ปุ่มแชร์ดาว)
-2. **คิวส่งข้อมูล (Async Queue/Service Worker):** Client ส่งข้อมูล Event เข้าสู่เบื้องหลังแบบไม่รอคอยผลลัพธ์ (Non-blocking POST Request)
-3. **จัดเก็บ (DB Insertion):** REST API `/api/action-logs` รับข้อมูล นำไปบันทึกเข้าตาราง `action_logs` ใน Postgres ทันที
+2. **คิวส่งข้อมูล (Async Queue):** `loggingService.logEvent(...)` ส่ง POST แบบไม่รอผลลัพธ์ — ส่งไม่สำเร็จเก็บคิวใน `localStorage` แล้วส่งใหม่เมื่อเกิด event `online` (ไม่ได้ทำผ่าน Service Worker)
+3. **จัดเก็บ (DB Insertion):** REST API `/api/action-logs` รับข้อมูล แล้วบันทึกเข้าตาราง `action_logs` ผ่าน Supabase API
 
 ### 3.3 การไหลของข้อมูลการทำ Pre-test / Post-test (Pretest/Posttest Flow)
-ระบบข้อสอบก่อนเรียนและหลังเรียนจะดึงข้อมูลโครงสร้างข้อสอบและส่งผลคะแนนคืนแบบสองทิศทางดังนี้:
+> **หมายเหตุ (2026-12-09):** แผนภาพนี้คือ pretest/posttest แบบเลือกตอบ (`/pretest`, `/posttest`, `QuizScreen`) ซึ่งตอนนี้ใช้เฉพาะกลุ่มทดสอบในโหมดปกติ — **โหมดวิจัยใช้แบบประเมินตนเอง** (`/self-assessment/{pre,post}` → คิว `selfAssessmentService.submit()` → `POST /api/self-assessment` → RPC `save_self_assessment_submission` ลงตาราง `self_assessment_*`) ดูลำดับเต็มที่ [10 — Research Pre/Post Backend](./10-research-pre-post-backend.md)
+
+ระบบข้อสอบก่อนเรียนและหลังเรียน (แบบเลือกตอบ) จะดึงข้อมูลโครงสร้างข้อสอบและส่งผลคะแนนคืนแบบสองทิศทางดังนี้:
 
 ```mermaid
 sequenceDiagram
@@ -166,7 +175,7 @@ sequenceDiagram
 
 ### 3.4 ระบบจัดเก็บ Log การเข้าใช้งานหน้าเว็บ (User Access Logging Flow)
 เพื่อวัดอัตราผู้ใช้ถอนตัว (Drop-off Rate) และปริมาณการเข้าใช้งานหน้าเว็บแต่ละส่วน:
-1. **การเข้าหน้าเว็บ (Page Entry):** ทันทีที่มีการนำทางหน้าจอใหม่ใน React Router, ระบบ Client จะทำการบันทึก Page URL และประทับเวลาเริ่มต้น จากนั้นทำการส่ง Asynchronous POST ไปยัง `/api/page-views` เพื่อบันทึกเป็นแถวข้อมูลเริ่มต้น
+1. **การเข้าหน้าเว็บ (Page Entry):** ทันทีที่มีการนำทางหน้าจอใหม่ใน Next.js App Router, ระบบ Client จะทำการบันทึก Page URL และประทับเวลาเริ่มต้น จากนั้นทำการส่ง Asynchronous POST ไปยัง `/api/page-views` เพื่อบันทึกเป็นแถวข้อมูลเริ่มต้น
 2. **การออกหน้าเว็บ (Page Exit / Page Transition):** เมื่อผู้ใช้กดเปลี่ยนหน้าหรือปิดหน้าต่างเบราว์เซอร์, Client จะดักจับ Event การเปลี่ยน route หรือ unload เพื่อจับเวลาที่อยู่บนหน้านั้น และส่งคำร้อง POST ไปยัง `/api/page-views` เพื่ออัปเดตช่องข้อมูลเวลาใช้งานสะสม (`duration_seconds`)
 3. **การประมวลผลออฟไลน์:** หากไม่มีสัญญาณเน็ต ข้อมูล Log การเข้าใช้จะสะสมใน Queue ของ LocalStorage เช่นเดียวกับระบบพฤติกรรม และพร้อมอัปโหลดซิงก์เมื่อกลับมาเชื่อมต่อเครือข่ายสำเร็จ
 
@@ -177,86 +186,58 @@ sequenceDiagram
 สถาปัตยกรรมด้านความปลอดภัยนี้ถูกออกแบบขึ้นเพื่อปกป้องผู้เล่นสูงวัยและปฏิบัติตามกฎหมาย:
 1. **การปฏิเสธการระบุตัวตน (Anonymity by Default):** แอปพลิเคชันไม่มีช่องทางการป้อนข้อมูลชื่อจริง นามสกุลจริง เบอร์โทรศัพท์ หรือเลขประจำตัวใด ๆ
 2. **สิทธิ์ในการระบุพื้นที่ (Consent-Based Location):** ผู้เรียนเลือกจังหวัด/อำเภอ/ตำบลเองจากรายการ ระบบไม่ขอสิทธิ์ GPS และไม่เก็บพิกัดละติจูด/ลองจิจูดจากเบราว์เซอร์ ระบบไม่เก็บ IP ดิบเข้าฐานข้อมูลใด ๆ
-3. **การป้องกันฐานข้อมูล (Server-managed Security):** การเขียนข้อมูลทั้งหมดต้องวิ่งผ่าน REST API ของระบบหลังบ้าน โดยตรง ไม่ได้เปิดสิทธิ์ให้ Client ทำการคิวรีฐานข้อมูลโดยตรง ช่วยลดความเสี่ยงจากการพยายามเข้าถึงของบุคคลภายนอก
+3. **การป้องกันฐานข้อมูล (Server-managed Security):** การเขียนข้อมูลทั้งหมดต้องวิ่งผ่าน REST API ของระบบหลังบ้าน ไม่ได้เปิดสิทธิ์ให้ Client คิวรีฐานข้อมูลโดยตรง — ตารางเปิด RLS โดยไม่มี policy (anon key อ่าน/เขียนไม่ได้) เซิร์ฟเวอร์ใช้ service role key ที่ไม่ส่งไปเบราว์เซอร์
+4. **ชื่อเล่นบนกระดานคะแนน:** ผู้เล่นพิมพ์ชื่อเล่นเองโดยสมัครใจเมื่อเลือกเก็บคะแนน (ไม่บังคับ) — โหมดวิจัยไม่ถามเก็บคะแนน
+5. **ข้อมูลเจ้าหน้าที่:** ดาวน์โหลดข้อมูลได้เฉพาะผู้ที่ล็อกอิน Supabase Auth ที่ `/admin`; Service Worker ไม่แคช `/admin`, `/api/admin`, `/supabase`
 
 ---
 
 ## 5. Testing Strategy (แนวทางการทดสอบระบบ)
 
-การทดสอบระบบแบ่งแยกตามหน้าที่ของเฟรมเวิร์ก เพื่อให้ครอบคลุมทั้งความถูกต้องของตรรกะประมวลผลและการใช้งานจริง:
+การทดสอบแบ่งตามเฟรมเวิร์ก (รายชื่อไฟล์ตรวจ 2026-12-09):
 
-### 5.1 การทดสอบตรรกะระดับหน่วย (Logic Testing with Vitest)
-**Vitest** ถูกใช้ในการเขียน Unit Tests / Integration Tests สำหรับตรวจสอบความถูกต้องของฟังก์ชันตรรกะ (Business Logic) ที่ไม่ต้องพึ่งพาการทำงานของเบราว์เซอร์จริง:
-- **ฟังก์ชันตรวจสอบข้อมูล (Validation Logic):** ตรวจสอบการทำงานของ Zod Schemas ในการคัดกรองข้อมูลดิบ เช่น ฟอร์ม Consent/Onboarding
-- **ฟังก์ชันคำนวณคะแนนบทเรียน (Score & Game Engine Logic):** ตรวจสอบความถูกต้องของการคำนวณดาว, ผลคะแนนเฉลยแบบทดสอบ (Quiz Grading) ฝั่ง Client
-- **ฟังก์ชันจัดการเซสชัน (State Helpers):** ตรวจสอบ helper functions สำหรับการซิงก์ LocalStorage และ Cookies
-- **API Route Handlers:** จำลอง Request/Response เพื่อตรวจสอบ API endpoints ภายใน Next.js หลังบ้าน
+### 5.1 Unit / Integration (Vitest — `npm test`, `src/tests/unit/`)
+- **ตรรกะสายบทเรียนและโหมด:** `flow.test.ts`, `appMode.test.ts`, `videos.test.ts`
+- **ตรรกะเกม:** `g13Game.test.ts`, `g20PanToss.test.ts`, `match-ring.test.ts`, `seededRandom.test.ts`, `gameViewport.test.ts`, `logic.test.ts`
+- **ข้อมูล/API:** `supabase-api.test.ts` (route ที่เรียก `dataApi`), `self-assessment-api.test.ts`, `self-assessment-service.test.ts`, `self-assessment-scripts.test.ts`, `api-client-session-order.test.ts`, `database.test.ts`, `leaderboard-player.test.ts`, `local-leaderboard.test.ts`
+- **เจ้าหน้าที่:** `data-export.test.ts`, `analytics-export.test.ts`, `admin-monitor.test.ts`, `admin-db-workload.test.ts`, `staff-admin-script.test.ts`
+- **UI guard:** `typography-guard.test.ts` (อ่าน JSX tree ห้ามขนาดตัวอักษรนอก text styles), `typography.test.ts`, `thaiWordJoin.test.ts`, `audio.test.ts`
 
-### 5.2 การทดสอบโฟลว์ผู้ใช้จริง (End-to-End Testing with Playwright)
-**Playwright** ถูกใช้ในการทดสอบโฟลว์การใช้งานตั้งแต่หน้าแรกจนจบหลักสูตร (E2E User Journey Flow) โดยทำการจำลองการรันผ่านเบราว์เซอร์บนมือถือ (Mobile Emulation) และ WebView ใน LINE App:
-- **Onboarding & Guard Flow:** จำลองผู้ใช้เปิด Deep Link หน้าบทที่ 3 ตรวจสอบว่าระบบเปลี่ยนหน้า (Redirect) ไปหน้า Consent และบังคับทำ Pretest ก่อนที่จะยอมให้เข้ามาดูวิดีโอจริงตามสเปกของ Router Guards หรือไม่
-- **Interactive Game Flow:** จำลองการกดตอบคำถามในมินิเกม G1–G6 ตรวจสอบการแสดงผลกล่องเฉลย, คะแนนสะสม และการได้รับดาวเมื่อตอบถูก
-- **PWA & Offline Flow:** ทดสอบการตัดการเชื่อมต่อเครือข่ายจำลอง เพื่อดูว่า Service Worker และคิว Asynchronous ของระบบยังทำงานได้หรือไม่
-- **Certificate Generation & Share:** จำลองผู้ใช้ป้อนชื่อเล่น ตรวจสอบการดาวน์โหลดรูปภาพใบประกาศ และการเรียกใช้ LINE Share URL Parameters
+### 5.2 End-to-End (Playwright — `npm run test:e2e`, `src/tests/e2e/`)
+- `journey.spec.ts` — เส้นทางผู้เล่นตั้งแต่หน้าแรก/consent จนเล่นเกม รวม guard ของ proxy
+- `self-assessment.spec.ts` — แบบประเมินก่อน/หลังเรียนโหมดวิจัย (ลำดับข้อคงที่, กันทำซ้ำ)
+- `fun-game-over-flow.spec.ts`, `fun-game-leaderboard.spec.ts` — จบเกมสนุก → เก็บคะแนน/ไม่เก็บ → กระดานคะแนน (รวมโหมดวิจัยที่ไม่ถาม)
+- `fun-game-viewport.spec.ts` — เกมสนุกย่อตามจอเล็ก/จอเตี้ยใน LINE
+- `typography.spec.ts` — ทุกหน้าแรก/ลงทะเบียน + ทุกเกมใน dev hub ใช้ Noto และขนาดอยู่ในชุด style
+- `audio.spec.ts`, `floating-menu.spec.ts`
+
+> ยังไม่มี E2E สำหรับโหมดออฟไลน์/Service Worker และหน้าใบประกาศ (เคยอยู่ในแผน)
 
 ---
 
 ## 6. PWA & Offline-First Strategy (กลยุทธ์การทำ PWA และระบบทำงานออฟไลน์)
 
-การทำงานแบบออฟไลน์ (Offline Mode) บนสมาร์ตโฟนของผู้สูงอายุมีความสำคัญสูง เนื่องจากปัญหาสัญญาณอินเทอร์เน็ตไม่เสถียรในพื้นที่ชุมชนและปัญหาแคชหลุดง่ายใน LINE In-App Browser (WebView):
+> อัปเดต 2026-12-09: หัวข้อนี้เขียนใหม่ให้ตรงสิ่งที่ทำจริง — ชื่อหัวข้อคงเดิมเพื่อไม่ให้ลิงก์เก่าเสีย
 
-```mermaid
-flowchart TD
-    subgraph Client [Client Browser - Offline Mode]
-        Req[Client API / Action Request]
-        Cache[(Browser Cache Storage)]
-        Q[(Offline Sync Queue: IndexedDB)]
-        UI[Toast Alert: 'กำลังทำงานออฟไลน์']
-    end
-    subgraph Server [Backend - Online Mode]
-        API[Next.js API Handler]
-        DB[(Supabase DB)]
-    end
+ระบบทำงานออนไลน์เป็นหลัก — ส่วนที่ช่วยเมื่อเน็ตไม่เสถียรมีดังนี้:
 
-    Req -->|1. Try Network| API
-    Req -.->|2. Network Fail / Timeout| Q
-    Q -->|3. Alert User| UI
-    Cache -->|4. Load Cached Assets/Pages| Req
-    
-    Q -->|5. Detect navigator.onLine / Event 'online'| Flush[Flush Queue FIFO]
-    Flush -->|6. Sync Data| API
-    API -->|7. Persist Logs & Scores| DB
-```
+### 6.1 Service Worker (`@ducanh2912/next-pwa`, ตั้งค่าใน `next.config.ts`)
+- **Precache:** JS chunks, CSS และ static assets ที่ build ได้ (ยกเว้น `public/audio/`)
+- **Runtime cache:**
+  - หน้าและ RSC payload (`pages`, `pages-rsc`, `pages-rsc-prefetch`) แบบ **NetworkFirst** หมดอายุ 24 ชม. พร้อม plugin กัน "no-response" เมื่อออฟไลน์
+  - ไฟล์เสียง `/audio/*.{mp3,wav,ogg}` แบบ **CacheFirst** (64 ไฟล์ / 30 วัน) — ไฟล์เสียงที่ปล่อยแล้วห้ามแก้ใต้ชื่อเดิม (ดู [11](./11-audio-system.md))
+  - `/admin`, `/api/admin`, `/supabase` แบบ **NetworkOnly** (ไม่แคชข้อมูลเจ้าหน้าที่)
+  - `/api/*` ของผู้เล่นไม่แคช
+- LINE WebView บน iOS/Android ปัจจุบันรัน Service Worker ได้ ข้อจำกัดคือไม่มีปุ่ม "เพิ่มลงหน้าจอโฮม" (A2HS)
 
-### 6.1 การทำงานของ Service Worker ใน LINE WebView
-* **ความเข้าใจผิดทั่วไป:** หลายคนเข้าใจว่า PWA ไม่สามารถทำงานบน LINE WebView ได้ แต่แท้จริงแล้ว **Service Worker ( caching และ offline access) ทำงานได้ตามปกติ** บน LINE WebView ของ iOS และ Android รุ่นปัจจุบัน
-* **ข้อจำกัดเชิงเทคนิค:** ข้อจำกัดเดียวของ LINE WebView คือไม่รองรับ API ตัวกระตุ้นปุ่ม "เพิ่มลงหน้าจอโฮม" (Add to Home Screen - A2HS) เท่านั้น ดังนั้น ผู้เรียนยังคงสามารถเข้าเรียน เล่นเกมแบบออฟไลน์ผ่านเบราว์เซอร์ของ LINE ได้โดยใช้คุณสมบัติการแคชของ PWA
+### 6.2 คิวข้อมูลเมื่อส่งไม่สำเร็จ
+- **Event log:** `loggingService` เก็บ log ที่ส่งไม่ได้ใน `localStorage` และส่งใหม่เมื่อเกิด event `online`
+- **แบบประเมินโหมดวิจัย:** `selfAssessmentService.submit()` เป็นคิวที่ไม่ทิ้งข้อมูล (ห้ามยิง API ตรงจากหน้า UI) ดู [10](./10-research-pre-post-backend.md)
+- **ความคืบหน้า/ดาว:** เก็บในเครื่องเสมอ (Hybrid localStorage + Cookie) ส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จก็ยังเล่นต่อได้
+- **กระดานคะแนน:** มีปุ่มลองใหม่เมื่อส่งคะแนนไม่สำเร็จ
 
-### 6.2 นโยบายการแคชทรัพยากร (Caching Strategies)
-การแคชข้อมูลจะจัดทำผ่าน Service Worker (กำหนดสเปกใน `@ducanh2912/next-pwa` ของ Next.js) แบ่งออกเป็น 2 ส่วน:
-1. **Cache-First (สำหรับ Static Assets, Media & Code):**
-   - ไฟล์ JS Chunks, CSS, โครงสร้าง UI ของ shadcn/ui, ไลบรารีเอนจิ้นเกม Phaser 4
-   - สื่อประกอบการสอน: ภาพสไปรต์การ์ดเกมย่อย G1–G6, ภาพไอคอน, และไฟล์เสียงอ่านโจทย์คำถาม (.mp3)
-   - *พฤติกรรม:* ระบบจะตรวจสอบใน Browser Cache Storage ก่อน หากมีจะโหลดทันทีเพื่อประหยัดเน็ตมือถือและรองรับการเล่นแบบออฟไลน์ 100%
-2. **Network-First with Cache Fallback (สำหรับ Content JSON & API Routes):**
-   - คำร้องขอข้อมูลโครงสร้างบทเรียน และรายการคำถามแบบทดสอบ (Pretest/Posttest)
-   - *พฤติกรรม:* ระบบจะพยายามดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์ก่อนเสมอ หากเชื่อมต่อไม่ได้เนื่องจากอินเทอร์เน็ตขาดหาย จะดึงไฟล์คำถามที่ถูกบันทึกสำรอง (Cache Fallback) ไว้ในเครื่องมาให้ผู้เรียนทำแบบทดสอบต่อโดยไม่ต้องปิดหน้าระบบ
-
-### 6.3 ระบบจัดการคิวส่งข้อมูลออฟไลน์ (Offline Synchronization Queue)
-เมื่อเกิดเหตุการณ์เน็ตหลุดระหว่างที่ผู้เรียนทำแบบสอบถามหรือเล่นเกมผ่านแต่ละด่าน ระบบจะรองรับข้อมูลดังนี้:
-* **การบันทึกคิวแบบ Asynchronous (Queue Registry):**
-  - ข้อมูล Logs พฤติกรรมการเล่น (Action Logs) และ ผลคะแนนแบบทดสอบ (Quiz Scores/Answers) ที่ต้องการส่ง API ไปยัง `/api/action-logs` หรือ `/api/quiz-attempts` จะถูกเก็บสำรองลงใน **IndexedDB** หรือ **localStorage** ของเบราว์เซอร์ในรูปแบบ JSON Queue
-* **การซิงก์ข้อมูลอัตโนมัติ (Auto-Sync Listener):**
-  - ตัวแอปพลิเคชันฝั่ง Client จะลงทะเบียน Event Listener ตรวจจับสถานะการเชื่อมต่อ:
-    ```typescript
-    window.addEventListener('online', () => {
-      // เรียกฟังก์ชัน Flush ข้อมูลในคิวออฟไลน์ขึ้นเซิร์ฟเวอร์ตามลำดับเวลา (FIFO)
-      syncOfflineQueue();
-    });
-    ```
-  - มีกลไกการส่งข้อมูลซ้ำ (Retry Mechanism) กรณีส่งแล้วเน็ตหลุดซ้ำอีกรอบ เพื่อป้องกันข้อมูลสูญหาย
-* **การแจ้งเตือนผู้ใช้งาน (Graceful Offline UI):**
-  - เมื่อตรวจพบว่าเครือข่ายตัดการทำงาน ระบบจะแสดง Toast หรือแถบแจ้งเตือนด้านบนด้วยข้อความที่เป็นมิตรและเข้าใจง่ายสำหรับผู้สูงอายุ เช่น *"ขณะนี้สัญญาณอินเทอร์เน็ตขาดหาย คะแนนและสถิติของท่านจะถูกบันทึกไว้ในเครื่องชั่วคราว และจะอัปเดตให้อัตโนมัติเมื่อสัญญาณเน็ตกลับมา"*
+### 6.3 ยังไม่ได้ทำ (เคยอยู่ในแผน v1)
+- คิวออฟไลน์บน IndexedDB, แถบ/Toast แจ้ง "กำลังทำงานออฟไลน์", แคชคำถาม pretest/posttest ไว้ทำต่อแบบออฟไลน์, Phaser — ไม่มีในโค้ด
 
 ---
 

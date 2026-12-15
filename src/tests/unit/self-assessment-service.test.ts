@@ -17,6 +17,7 @@ import { apiClient, ApiHttpError } from "@/services/apiClient";
 import { loggingService } from "@/services/loggingService";
 import { progressService } from "@/services/progressService";
 import {
+  SELF_ASSESSMENT_DRAFT_KEY,
   SELF_ASSESSMENT_PENDING_KEY,
   selfAssessmentService,
 } from "@/services/selfAssessmentService";
@@ -140,5 +141,51 @@ describe("selfAssessmentService queue", () => {
     progressService.resetAll(); // new session: the old submission must still be sent
     expect(selfAssessmentService.getPending()).toHaveLength(1);
     expect(selfAssessmentService.hasCompleted("pre")).toBe(false);
+  });
+});
+
+describe("selfAssessmentService draft", () => {
+  const started = "2026-12-10T03:00:00.000Z";
+  const partial = { [ids[0]]: 4, [ids[1]]: 2 };
+
+  beforeEach(() => {
+    localStorage.clear();
+    clearCookies();
+    save.mockReset();
+    save.mockRejectedValue(new TypeError("Failed to fetch"));
+  });
+
+  it("brings back unfinished answers and the time they were started", () => {
+    selfAssessmentService.saveDraft("pre", partial, started);
+
+    expect(selfAssessmentService.loadDraft("pre")).toEqual({ answers: partial, startedAt: started });
+    expect(selfAssessmentService.loadDraft("post")).toBeNull();
+  });
+
+  it("survives localStorage being wiped", () => {
+    selfAssessmentService.saveDraft("pre", partial, started);
+    localStorage.removeItem(`${SELF_ASSESSMENT_DRAFT_KEY}_pre`);
+
+    expect(selfAssessmentService.loadDraft("pre")?.answers).toEqual(partial);
+  });
+
+  it("ignores a draft left by another session", () => {
+    selfAssessmentService.saveDraft("pre", partial, started);
+    progressService.resetAll();
+
+    expect(selfAssessmentService.loadDraft("pre")).toBeNull();
+  });
+
+  it("drops unknown items and out-of-range values", () => {
+    selfAssessmentService.saveDraft("pre", { ...partial, [ids[2]]: 9, "sa-old-01": 3 }, started);
+
+    expect(selfAssessmentService.loadDraft("pre")?.answers).toEqual(partial);
+  });
+
+  it("is removed once the answers are submitted", () => {
+    selfAssessmentService.saveDraft("pre", partial, started);
+    selfAssessmentService.submit({ phase: "pre", answers, itemOrder: ids });
+
+    expect(selfAssessmentService.loadDraft("pre")).toBeNull();
   });
 });

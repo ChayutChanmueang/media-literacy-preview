@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { signOut } from "@/app/admin/actions";
+import AdminNav from "@/components/admin/AdminNav";
+import { canEdit } from "@/lib/adminData/ops";
 import LiveMonitorDashboard from "@/components/admin/LiveMonitorDashboard";
 import { getExportMode, isDataExportEnabled } from "@/lib/adminAuth";
 import { createSupabaseServerClient, getAdminIdentity } from "@/lib/supabase/server";
@@ -31,5 +33,10 @@ export default async function AdminMonitorPage() {
     );
   }
 
-  return <LiveMonitorDashboard mode={getExportMode()} email={identity.email ?? identity.userId} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <AdminNav current="/admin/monitor" email={identity.email ?? identity.userId} editor={canEdit(identity.email)} />
+      <LiveMonitorDashboard mode={getExportMode()} />
+    </div>
+  );
 }

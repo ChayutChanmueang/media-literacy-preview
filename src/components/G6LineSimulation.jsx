@@ -363,7 +363,7 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
       case 'sticker':
         return (
           <div className="text-center p-1">
-            <div className="text-[clamp(34px,10.43vw,48px)] leading-none" data-type-exempt="sticker emoji">{bubble.stickerEmoji}</div>
+            <div className="text-[calc(clamp(34px,10.43vw,48px)*var(--text-fit,1))] leading-none" data-type-exempt="sticker emoji">{bubble.stickerEmoji}</div>
             <div className="gp-type-caption mt-1 text-[#1a1a1a]">{bubble.caption}</div>
           </div>
         );
@@ -383,7 +383,7 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
         return (
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="w-12 h-12 rounded-lg bg-[#f1f5f9] flex items-center justify-center text-[clamp(17px,5.22vw,24px)] shrink-0" data-type-exempt="link icon emoji">
+              <div className="w-12 h-12 rounded-lg bg-[#f1f5f9] flex items-center justify-center text-[calc(clamp(17px,5.22vw,24px)*var(--text-fit,1))] shrink-0" data-type-exempt="link icon emoji">
                 {bubble.thumbEmoji}
               </div>
               <div className="gp-type-button text-[#1a1a1a]">{bubble.linkTitle}</div>
@@ -453,7 +453,7 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
             >
               {renderBubbleContent(bubble)}
               {responseChosen && bubble.isRedFlag && (
-                <div className="absolute -top-2.5 -right-2.5 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--accent-error)] text-[14px] font-bold text-white shadow-[var(--shadow-sm)]" data-type-exempt="count badge in a 26px circle">
+                <div className="absolute -top-2.5 -right-2.5 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--accent-error)] text-[calc(14px*var(--text-fit,1))] font-bold text-white shadow-[var(--shadow-sm)]" data-type-exempt="count badge in a 26px circle">
                   {flagIndexMap[bubble.id]}
                 </div>
               )}
@@ -518,7 +518,7 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
       {!introDone ? (
         /* INTRO เฟสแรก: แสดงสถานการณ์เต็มจอ (auto ไปแชทใน 15 วิ หรือกดข้าม) — US-CF-09 ขยายตัวอักษร */
         <div className="flex-1 min-h-0 flex flex-col justify-center gap-5 text-center px-2 [animation:fadeIn_0.3s_ease-out]">
-          <div className="text-[clamp(45px,13.91vw,64px)] leading-none" data-type-exempt="emoji">📱💬</div>
+          <div className="text-[calc(clamp(45px,13.91vw,64px)*var(--text-fit,1))] leading-none" data-type-exempt="emoji">📱💬</div>
           <h3 className="flex flex-col gap-1.5 leading-snug">
             {scenario.title.includes(': ') ? (
               <>

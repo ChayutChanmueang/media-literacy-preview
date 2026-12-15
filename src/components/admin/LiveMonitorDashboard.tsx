@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Pause, Play, RefreshCw } from "lucide-react";
-import { signOut } from "@/app/admin/actions";
 import type {
   MonitorAppModeFilter,
   MonitorSnapshot,
@@ -13,7 +11,6 @@ import type { AppMode } from "@/services/progressService";
 
 interface LiveMonitorDashboardProps {
   mode: AppMode;
-  email: string;
 }
 
 const WINDOW_OPTIONS: Array<{ value: MonitorWindowMinutes; label: string }> = [
@@ -31,7 +28,7 @@ const MODE_OPTIONS: Array<{ value: MonitorAppModeFilter; label: string }> = [
 
 const POLL_MS = 5000;
 
-export default function LiveMonitorDashboard({ mode, email }: LiveMonitorDashboardProps) {
+export default function LiveMonitorDashboard({ mode }: LiveMonitorDashboardProps) {
   const [windowMinutes, setWindowMinutes] = useState<MonitorWindowMinutes>(60);
   const [appMode, setAppMode] = useState<MonitorAppModeFilter>("all");
   const [cohortCode, setCohortCode] = useState("");
@@ -109,7 +106,7 @@ export default function LiveMonitorDashboard({ mode, email }: LiveMonitorDashboa
   }, [snapshot]);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8 text-[#0f172a]">
+    <main className="text-[#0f172a]">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e8f0] pb-5">
         <div>
           <div className="flex items-center gap-3">
@@ -120,32 +117,12 @@ export default function LiveMonitorDashboard({ mode, email }: LiveMonitorDashboa
             </span>
           </div>
           <p className="mt-1 text-caption text-[#475569]">
-            ผู้ใช้งาน: {email} • อัปเดตล่าสุด: {lastUpdatedText} •{" "}
+            อัปเดตล่าสุด: {lastUpdatedText} •{" "}
             {autoRefresh ? "รีเฟรชอัตโนมัติทุก 5 วินาที" : "หยุดชั่วคราว"}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/admin/db-workload"
-            className="inline-flex min-h-[48px] items-center rounded-lg border border-[#cbd5e1] bg-white px-4 text-button text-[#0f172a] hover:bg-[#f8fafc]"
-          >
-            DB Workload
-          </Link>
-          <Link
-            href="/admin/data-export"
-            className="inline-flex min-h-[48px] items-center rounded-lg border border-[#cbd5e1] bg-white px-4 text-button text-[#0f172a] hover:bg-[#f8fafc]"
-          >
-            หน้าส่งออกข้อมูล
-          </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="min-h-[48px] rounded-lg border border-[#4c1d95] px-4 text-button text-[#4c1d95] hover:bg-[#f5f3ff] cursor-pointer"
-            >
-              ออกจากระบบ
-            </button>
-          </form>
         </div>
       </header>
 

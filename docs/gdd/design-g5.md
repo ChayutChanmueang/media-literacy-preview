@@ -1,6 +1,7 @@
 # Detailed Design Document: G5 — หยุด คิด ถาม ทำ (กางโล่กู้ชีพ - Digital Shield Defender)
 
 **สถานะ:** 🏗️ Draft / Approved  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** 🔨 สร้างแล้ว (`src/components/G5DigitalShield.jsx`) เปิดได้จาก Dev Game Hub และ route ตรง `/lessons/topic-5/game` — แต่ไม่มีเมนูหรือสายบทเรียนใดลิงก์มา (โหมดอิสระ/สายเนื้อเรื่อง/โหมดวิจัยไม่มี G5; `LessonSelector.jsx` ที่เคยแสดงบทที่ 4 ไม่ถูก import แล้ว)  
 **หมวดหมู่:** 3. Motivation & Empowerment Action Game  
 **ความสำคัญ:** Should Have  
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)  

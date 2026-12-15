@@ -181,10 +181,16 @@ describe("Supabase API functions (PGlite)", () => {
 
     it("counts events and groups them, then applies each filter", async () => {
       const { GET } = await import("@/app/api/action-logs/route");
-      const get = async (query: string) => {
-        const response = await GET(new NextRequest(`http://localhost/api/action-logs${query}`));
+      const staffToken = "s".repeat(40);
+      vi.stubEnv("MONITOR_API_TOKEN", staffToken);
+      const get = async (query: string, headers: Record<string, string> = { authorization: `Bearer ${staffToken}` }) => {
+        const response = await GET(new NextRequest(`http://localhost/api/action-logs${query}`, { headers }));
         return { status: response.status, body: await response.json() };
       };
+
+      // not public any more: no credentials, or the wrong token, is turned away
+      expect((await get("", {})).status).toBe(401);
+      expect((await get("", { authorization: "Bearer wrong" })).status).toBe(401);
 
       const all = await get("");
       expect(all.status).toBe(200);
@@ -206,6 +212,7 @@ describe("Supabase API functions (PGlite)", () => {
       expect((await get("?event_name=skip_video")).body.byEventName).toEqual([{ event_name: "skip_video", count: 2 }]);
       expect((await get(`?session_id=${S2}`)).body).toMatchObject({ totalEvents: 1, byEventName: [{ event_name: "toggle_audio", count: 1 }] });
       expect((await get("?from=not-a-date")).status).toBe(400);
+      vi.unstubAllEnvs();
     });
   });
 

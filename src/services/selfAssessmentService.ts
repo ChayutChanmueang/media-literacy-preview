@@ -2,9 +2,14 @@
  * Research pre/post self-assessment: queue every submission on the device first, then send it to
  * POST /api/self-assessment. Unlike loggingService's queue this one never drops anything and keeps
  * a cookie copy, because these answers are the research data (docs/software/10-research-pre-post-backend.md).
+ * Answers not yet submitted are kept as one draft per phase, so a reload doesn't lose them.
  */
 import pkg from "../../package.json";
-import { SELF_ASSESSMENT_ITEM_SET_BY_PHASE, type SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
+import {
+  SELF_ASSESSMENT_ITEM_SET_BY_PHASE,
+  selfAssessmentItemsFor,
+  type SelfAssessmentPhase,
+} from "@/lib/selfAssessmentPhase";
 import type { SelfAssessmentStatus } from "@/lib/selfAssessmentStore";
 import type { SelfAssessmentSubmissionInput } from "@/lib/validations";
 import { apiClient, ApiHttpError } from "./apiClient";
@@ -13,6 +18,8 @@ import { generateUUID, getCookie, progressService, setCookie } from "./progressS
 
 export const SELF_ASSESSMENT_PENDING_KEY = "naplab_ml_sa_pending";
 export const SELF_ASSESSMENT_REJECTED_KEY = "naplab_ml_sa_rejected";
+/** Suffixed with the phase: naplab_ml_sa_draft_pre / _post, in localStorage and as a cookie. */
+export const SELF_ASSESSMENT_DRAFT_KEY = "naplab_ml_sa_draft";
 // One submission is ~600 bytes; three keep the cookie well under the ~4 KB per-cookie limit.
 const COOKIE_PENDING_LIMIT = 3;
 const COOKIE_MAX_AGE_DAYS = 365;
@@ -28,6 +35,19 @@ export interface SubmitSelfAssessmentInput {
   /** ISO time the questions page opened */
   startedAt?: string;
   isDevSkip?: boolean;
+}
+
+export interface SelfAssessmentDraft {
+  answers: Record<string, number>;
+  /** ISO time the questions page first opened for this attempt */
+  startedAt: string;
+}
+
+interface StoredDraft {
+  session_id: string;
+  item_set: string;
+  started_at: string;
+  answers: Record<string, number>;
 }
 
 export interface SyncResult {
@@ -87,6 +107,24 @@ function removePending(submissionUuid: string) {
   writePending(readPending().filter((item) => item.submission_uuid !== submissionUuid));
 }
 
+const draftKey = (phase: SelfAssessmentPhase) => `${SELF_ASSESSMENT_DRAFT_KEY}_${phase}`;
+
+function readStoredDraft(key: string): unknown {
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored) return JSON.parse(stored);
+  } catch {}
+  return getCookie(key);
+}
+
+function clearDraft(phase: SelfAssessmentPhase) {
+  const key = draftKey(phase);
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+  document.cookie = `${key}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+}
+
 // 4xx means the server will never accept this body (resending can't help); 408/429 are worth retrying.
 const isPermanentRejection = (error: unknown) =>
   error instanceof ApiHttpError && error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status);
@@ -120,6 +158,7 @@ export const selfAssessmentService = {
     };
 
     writePending([...readPending(), submission]);
+    clearDraft(input.phase);
     void this.syncPending();
     return submission;
   },
@@ -183,6 +222,42 @@ export const selfAssessmentService = {
     if (progress.selfAssessment?.[phase]) return true;
     const sessionId = progressService.getOrCreateSession()?.sessionId;
     return readPending().some((item) => item.phase === phase && item.session_id === sessionId);
+  },
+
+  /** Keeps the unfinished answers of `phase` on this device until they are submitted. */
+  saveDraft(phase: SelfAssessmentPhase, answers: Record<string, number>, startedAt: string): void {
+    const session = progressService.getOrCreateSession();
+    if (!session) return;
+    const draft: StoredDraft = {
+      session_id: session.sessionId,
+      item_set: SELF_ASSESSMENT_ITEM_SET_BY_PHASE[phase],
+      started_at: startedAt,
+      answers,
+    };
+    try {
+      localStorage.setItem(draftKey(phase), JSON.stringify(draft));
+    } catch {}
+    setCookie(draftKey(phase), draft, COOKIE_MAX_AGE_DAYS);
+  },
+
+  /** The unfinished answers of `phase`, or null if there are none for this session and these questions. */
+  loadDraft(phase: SelfAssessmentPhase): SelfAssessmentDraft | null {
+    if (typeof window === "undefined") return null;
+    const draft = readStoredDraft(draftKey(phase)) as Partial<StoredDraft> | null;
+    if (
+      !draft?.answers ||
+      typeof draft.started_at !== "string" ||
+      draft.item_set !== SELF_ASSESSMENT_ITEM_SET_BY_PHASE[phase] ||
+      draft.session_id !== progressService.getOrCreateSession()?.sessionId
+    ) {
+      return null;
+    }
+    const answers: Record<string, number> = {};
+    for (const { id } of selfAssessmentItemsFor(phase)) {
+      const value = draft.answers[id];
+      if (Number.isInteger(value) && value >= 1 && value <= 5) answers[id] = value;
+    }
+    return { answers, startedAt: draft.started_at };
   },
 
   /** The server's view of this session's phases, or null when it can't be reached. */

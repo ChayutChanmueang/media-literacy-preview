@@ -74,5 +74,5 @@ gantt
 
 - **Product Backlog**: [01-product-backlog.md](../01-product-backlog.md)
 - **Sprint Schedule**: [02-sprint-planning.md](../02-sprint-planning.md)
-- **Weekly Progress Report**: [weekly-2026-W32.md](../../reports/weekly/weekly-2026-W32.md)
+- **Weekly Progress Report**: [weekly-2026-W32.md](../reports/weekly/weekly-2026-W32.md)
 - **Archived User Stories**: [user-stories/archives/](../user-stories/archives/)

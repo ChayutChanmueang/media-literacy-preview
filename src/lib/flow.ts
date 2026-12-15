@@ -94,9 +94,9 @@ export const RESEARCH_FLOW_STEPS: readonly FlowStep[] = [
 ];
 
 /** การ์ดหัวข้อ (หน้า /lessons/<id>/section) — PLACEHOLDER: ข้อความยังไม่ใช่ฉบับจริง */
-export const SECTION_CARDS: Record<string, { title: string }> = {
-  "section-media-ai": { title: "รู้ทันสื่อ รู้ทันเอไอ" },
-  "section-online-scam": { title: "รู้ทันภัยหลอกลวงออนไลน์" },
+export const SECTION_CARDS: Record<string, { title: string; continueCooldownMs: number; showWaitLabel?: boolean }> = {
+  "section-media-ai": { title: "รู้ทันสื่อ รู้ทันเอไอ", continueCooldownMs: 5000 },
+  "section-online-scam": { title: "รู้ทันภัยหลอกลวงออนไลน์", continueCooldownMs: 60_000, showWaitLabel: true },
 };
 
 const STEPS_BY_TRACK: Partial<Record<FlowTrack, readonly FlowStep[]>> = {

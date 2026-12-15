@@ -38,6 +38,8 @@ services:
       # หน้า /admin และการเขียนข้อมูลเรียก Supabase API — คีย์นี้ห้ามขึ้นเว็บ
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
       - ANALYTICS_EXPORT_KEY=${ANALYTICS_EXPORT_KEY:-}
+      - MONITOR_API_TOKEN=${MONITOR_API_TOKEN:-}
+      - ADMIN_EDITOR_EMAILS=${ADMIN_EDITOR_EMAILS:-}
       - ENABLE_DEV_HUB=${ENABLE_DEV_HUB:-false}
       - NEXT_PUBLIC_ENABLE_DEV_HUB=${NEXT_PUBLIC_ENABLE_DEV_HUB:-false}
       - NODE_ENV=production

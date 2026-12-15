@@ -1,6 +1,7 @@
 # Detailed Design Document: G4 — แชร์ดีไหม? (Privacy & Online Safety Game)
 
-**สถานะ:** 🏗️ Draft / Approved (พร้อมเข้าคิวพัฒนา — รอทีมวิชาการตรวจคลังโจทย์)
+**สถานะ:** 🏗️ Draft / Approved (พร้อมเข้าคิวพัฒนา — รอทีมวิชาการตรวจคลังโจทย์)  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** 🔨 สร้างแล้วเป็น prototype (`src/components/G4ShareOrNot.tsx`) เล่นได้ใน Dev Game Hub (`/dev/games`) เท่านั้น — ยังไม่มี route บทเรียน/ไม่อยู่ในโหมดใด กราฟิกยังเป็น emoji ชั่วคราว  
 **หมวดหมู่:** รูปแบบที่ 1 — เกมตอบคำถาม (Quiz / Content-Focused)
 **ความสำคัญ:** Nice — Topic 1: Online Safety (Privacy)
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)
@@ -8,7 +9,7 @@
 **เวอร์ชัน:** 1.0 | **อัปเดตล่าสุด:** 2026-07-21
 **User Story:** [US-GAME-04](../agile/user-stories/archives/US-GAME-04.md)
 
-**เกมพี่น้อง (Reference):** ใช้โครงหน้าจอ/การเฉลยแบบเดียวกับ [G1 จริงหรือมั่ว?](./01-mechanics.md) และ [G3 AI หรือ คน?](./01-mechanics.md) — เปลี่ยนแกนคำถามเป็น "ควรแชร์ข้อมูลนี้ไหม?" และเพิ่มตัวเลือกที่ 3 "ไม่แน่ใจ / ต้องเช็กก่อน"
+**เกมพี่น้อง (Reference):** ใช้โครงหน้าจอ/การเฉลยแบบเดียวกับ [G1 จริงหรือมั่ว?](./01-mechanics.md) และ [G3 เอไอ หรือ ของจริง](./01-mechanics.md#g3) — เปลี่ยนแกนคำถามเป็น "ควรแชร์ข้อมูลนี้ไหม?" และเพิ่มตัวเลือกที่ 3 "ไม่แน่ใจ / ต้องเช็กก่อน"
 
 ---
 
@@ -171,6 +172,6 @@ logEvent('game_complete',{ game_id: 'g4', stars: 3, total_items: 8 });
 - Mechanics รวม: [Core Mechanics — G4](./01-mechanics.md)
 - User Story: [US-GAME-04](../agile/user-stories/archives/US-GAME-04.md)
 - กติกา UI/UX บังคับ: [Art Direction](./03-art-direction.md)
-- เกมตอบคำถามพี่น้อง: G1 จริงหรือมั่ว?, G3 AI หรือ คน? (ดู [Core Mechanics](./01-mechanics.md))
+- เกมตอบคำถามพี่น้อง: G1 จริงหรือมั่ว?, G3 เอไอ หรือ ของจริง (ดู [Core Mechanics](./01-mechanics.md))
 - นโยบาย AI Content: [Concept §5](./00-concept.md#5-นโยบายการนำเสนอเนื้อหาที่สร้างจาก-ai-⚠️)
 - Dev Game Hub (ทดสอบ): `/dev/games` — [US-03-R4](../agile/user-stories/archives/US-03-R4.md)

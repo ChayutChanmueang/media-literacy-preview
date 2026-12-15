@@ -3,6 +3,7 @@
  * Optimized for LINE In-App Browser to prevent data loss.
  */
 import { apiClient } from "./apiClient";
+import { getMeasuredTextZoom } from "@/lib/textFit";
 import { UAParser } from "ua-parser-js";
 import { LEADERBOARD_PLAYER_KEY } from "./leaderboardPlayerService";
 import { LEADERBOARD_PENDING_SCORE_KEY } from "./leaderboardScoreService";
@@ -112,6 +113,7 @@ export const progressService = {
       const device = parser.getDevice();
       const os = parser.getOS();
       const browser = parser.getBrowser();
+      const textZoom = getMeasuredTextZoom();
       return {
         device_vendor: device.vendor || "Unknown",
         device_model: device.model || "Unknown",
@@ -121,6 +123,8 @@ export const progressService = {
         browser_name: browser.name || "Unknown",
         browser_version: browser.version || "Unknown",
         screen_resolution: `${window.screen.width}x${window.screen.height}`,
+        // research mode only (US-CF-53): the phone's font-size multiplier, 1 = none
+        ...(textZoom === null ? {} : { text_zoom: textZoom }),
       };
     } catch (e) {
       console.error("Failed to parse user agent:", e);

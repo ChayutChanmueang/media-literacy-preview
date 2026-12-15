@@ -75,6 +75,8 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
+  // image production: .next/standalone มีเฉพาะไฟล์ที่ใช้จริง (docker/Dockerfile) — เล็กกว่า copy node_modules ทั้งก้อนมาก
+  output: "standalone",
   reactStrictMode: true,
   agentRules: false,
   // อ่าน dev origins จาก env (คั่นด้วย comma) หรือใช้ default สำหรับ WSL/Local Dev IP

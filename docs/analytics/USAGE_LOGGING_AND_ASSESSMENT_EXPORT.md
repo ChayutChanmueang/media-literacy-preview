@@ -288,7 +288,7 @@ POST /api/quiz-attempts
 -> quiz_answers
 ```
 
-หน้า Admin Data Export ยังไม่รวมข้อมูลจากตารางนี้ ใช้ SQL ใน `scripts/analytics/analytics-queries.sql` หรือ `scripts/analytics/run-analytics.cjs` แทน
+หน้า Admin Data Export ยังไม่รวมข้อมูลจากตารางนี้ ใช้ SQL ใน `docs/analytics/scripts/sql/analytics-queries.sql` หรือ `scripts/analytics/run-analytics.cjs` แทน
 
 ปัจจุบันฐานข้อมูลตาม `docs/supabase-schema.sql` ไม่มี unique constraint สำหรับ `(session_id, test_type)` แต่ API ใช้ `ON CONFLICT (session_id, test_type)` ตรวจว่าฐานข้อมูลจริงมี constraint นี้ก่อนใช้ flow แบบทดสอบปรนัย
 
@@ -419,7 +419,7 @@ order by event_count desc;
 - `src/lib/export/queries.ts`
 - `src/lib/export/registry.ts`
 - `scripts/export/export-self-assessment.cjs`
-- `scripts/analytics/analytics-queries.sql`
+- `docs/analytics/scripts/sql/analytics-queries.sql`
 - `docs/supabase-schema.sql`
 - `docs/software/10-research-pre-post-backend.md`
 - `docs/software/12-data-export-page.md`

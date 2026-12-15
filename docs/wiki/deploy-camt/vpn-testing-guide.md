@@ -50,6 +50,8 @@ for path in "/" "/?code=research" "/admin/login" "/admin/monitor" "/api/action-l
 done
 ```
 
+> **หมายเหตุ:** ตั้งแต่เวอร์ชันที่ปิด endpoint สาธารณะ `GET /api/action-logs` จะตอบ `401/403` หากไม่มี monitor token (`Authorization: Bearer …`) หรือไม่ได้ล็อกอิน `/admin` — เป็นผลลัพธ์ที่ถูกต้อง ไม่ใช่ข้อผิดพลาด
+
 ### 3.2 ทดสอบแบบ Manual ด้วย Chrome (`cmu-vpn-chrome`)
 
 ใช้สคริปต์ `cmu-vpn-chrome` ซึ่งเปิด Google Chrome ด้วยโปรไฟล์แยก (`~/.config/google-chrome-cmu-vpn`) และ `--proxy-server="socks5://127.0.0.1:1080"` เพื่อไม่ให้กระทบ Chrome โปรไฟล์หลัก:
@@ -80,4 +82,15 @@ const browser = await chromium.launch({
    ```bash
    node scripts/db/migrate-self-assessment.cjs
    ```
-3. **อ้างอิงรายงานผลทดสอบจริง:** ดูตัวอย่างผลลัพธ์และหลักฐานการทดสอบได้ที่ [2026-12-07-research-smoke-test.md](../../reports/2026-12-07-research-smoke-test.md)
+3. **อ้างอิงรายงานผลทดสอบจริง:** ดูตัวอย่างผลลัพธ์และหลักฐานการทดสอบได้ที่ [2026-12-07-research-smoke-test.md](../../agile/reports/2026-12-07-research-smoke-test.md)
+
+## 5. ข้อมูลเซสชันของเกตเวย์ (จาก log การล็อกอินจริง 12 ธ.ค.)
+
+| ค่า | ผล |
+|:--|:--|
+| วิธียืนยันตัวตน | SAML ผ่าน Microsoft SSO (`saml-auth-method = REDIRECT`) ต้องมีคนล็อกอิน |
+| Idle timeout / rekey | 180 นาที / 180 นาที |
+| Session authentication | หมดอายุ 30 วันหลังล็อกอิน |
+
+ข้อควรระวัง: ไฟล์ log ของ `cmu-vpn-proxy` (`~/.local/state/cmu-vpn-proxy.log`) มีข้อมูล cookie และสิทธิ์เป็น 664 ควร `chmod 600` และไม่ส่งต่อ ดูแนวทางต่อ VPN จาก runner ได้ที่ [ci-cd-evolution.md](./ci-cd-evolution.md) หัวข้อ 7
+

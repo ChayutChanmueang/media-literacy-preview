@@ -27,11 +27,12 @@ const subscribeNoop = () => () => {};
 export default function SelfAssessmentQuestionsPage() {
   const router = useRouter();
   const { phase } = useParams<{ phase: SelfAssessmentPhase }>();
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [draft] = useState(() => selfAssessmentService.loadDraft(phase));
+  const [answers, setAnswers] = useState<Record<string, number>>(draft?.answers ?? {});
   // Fixed order, as listed in self-assessment-items.json (sa2-01…sa2-13); post adds the program-feedback
   // items (sa2-14…sa2-17) at the end. item_order still records the order shown.
   const statements = selfAssessmentItemsFor(phase);
-  const [startedAt] = useState(() => new Date().toISOString());
+  const [startedAt] = useState(() => draft?.startedAt ?? new Date().toISOString());
   // Set on the first submit: blocks a second tap (each submit() is a new submission) and pauses the done-guard.
   const [submitting, setSubmitting] = useState(false);
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -44,11 +45,18 @@ export default function SelfAssessmentQuestionsPage() {
     router.prefetch(`/self-assessment/${phase}/complete`, { kind: PrefetchKind.FULL });
   }, [phase, router]);
 
+  useEffect(() => {
+    if (!draft) return;
+    loggingService.logEvent("self_assessment_draft_restored", { phase, answered: Object.keys(draft.answers).length });
+  }, [draft, phase]);
+
   // All statements are shown on one scrolling page; submit unlocks once every one is answered.
   const allAnswered = isClient && statements.every((s) => answers[s.id]);
 
   const handleSelect = (statementId: string, value: number) => {
-    setAnswers((prev) => ({ ...prev, [statementId]: value }));
+    const next = { ...answers, [statementId]: value };
+    setAnswers(next);
+    selfAssessmentService.saveDraft(phase, next, startedAt);
     loggingService.logEvent("self_assessment_answer", { phase, statement_id: statementId, value });
   };
 
@@ -125,13 +133,13 @@ export default function SelfAssessmentQuestionsPage() {
                               aria-hidden="true"
                             />
                             <span
-                              className="relative flex aspect-square w-full items-center justify-center rounded-[8px] text-[max(20px,6.667cqw)] font-semibold leading-[1.5] text-black group-active:translate-y-[4px]"
+                              className="relative flex aspect-square w-full items-center justify-center rounded-[8px] text-[calc(max(20px,6.667cqw)*var(--text-fit,1))] font-semibold leading-[1.5] text-black group-active:translate-y-[4px]"
                               style={{ backgroundColor: isSelected ? opt.color : opt.pale }}
                             >
                               {opt.value}
                             </span>
                           </button>
-                          <p className="w-full text-center text-[max(12px,4cqw)] font-semibold leading-[1.333]" aria-hidden="true">
+                          <p className="w-full text-center text-[calc(max(12px,4cqw)*var(--text-fit,1))] font-semibold leading-[1.333]" aria-hidden="true">
                             {opt.label.map((line) => (
                               <span key={line} className="block">
                                 {line}

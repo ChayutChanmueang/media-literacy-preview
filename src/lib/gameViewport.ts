@@ -1,6 +1,6 @@
 /**
  * Screen-size scaling for the fun games (G13, G18–G20, G20K) — see
- * docs/implementation_plan/fun-game-viewport-scaling-plan.md.
+ * docs/agile/implementation_plan/archives/fun-game-viewport-scaling-plan.md.
  *
  * Each game is tuned on the reference viewport below. On a phone with less room (LINE's bars, a
  * narrow "Display size" setting, a short screen) everything in the game shrinks by one factor `s`,

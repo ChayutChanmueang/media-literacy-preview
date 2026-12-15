@@ -1,0 +1,132 @@
+﻿session_id,started_at_thai,cohort_code,app_mode,age_range,province,district,sub_district,os,browser,screen,in_activity_window,is_participant,events_that_day
+0a419128-9fa7-4e52-8efa-0e82545d92b7,2026-08-08 06:43:15,,normal,,,,,,,,false,false,6
+cd1e3f5c-cc53-4035-9cc6-271317fb2cad,2026-11-24 21:25:16,,normal,80+,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,Windows,Chrome,2560x1440,false,false,3
+70f69ac2-a93d-4e64-8e3f-7a7fb6e096cd,2026-12-04 10:53:30,,normal,50-59,น่าน,แม่จริม,หมอเมือง,Android,Mobile Chrome,384x832,false,false,4
+1a84aee3-4498-4fba-a8f6-3a7b61bf966a,2026-12-04 16:02:58,,normal,50-59,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,Windows,Edge,1920x1080,false,false,3
+9b7daa28-46fb-4bf0-9571-20351e536a11,2026-12-08 08:48:30,,normal,under-50,ลำพูน,แม่ทา,ทาสบเส้า,Android,Samsung Internet,360x800,false,false,380
+962624e7-ee76-4d5a-ad28-738e9a30b9a1,2026-12-08 12:50:38,,normal,50-59,ลำพูน,บ้านโฮ่ง,เหล่ายาว,Android,Line,420x934,false,false,236
+0a998fd5-a823-4c56-86ce-cbc7b3acb193,2026-12-08 13:00:28,research,research,under-50,ลำพูน,บ้านธิ,บ้านธิ,Android,Line,360x791,false,false,219
+ff9ac33e-b848-492f-8cfe-5d3af1ae28ea,2026-12-08 13:51:59,,normal,under-50,ลำพูน,บ้านธิ,ห้วยยาบ,iOS,Line,414x896,false,false,222
+5799a69c-2465-4d95-b851-018503bf445b,2026-12-08 13:59:21,research,research,60-69,อื่น ๆ,อื่น ๆ,อื่น ๆ,Android,Mobile Chrome,384x832,false,false,3
+386638d6-1b89-4aea-b002-01025cae6e55,2026-12-08 14:02:44,,normal,under-50,ลำพูน,ทุ่งหัวช้าง,บ้านปวง,Android,Line,360x802,false,false,512
+fba2a8e0-58f6-4283-8a19-43ba4efa628c,2026-12-08 14:05:36,,normal,50-59,ลำพูน,ทุ่งหัวช้าง,บ้านปวง,Android,Line,384x832,false,false,292
+fc40db26-35ba-4f24-8885-1c2c42f6ccb2,2026-12-08 14:36:13,,normal,under-50,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,Android,Line,360x800,false,false,220
+f88dc388-9184-4edf-b08a-b33c82437f28,2026-12-08 14:52:06,,normal,,,,,,,,false,false,1
+6b0d1f4e-a798-4282-8c4b-38bd44bc3a21,2026-12-08 15:00:02,,normal,70-79,ลำพูน,ลี้,ดงดำ,Android,Line,393x876,false,false,198
+d79f4721-0996-4eda-8a11-8636be7cced6,2026-12-08 15:21:33,research,research,under-50,ลำพูน,บ้านธิ,ห้วยยาบ,iOS,Line,430x932,false,false,217
+93a7192c-a9d1-4c58-b92e-b73a39748914,2026-12-08 15:24:30,research,research,60-69,ลำพูน,เวียงหนองล่อง,หนองล่อง,Android,Line,339x753,false,false,30
+8c60fa88-d87e-4105-a52f-90d9227e3549,2026-12-08 17:09:11,,research,under-50,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,Windows,Edge,1920x1080,false,false,3
+a0a969c3-e0b8-4e26-a6af-11a06ce730dc,2026-12-08 19:58:04,,normal,under-50,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,Windows,Edge,1536x864,false,false,14
+e9bea177-79c0-45ec-910b-b8d2d1965654,2026-12-09 08:07:00,research,research,70-79,อื่น ๆ,อื่น ๆ,อื่น ๆ,Android,Mobile Chrome,384x832,false,false,228
+08dc8174-342f-425f-a99f-c55835294c58,2026-12-09 09:23:14,research,research,under-50,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,Windows,Edge,1920x1080,false,false,12
+af4af3a2-0bf9-43ca-9e8f-b893f71db59b,2026-12-09 09:23:50,,research,under-50,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,Windows,Edge,1920x1080,false,false,13
+ba747ea6-4fc1-4883-9626-33ba9935c1c4,2026-12-09 09:41:34,,research,,,,,,,,false,false,1
+e3dc43e9-f645-4157-baae-4817c212032a,2026-12-09 12:52:25,research,research,under-50,ลำพูน,ลี้,ศรีวิชัย,iOS,Line,402x874,true,true,198
+78587955-7bf3-4343-a024-583bde5d29ce,2026-12-09 12:52:28,research,research,60-69,ลำพูน,ลี้,ดงดำ,Android,Line,394x853,true,true,219
+c054c888-ff09-4d5d-80a9-63d3082a4a3f,2026-12-09 12:52:28,research,research,under-50,ลำพูน,ลี้,ดงดำ,Android,Mobile Chrome,384x832,true,true,220
+026d6c96-9f99-48b8-a45b-e14d2e657ee4,2026-12-09 12:52:31,research,research,under-50,ลำพูน,ลี้,ลี้,Android,Line,384x832,true,true,223
+0bc3d0d7-f70e-4afb-9347-71c0643e0014,2026-12-09 12:52:35,research,research,50-59,ลำพูน,บ้านโฮ่ง,เหล่ายาว,Android,Line,384x832,true,true,388
+7dd6cc1a-fb4f-4113-8f01-60d4a94be564,2026-12-09 12:52:35,research,research,60-69,ลำพูน,เมืองลำพูน,เวียงยอง,Android,Samsung Internet,320x497,true,true,322
+5618e740-cf20-4429-a746-93ffa99507b5,2026-12-09 12:52:35,research,research,50-59,ลำพูน,บ้านโฮ่ง,เหล่ายาว,Android,Line,393x870,true,true,318
+b95fd610-dedf-4cc5-a09a-1e473f7347c1,2026-12-09 12:52:35,research,research,under-50,ลำพูน,ทุ่งหัวช้าง,ทุ่งหัวช้าง,Android,Line,384x832,true,true,439
+36a8df50-c611-4ea8-90c9-1432b4403542,2026-12-09 12:52:37,research,research,under-50,ลำพูน,เมืองลำพูน,ในเมือง,iOS,Mobile Safari,440x956,true,true,90
+9df33b4c-b2ac-42d9-aef5-ea6d2edbd2ab,2026-12-09 12:52:39,research,research,50-59,ลำพูน,ทุ่งหัวช้าง,ทุ่งหัวช้าง,Android,Line,360x791,true,true,568
+ca437962-0742-48c2-a18c-bc3c1c58bb0c,2026-12-09 12:52:40,research,research,under-50,ลำพูน,บ้านโฮ่ง,ป่าพลู,iOS,Mobile Safari,393x852,true,true,219
+c2f0942b-97e7-4cc1-94c2-93a299ce992f,2026-12-09 12:52:41,research,research,,,,,,,,true,false,1
+57c707d1-99da-48d1-abcd-80c8ace40e91,2026-12-09 12:52:41,research,research,under-50,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,Android,Line,360x791,true,true,222
+c668712d-2784-4b03-befe-f812c2d2141b,2026-12-09 12:52:42,research,research,under-50,ลำพูน,ป่าซาง,มะกอก,Android,Line,320x698,true,true,218
+42210b5e-4ce5-4ad3-98f7-1167fb05fa9e,2026-12-09 12:52:42,research,research,under-50,ลำพูน,ลี้,แม่ลาน,iOS,Mobile Safari,402x874,true,true,203
+ac99dd7c-0f7e-4ae2-94b9-ed5fd262f1b5,2026-12-09 12:52:42,research,research,under-50,ลำพูน,ลี้,ดงดำ,Android,Line,385x858,true,true,222
+1f6adfa7-689f-4a7a-ad9d-93ad53260330,2026-12-09 12:52:44,research,research,under-50,ลำพูน,ลี้,ลี้,Android,Line,384x832,true,false,221
+13848c94-82ec-4a11-ad89-e138a6fe50f2,2026-12-09 12:52:44,research,research,60-69,ลำพูน,บ้านธิ,ห้วยยาบ,Android,Line,385x854,true,true,421
+27408fcf-dfde-4053-ace1-3ab115b4d0d5,2026-12-09 12:52:44,research,research,50-59,ลำพูน,บ้านธิ,บ้านธิ,Android,Line,420x934,true,true,456
+3aeb8e91-318d-4824-b52c-c7e8e73536c2,2026-12-09 12:52:45,research,research,50-59,ลำพูน,ป่าซาง,แม่แรง,Android,Line,360x780,true,true,230
+3b0ed4da-08b1-43ad-98a2-b3a1c9ab5418,2026-12-09 12:52:45,research,research,under-50,ลำพูน,ป่าซาง,ม่วงน้อย,Android,Line,384x854,true,true,301
+f61762ac-f59f-4b3c-a22a-d3e2d616468f,2026-12-09 12:52:45,research,research,under-50,ลำพูน,ป่าซาง,นครเจดีย์,iOS,Mobile Safari,390x844,true,true,29
+a4b252a6-24e3-4bc5-899d-cbd0d3bea6f4,2026-12-09 12:52:46,research,research,50-59,ลำพูน,บ้านโฮ่ง,ป่าพลู,iOS,Mobile Safari,414x896,true,true,224
+f6ca1949-fb05-43a4-ae94-bacb9cdb6d3a,2026-12-09 12:52:46,research,research,under-50,ลำพูน,ป่าซาง,นครเจดีย์,Android,Mobile Chrome,360x780,true,true,220
+5c4d77bc-99db-45fc-b515-d603ac0ec396,2026-12-09 12:52:46,research,research,50-59,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Line,384x854,true,true,226
+bcfd87cd-4a68-45df-99e6-d626f6ceb902,2026-12-09 12:52:48,research,research,50-59,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,Android,Line,394x853,true,true,219
+8b3f8cee-198d-4a03-a363-813983b343aa,2026-12-09 12:52:48,research,research,under-50,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,iOS,Line,390x844,true,true,225
+3a48a4c2-72ac-4be9-aebb-da8b7943ae69,2026-12-09 12:52:48,research,research,60-69,ลำพูน,เมืองลำพูน,ป่าสัก,Android,Line,320x704,true,true,205
+74ca030f-4d4f-48ae-99ef-aa4490d738a9,2026-12-09 12:52:48,research,research,under-50,ลำพูน,ป่าซาง,นครเจดีย์,Android,Line,360x802,true,true,232
+cfddbc3b-cf96-4e38-abdb-bf748ca730dd,2026-12-09 12:52:49,research,research,under-50,ลำพูน,ป่าซาง,มะกอก,Android,Line,360x804,true,true,219
+9ec9fc76-8c2f-4e66-a442-b8ae09dea5b0,2026-12-09 12:52:49,research,research,50-59,ลำพูน,บ้านโฮ่ง,เหล่ายาว,Android,Line,385x854,true,true,211
+79d83d68-4819-4076-bc47-33b611485c63,2026-12-09 12:52:49,research,research,under-50,ลำพูน,แม่ทา,ทาปลาดุก,Android,Line,360x800,true,true,222
+11fb1d8d-ed2e-4aca-95f2-bc02ff6b5e1a,2026-12-09 12:52:49,research,research,50-59,ลำพูน,เมืองลำพูน,บ้านกลาง,Android,Line,360x806,true,true,235
+f69fab8d-6d19-440b-bf5e-6b98dca9b123,2026-12-09 12:52:51,research,research,under-50,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,Android,Line,385x860,true,true,214
+ec4ec05b-95f9-4b4d-8752-7d664ccb524d,2026-12-09 12:52:52,research,research,50-59,ลำพูน,บ้านโฮ่ง,ป่าพลู,Android,Line,320x715,true,true,248
+105cec0c-12cf-41fe-9636-4b599585c29c,2026-12-09 12:52:52,research,research,50-59,ลำพูน,บ้านโฮ่ง,ป่าพลู,Android,Line,360x780,true,true,806
+163691b0-75c8-4066-ad0f-9843ab04567f,2026-12-09 12:52:52,research,research,under-50,ลำพูน,ป่าซาง,ม่วงน้อย,iOS,Mobile Safari,393x852,true,true,224
+5af7de7e-68fd-4465-8d63-99db822f7dd7,2026-12-09 12:52:53,research,research,60-69,ลำพูน,เมืองลำพูน,ป่าสัก,Android,Line,601x1007,true,true,303
+6964784c-c8a1-407e-b24c-69e4714b578c,2026-12-09 12:52:53,research,research,under-50,ลำพูน,ป่าซาง,ม่วงน้อย,Android,Line,384x857,true,true,227
+eaea573b-c60f-4b39-9c3c-510e49bf2219,2026-12-09 12:52:55,research,research,under-50,ลำพูน,เวียงหนองล่อง,วังผาง,iOS,Line,820x1180,true,true,548
+e5940892-6e47-4e8f-b088-b1042cb402ed,2026-12-09 12:52:55,research,research,under-50,ลำพูน,บ้านธิ,บ้านธิ,iOS,Line,430x932,true,true,299
+c3fc109e-b285-4234-a508-e6619a57cc19,2026-12-09 12:52:55,research,research,50-59,ลำพูน,บ้านโฮ่ง,เหล่ายาว,Android,Line,384x832,true,false,220
+c775eb6b-3bfc-456a-8424-61d932d205e9,2026-12-09 12:52:58,research,research,under-50,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,Android,Line,360x792,true,true,235
+0090e7b8-bfa8-49d9-b43a-2e5f7137c397,2026-12-09 12:52:58,research,research,under-50,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,Android,Line,385x854,true,true,215
+feb93d2e-88ac-46ba-ba9e-0466ee22237b,2026-12-09 12:52:58,research,research,under-50,ลำพูน,เมืองลำพูน,มะเขือแจ้,Android,Line,358x790,true,true,275
+b7d5218f-7a0f-4b00-94b0-f7c09bb44b05,2026-12-09 12:52:58,research,research,60-69,ลำพูน,เวียงหนองล่อง,หนองยวง,Android,Line,385x854,true,true,545
+b0270c6a-b86c-4fc1-b417-387d55f9bbf2,2026-12-09 12:52:58,research,research,60-69,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Line,360x800,true,true,311
+a5b56ffa-0874-4702-9320-1fd702d8ab68,2026-12-09 12:53:00,research,research,under-50,ลำพูน,ป่าซาง,มะกอก,Android,Line,360x805,true,true,226
+03c542f8-27f4-49a3-b290-6035453c6a61,2026-12-09 12:53:00,research,research,50-59,ลำพูน,บ้านธิ,ห้วยยาบ,Android,Line,384x832,true,true,1735
+30da1fba-c88a-42a0-8301-7cd557ca272c,2026-12-09 12:53:00,research,research,under-50,ลำพูน,เวียงหนองล่อง,หนองล่อง,Android,Line,360x802,true,true,223
+11491cb5-f5ac-4c80-94bc-e8d833aae4a1,2026-12-09 12:53:01,research,research,50-59,ลำพูน,แม่ทา,ทาปลาดุก,Android,Line,384x832,true,true,218
+c37f6a46-e9ab-4c87-b517-91ab6ff0d98a,2026-12-09 12:53:01,research,research,50-59,ลำพูน,เมืองลำพูน,อุโมงค์,iOS,Mobile Safari,390x844,true,true,27
+d3759e63-e66e-405e-8706-d660040db6d4,2026-12-09 12:53:02,research,research,under-50,ลำพูน,เวียงหนองล่อง,หนองยวง,iOS,Line,414x896,true,true,440
+f6ef0000-8f01-44d8-b305-57b2c81c5cbc,2026-12-09 12:53:03,research,research,50-59,ลำพูน,เวียงหนองล่อง,หนองยวง,Android,Line,360x820,true,true,401
+f8a20ae8-922c-4437-931d-886f66d18b17,2026-12-09 12:53:03,research,research,50-59,ลำพูน,บ้านโฮ่ง,เหล่ายาว,Android,Line,360x772,true,true,249
+b950ebed-4d72-4332-a9df-5db1ebbbe434,2026-12-09 12:53:04,research,research,50-59,ลำพูน,บ้านธิ,ห้วยยาบ,Android,Line,385x854,true,true,208
+720f520d-647a-41ce-a32b-df1d2e2ed9c6,2026-12-09 12:53:05,research,research,under-50,ลำพูน,เวียงหนองล่อง,วังผาง,iOS,Line,440x956,true,true,226
+9c2f3e26-e847-437e-af59-5341932dff4c,2026-12-09 12:53:08,research,research,60-69,ลำพูน,ป่าซาง,ป่าซาง,iOS,Line,375x812,true,true,397
+08e3767f-31c4-4b07-b54b-8ef92924e90e,2026-12-09 12:53:08,research,research,50-59,ลำพูน,ทุ่งหัวช้าง,ตะเคียนปม,Android,Line,393x873,true,true,227
+bfb427e9-d8b6-4f94-bf63-d5b826f8447d,2026-12-09 12:53:10,research,research,50-59,ลำพูน,ป่าซาง,นครเจดีย์,Android,Line,350x780,true,true,234
+6d439519-38af-4f32-a041-fc78c1a696ff,2026-12-09 12:53:11,research,research,under-50,ลำพูน,ป่าซาง,แม่แรง,Android,Line,800x1334,true,true,214
+ba668651-6ca1-4a28-a321-2d7b9ab8ffdf,2026-12-09 12:53:13,research,research,50-59,ลำพูน,แม่ทา,ทาสบเส้า,Android,Line,360x800,true,true,278
+65aeb56b-d05e-437a-9924-ff847a01f0fa,2026-12-09 12:53:13,research,research,under-50,ลำพูน,ป่าซาง,นครเจดีย์,Android,Line,360x802,true,false,296
+ce8b9799-c476-4348-bcfd-00bb433b87bd,2026-12-09 12:53:13,research,research,50-59,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,Android,Line,393x873,true,true,234
+cf340330-66e8-4b52-90db-3fb634f52a79,2026-12-09 12:53:16,research,research,60-69,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Line,360x796,true,true,69
+5cf6336f-aa75-487c-8b5e-970fe1bfd5c9,2026-12-09 12:53:16,research,research,50-59,ลำพูน,ป่าซาง,นครเจดีย์,Android,Line,360x800,true,true,237
+f58c4fab-8062-4698-ad95-c45e6b1aadb5,2026-12-09 12:53:23,research,research,under-50,ลำพูน,เมืองลำพูน,ป่าสัก,iOS,Mobile Safari,390x844,true,true,77
+321d0668-daa9-4168-8404-5367acbdc060,2026-12-09 12:53:23,research,research,60-69,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Line,385x860,true,true,218
+09b16265-801c-412b-bfe6-8f31ff6c48c4,2026-12-09 12:53:23,research,research,60-69,ลำพูน,ทุ่งหัวช้าง,ทุ่งหัวช้าง,Android,Line,385x854,true,true,1338
+4f4b73de-4d4f-4f52-a72c-72a8dbe7cc42,2026-12-09 12:53:26,research,research,80+,ลำพูน,บ้านโฮ่ง,ป่าพลู,Android,Line,385x854,true,true,366
+3bce15e7-b51f-4f36-8ea1-8706ac592089,2026-12-09 12:53:26,research,research,under-50,ลำพูน,ลี้,ลี้,Android,Line,384x832,true,false,225
+2149acac-81e6-4b07-a4ee-8888dedb822d,2026-12-09 12:53:38,research,research,50-59,ลำพูน,เมืองลำพูน,บ้านกลาง,Android,Line,412x915,true,true,233
+ee37bf6e-d665-400b-9bc2-261d934adeed,2026-12-09 12:53:41,research,research,under-50,ลำพูน,ป่าซาง,มะกอก,Android,Line,420x934,true,true,234
+9a58f04a-48e2-4364-ba26-dcd379098d66,2026-12-09 12:53:41,research,research,50-59,ลำพูน,เมืองลำพูน,มะเขือแจ้,Android,Line,384x832,true,true,234
+1ad39646-9754-4a07-a82a-f25c42262b4a,2026-12-09 12:53:47,research,research,under-50,ลำพูน,บ้านธิ,ห้วยยาบ,Android,Line,393x851,true,true,237
+0cad2cfe-d054-4db0-9e0c-ee5bb5d04b44,2026-12-09 12:53:47,research,research,60-69,ลำพูน,ป่าซาง,แม่แรง,Android,Line,360x800,true,true,288
+e98b8585-0508-4b8b-bf13-9915b13f7086,2026-12-09 12:53:52,research,research,under-50,ลำพูน,บ้านธิ,บ้านธิ,Android,Line,360x806,true,true,226
+f8061398-dc7f-4aae-9327-2e520172a401,2026-12-09 12:54:37,research,research,50-59,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Line,360x780,true,true,258
+c06252a6-64a2-4308-a847-999af88e2311,2026-12-09 12:55:16,research,research,50-59,ลำพูน,ทุ่งหัวช้าง,บ้านปวง,iOS,Line,430x932,true,true,291
+4d77c1ea-d68b-44d9-8f5c-686c72e9e285,2026-12-09 12:55:49,,normal,,,,,,,,true,false,1
+c0dacfe7-2de7-4a6e-8956-c127b88f1bc2,2026-12-09 12:56:00,research,research,50-59,ลำพูน,ลี้,ลี้,Android,Line,360x802,true,true,217
+dcc60180-866a-4bbe-b903-cf5fffa35580,2026-12-09 12:56:34,,normal,under-50,ลำพูน,ป่าซาง,นครเจดีย์,iOS,Mobile Safari,390x844,true,false,20
+6094dd0e-f7cf-41e8-8fc3-1e6fdc2e9ab6,2026-12-09 13:04:03,,normal,,,,,,,,true,false,3
+f891d39c-995c-4253-984e-e22cee01f493,2026-12-09 13:04:19,research,research,50-59,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,Android,Line,384x832,true,true,226
+cc1b1fed-f314-4cc7-b417-dc6b954940d7,2026-12-09 13:04:30,research,research,,,,,,,,true,false,1
+df7f6ac7-2845-4589-bb5f-1bcd287d0469,2026-12-09 13:04:32,research,research,50-59,ลำพูน,เมืองลำพูน,เวียงยอง,Android,Line,360x802,true,true,210
+4edccbcb-37d6-42f8-a0eb-d4a54c46475e,2026-12-09 13:04:34,research,research,under-50,ลำพูน,ป่าซาง,นครเจดีย์,iOS,Mobile Safari,390x844,true,false,262
+8f52413e-9219-4048-a613-7f9b64619047,2026-12-09 13:04:34,research,research,50-59,ลำพูน,เมืองลำพูน,อุโมงค์,iOS,Mobile Safari,390x844,true,false,8
+a079d3c9-53a7-4ec6-b341-8b1e39c74156,2026-12-09 13:04:49,research,research,60-69,ลำพูน,เวียงหนองล่อง,หนองล่อง,Android,Samsung Internet,360x800,true,true,201
+7d373d6b-cb1f-4a49-8d8b-fce1da0ff445,2026-12-09 13:05:18,research,research,50-59,ลำพูน,ป่าซาง,แม่แรง,Android,Line,385x854,true,true,239
+a949abc1-381d-4cfc-9c93-8af61c60058e,2026-12-09 13:05:25,research,research,60-69,ลำพูน,บ้านโฮ่ง,บ้านโฮ่ง,iOS,Line,440x956,true,true,217
+df28a099-7463-4edf-aaef-0bb6de4fe9da,2026-12-09 13:05:43,research,research,50-59,ลำพูน,เมืองลำพูน,อุโมงค์,iOS,Mobile Safari,390x844,true,false,237
+34beeab4-df2b-409f-95ce-d8f33347af93,2026-12-09 13:07:47,,normal,50-59,ลำพูน,ป่าซาง,ม่วงน้อย,Android,Line,360x780,true,true,273
+aa24be5c-42d6-4daa-8952-af12ef45d9d4,2026-12-09 13:25:50,,normal,under-50,อื่น ๆ,อื่น ๆ,อื่น ๆ,Android,Samsung Internet,360x800,true,false,12
+a9b1438e-eb46-42f0-9c20-4dc21194f2db,2026-12-09 13:45:13,,normal,70-79,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Mobile Chrome,385x854,true,true,32
+91d3f062-ec79-41bd-9164-07217b448f0f,2026-12-09 13:46:33,,normal,,,,,,,,true,false,1
+85941ebe-ec63-4155-82c5-1ae40d7332cd,2026-12-09 13:53:11,research,research,,,,,,,,true,false,1
+2fe60ea3-91ae-4df1-bc84-c09aacc9645c,2026-12-09 13:53:12,research,research,under-50,ลำพูน,เมืองลำพูน,ป่าสัก,iOS,Mobile Safari,440x956,true,true,221
+bc85f497-8244-42ac-9313-e8e89401d4e7,2026-12-09 13:53:16,research,research,,,,,,,,true,false,3
+4f275ad8-a54f-4c59-9ca7-3404be14a58b,2026-12-09 13:53:22,research,research,50-59,ลำพูน,เมืองลำพูน,อุโมงค์,iOS,Mobile Safari,390x844,true,false,8
+c3e3dfa7-f173-4d90-a645-924001c833b7,2026-12-09 13:53:27,research,research,under-50,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,Android,Line,360x802,true,true,271
+b8258865-e584-4a80-84ad-c526554408b1,2026-12-09 13:53:36,,normal,under-50,ลำพูน,เมืองลำพูน,ป่าสัก,iOS,Mobile Safari,390x844,true,false,264
+0103797b-1bbd-4495-a428-3af55c17b437,2026-12-09 13:54:07,research,research,70-79,ลำพูน,เวียงหนองล่อง,วังผาง,Android,Line,385x854,true,true,51
+1bb6a4d7-a733-44d4-881f-8ab2c74f7e63,2026-12-09 13:54:18,research,research,under-50,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,iOS,Line,402x874,true,true,220
+852975fd-46a2-4c06-a2ec-f84521a84a09,2026-12-09 13:54:26,research,research,under-50,ลำพูน,บ้านโฮ่ง,ป่าพลู,iOS,Mobile Safari,390x844,true,true,220
+9821e6a4-170a-42f4-8eab-6946020e1433,2026-12-09 13:55:31,research,research,under-50,ลำพูน,บ้านโฮ่ง,ศรีเตี้ย,Android,Line,393x876,true,true,283
+ba917cc0-b48a-418a-93c0-909895f3a2be,2026-12-09 14:39:09,,normal,,,,,,,,false,false,1
+20653d35-a4c7-40d5-85ab-44dcdcf8405a,2026-12-09 15:24:10,research,research,,,,,,,,false,false,2
+9f36e37e-28a1-4c09-ae8b-e947e1690175,2026-12-09 15:49:29,,normal,,,,,,,,false,false,1

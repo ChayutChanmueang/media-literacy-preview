@@ -1,6 +1,8 @@
 # รู้ทันสื่อ Interactive — ข้อกำหนดระบบระบุตัวตนและเซสชัน (Session & Identifier Specification)
 
-**Version:** 1.0 | **Last Updated:** 2026-07-19 | **Status:** Active | **Owner:** NAPLAB Dev Team
+**Version:** 1.1 | **Last Updated:** 2026-12-09 (ตรวจกับ `src/services/progressService.ts`, `src/lib/appMode.ts`, `src/lib/dataApi.ts`) | **Status:** Active | **Owner:** NAPLAB Dev Team
+
+> **เปลี่ยนจาก v1.0:** เพิ่มโหมดแอป/รหัสกลุ่ม (cohort) ที่ผูกกับเซสชัน (ข้อ 3.1), สถานะความคืบหน้าที่เก็บในเครื่อง (ข้อ 3.2), แถว session ที่ log สร้างไว้ก่อน consent (ข้อ 4) และข้อมูลอุปกรณ์ด้วย UAParser.js ที่ทำแล้ว (ข้อ 6) — ข้อ 2.2 และ 5 ยังเป็นข้อเสนอ ไม่ได้ทำ
 
 > เอกสารนี้ให้ข้อมูลเชิงลึกและข้อกำหนดทางสถาปัตยกรรมเกี่ยวกับระบบเซสชัน (Session ID) การสร้าง การจัดเก็บ และความทนทานต่อการล้างแคชของเบราว์เซอร์ รวมถึงแนวทางแก้ไขปัญหาการใช้งานข้ามเบราว์เซอร์ในอนาคต
 
@@ -36,7 +38,9 @@ function generateUUID() {
 }
 ```
 
-### 2.2 แนวคิดการทำ Hybrid Session ID (Timestamp + Fingerprint + Math.random) [Proposed]
+### 2.2 แนวคิดการทำ Hybrid Session ID (Timestamp + Fingerprint + Math.random) [Proposed — ไม่ได้ทำ]
+
+> โค้ดจริงยังใช้ UUID v4 ตามข้อ 2 และไม่เก็บ fingerprint/IP/GPS (ขัดกับหลัก data minimization ใน [03](./03-data-schema.md)) — ข้อนี้คงไว้เป็นแนวคิดเท่านั้น
 
 เป็นแนวคิดในการแก้ปัญหาเมื่อข้อมูลแคชสูญหายหรือกรณีสลับใช้งานเบราว์เซอร์อื่นบนอุปกรณ์เดิม โดยออกแบบโครงสร้าง Session ID ให้ประกอบด้วย 3 ส่วนสำคัญ เพื่อช่วยให้ระบบหลังบ้านสามารถจับคู่ความสัมพันธ์ของเซสชัน (Fuzzy Match / Correlation) ที่มาจากเครื่องเดียวกันได้โดยไม่ต้องยืนยันตัวตน:
 
@@ -100,16 +104,36 @@ graph TD
 ```
 
 ### ข้อกำหนดการเก็บ Cookie
-- **Max-Age:** ตั้งเวลาหมดอายุยาวนานสูงสุด **365 วัน** เพื่อให้อุปกรณ์จำเซสชันได้ข้ามปี
+- **Max-Age:** ตั้งเวลาหมดอายุยาวนานสูงสุด **365 วัน** (`COOKIE_MAX_AGE_DAYS`) เพื่อให้อุปกรณ์จำเซสชันได้ข้ามปี
 - **SameSite:** กำหนดเป็น `Lax` เพื่อให้คุกกี้ทำงานได้อย่างถูกต้องเมื่อลิงก์ถูกกดและเปิดขึ้นจากภายในห้องแชท LINE
+- **คีย์ที่ใช้ (ทั้ง localStorage และ Cookie):** `naplab_ml_session` (session: `sessionId`, `consentGiven`, `ageGroup`, `location`, `isTestingGroup`, `deviceMetadata`) และ `naplab_ml_progress` (ความคืบหน้า ข้อ 3.2)
+
+### 3.1 โหมดแอปและรหัสกลุ่ม (เพิ่ม 2026-12)
+คุกกี้ต่อไปนี้ตั้งโดย `src/proxy.ts` (ไม่ใช่ `progressService`) และ **ปุ่มรีเซ็ตของผู้เล่นไม่ลบ**:
+
+| คุกกี้ | ค่า | ตั้งเมื่อ |
+|---|---|---|
+| `naplab_ml_app_mode` | `normal` / `research` | เปิดลิงก์ `/?code=<RESEARCH_ACCESS_CODE>` หรือเจ้าหน้าที่สลับโหมดใน drawer — ถ้าไม่มีคุกกี้ใช้ env `APP_MODE` ของ deployment |
+| `naplab_ml_cohort_code` | ข้อความจาก `?code=…` | ใช้แยกข้อมูลแต่ละรอบอบรม |
+| `naplab_ml_staff_mode` (HttpOnly) | flag | `?staff=1` หรือ PIN (`POST /api/staff/unlock`) — ปลดสวิตช์โหมดใน drawer |
+| `naplab_ml_dev_app_mode` | `normal` / `research` | สวิตช์ dev (เฉพาะ dev build / `NEXT_PUBLIC_ENABLE_DEV_HUB=true`) |
+
+ค่า `app_mode` และ `cohort_code` ถูกบันทึกลง `sessions` ทุกครั้งที่สร้างแถว (ข้อ 4) — ลำดับการตัดสินโหมดอยู่ที่ `getServerAppMode()` ใน `src/lib/appMode.ts`: คุกกี้ dev → คุกกี้โหมด → env `APP_MODE`
+
+### 3.2 สถานะความคืบหน้าในเครื่อง (`naplab_ml_progress`)
+- `stars` (ดาวต่อ lesson id — ใช้หา resume point), `currentStep`, `currentLessonId`
+- `learningMode`: `flow` (สายเนื้อเรื่อง/วิจัย) หรือ `manual` (โหมดอิสระ)
+- `flowTrack`: `media-ai` (หรือไม่มีค่า) / `online-scam` / `research` — สายที่กำลังเล่น ([04](./04-application-flow.md), `src/lib/flow.ts`)
+- `selfAssessment`: คำตอบแบบประเมินก่อน/หลังเรียนต่อ phase (โหมดวิจัย, `{ pre?: {...}, post?: {...} }`) — สถานะ "ทำแล้ว" ที่ใช้กันทำซ้ำอยู่ใน `selfAssessmentService` ([10](./10-research-pre-post-backend.md))
 
 ---
 
 ## 4. โฟลว์การซิงค์ข้อมูลหลังบ้าน (Backend Synchronization Flow)
 
-1. **Anonymous Mode (สิทธิ์ยังไม่ยืนยัน):** เมื่อสร้างเซสชันในครั้งแรก ข้อมูลจะบันทึกอยู่ในระดับ Client เท่านั้น (ยังไม่ส่งขึ้นฐานข้อมูลหลังบ้าน)
-2. **Onboarding Complete (ยินยอมข้อมูลแล้ว):** ทันทีที่ผู้ใช้ตอบยอมรับ Consent เลือกช่วงอายุ และยืนยันพิกัดเรียบร้อยในหน้า `/consent` ฟังก์ชัน `saveSession` จะตรวจสอบและส่งข้อมูลเซสชันนั้นไปยังเซิร์ฟเวอร์หลักผ่าน `apiClient.saveSession(session)` เพื่อบันทึกประวัติการสร้าง
-3. **Database Schema Connection:** ในฝั่งฐานข้อมูล (PostgreSQL / Supabase) ตาราง `sessions` จะผูกความสัมพันธ์กับตารางอื่นๆ เช่น `quiz_attempts`, `quiz_answers`, และ `lesson_progress` โดยใช้ `session_id` เป็นกุญแจเชื่อมโยงภายนอก (Foreign Key)
+1. **ก่อนยินยอม:** `progressService.saveSession()` เขียน localStorage + Cookie แต่ยังไม่ส่ง `POST /api/sessions` — อย่างไรก็ตาม **log/page view/คะแนนที่ส่งมาก่อน consent จะสร้างแถว `sessions` ให้อัตโนมัติ** ด้วย `ensureSession()` (`src/lib/dataApi.ts`, ใช้ใน `/api/action-logs`, `/api/page-views`, `/api/game-results`) เป็น `age_range = 'unknown'`, `location_consent = false` พร้อม `app_mode` / `cohort_code` จากคุกกี้ (upsert แบบ ignore duplicates ไม่ทับแถวเดิม) — เพื่อให้ FK ของ log ไม่พัง
+2. **Onboarding Complete (ยินยอมข้อมูลแล้ว):** เมื่อ `consentGiven` และ `ageGroup` มีค่า `saveSession` ส่ง `apiClient.saveSession(session, { appMode, cohortCode })` → `POST /api/sessions` ซึ่ง upsert แถวเดิมด้วยอายุ พื้นที่ (อำเภอ/ตำบล) ข้อมูลอุปกรณ์ และโหมด — ส่งไม่สำเร็จจะไม่บล็อกผู้เล่น (ข้อมูลยังอยู่ในเครื่อง)
+3. **Database Schema Connection:** ตาราง `sessions` เป็น parent ของ `page_views`, `action_logs`, `lesson_progress`, `quiz_attempts` และ `self_assessment_submissions` ผ่าน `session_id` — ส่วน `player_info` (กระดานคะแนน) ผูกกับ `player_uuid` ในเครื่อง ไม่ใช่ `session_id` ([03](./03-data-schema.md))
+4. **การเรียกฐานข้อมูล:** route ทั้งหมดเรียก Supabase API ด้วย service role (`src/lib/dataApi.ts`) ไม่ใช่ `pg` ตรง ([13](./13-supabase-api-instead-of-pooler.md))
 
 ---
 
@@ -135,7 +159,9 @@ graph TD
 - **หลักการทำงาน:** เครื่องที่เข้าใช้ใหม่ในพิกัด GPS เดียวกันและ IP เครือข่ายเดียวกันในจังหวะเดียวกัน จะถูกจับรวมกับเซสชันเดิม
 - **ข้อจำกัดและความเสี่ยง:** **ห้ามใช้ในโครงการนี้** เนื่องจากจัดกิจกรรมเวิร์กช็อปร่วมกับชุมชนผู้สูงอายุ ซึ่งผู้เข้าร่วมงานจำนวนมาก (50-100 คน) จะนั่งอบรมร่วมกันในสถานที่เดียวกัน ใช้สัญญาณ Wi-Fi หรือเครือข่ายมือถือเดียวกัน และได้พิกัดพิกัด GPS ใกล้เคียงกัน ส่งผลให้ระบบอาจรวบรวมประวัติของหลายคนเข้าไปยังไอดีเดียวกันโดยไม่ได้ตั้งใจ
 
-## 6. ข้อเสนอแนะ: การบันทึกข้อมูลรายละเอียดอุปกรณ์ด้วย UAParser.js (Proposed Device Logging with UAParser.js)
+## 6. การบันทึกข้อมูลรายละเอียดอุปกรณ์ด้วย UAParser.js (Device Logging — ทำแล้ว)
+
+> **สถานะ (2026-12-09):** ทำแล้ว — `ua-parser-js` อยู่ใน dependencies, `progressService.getDeviceMetadata()` เก็บข้อมูลอุปกรณ์ลง `session.deviceMetadata` ตอนสร้างเซสชัน (และเติมให้เซสชันเก่าที่ยังไม่มี) แล้วส่งขึ้นคอลัมน์ `sessions.device_metadata` (JSONB); `action_logs.payload` มี `userAgent` / `screenSize` ทุก event — **ไม่ได้ใช้ข้อมูลนี้จับคู่เซสชันข้ามเบราว์เซอร์** (ข้อ 6.3 ข้อ 2 และการใช้ GPS ยังเป็นแค่แนวคิด; ระบบไม่เก็บ GPS แล้ว) โค้ดด้านล่างเป็นแนวคิดตั้งต้น ฟิลด์จริงดูที่ `getDeviceMetadata()`
 
 เพื่อระบุพฤติกรรมการใช้งานและตรวจวิเคราะห์การกระจายตัวของอุปกรณ์ที่เข้าใช้ของกลุ่มเป้าหมาย (เช่น สัดส่วนผู้ใช้ iOS vs Android หรือสัดส่วนหน้าจอมือถือแต่ละรุ่นของกลุ่มผู้สูงอายุ) มีข้อเสนอแนะในการติดตั้งและจัดเก็บข้อมูลอุปกรณ์ฝั่งไคลเอนต์ดังนี้:
 
@@ -179,5 +205,5 @@ graph TD
 
 ## เอกสารโค้ดและข้อมูลอ้างอิงที่เกี่ยวข้อง
 - **บริการการจัดการความคืบหน้า:** [progressService.ts](../../src/services/progressService.ts)
-- **พจนานุกรมตารางฐานข้อมูล:** [03-Data Schema](../software/03-data-schema.md)
-- **ระบบและ Guard ทางเดินแอปพลิเคชัน:** [04-Application Flow & Routing](../software/04-application-flow.md)
+- **พจนานุกรมตารางฐานข้อมูล:** [03-Data Schema](03-data-schema.md)
+- **ระบบและ Guard ทางเดินแอปพลิเคชัน:** [04-Application Flow & Routing](04-application-flow.md)

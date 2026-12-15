@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { signOut } from "@/app/admin/actions";
 import {
   COLUMN_DICTIONARY,
   DATASETS,
@@ -112,7 +110,7 @@ function DatasetCheckbox({
   );
 }
 
-export default function DataExportForm({ mode, email, meta }: { mode: AppMode; email: string; meta: ExportPageMeta | null }) {
+export default function DataExportForm({ mode, meta }: { mode: AppMode; meta: ExportPageMeta | null }) {
   const availability = useMemo(() => new Map((meta?.datasets ?? []).map((d) => [d.id, d])), [meta]);
   const isAvailable = (id: DatasetId) => availability.get(id)?.available ?? false;
 
@@ -247,28 +245,6 @@ export default function DataExportForm({ mode, email, meta }: { mode: AppMode; e
               ข้อมูล ณ {new Date(meta.generatedAt).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}
             </p>
           )}
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <span className="text-caption text-[#475569]">{email}</span>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/admin/monitor"
-              className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4c1d95] px-4 text-button text-[#4c1d95] hover:bg-[#f5f3ff]"
-            >
-              กราฟเรียลไทม์
-            </Link>
-            <Link
-              href="/admin/db-workload"
-              className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4c1d95] px-4 text-button text-[#4c1d95] hover:bg-[#f5f3ff]"
-            >
-              DB Workload
-            </Link>
-            <form action={signOut}>
-              <button type="submit" className="min-h-[48px] rounded-lg border border-[#475569] px-4 text-button hover:bg-[#f1f5f9]">
-                ออกจากระบบ
-              </button>
-            </form>
-          </div>
         </div>
       </header>
 

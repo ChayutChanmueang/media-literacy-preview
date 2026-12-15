@@ -1,13 +1,13 @@
 # Media Literacy — Game Play Log Table
 
-> ตารางสรุปข้อมูลการเล่น/การใช้งานที่โปรเจคเก็บจริง · อัปเดต: 2026-11-21 (หลัง merge `development`) · อ้างอิงจาก `docs/supabase-schema.sql`, `src/app/api/*`
+> ตารางสรุปข้อมูลการเล่น/การใช้งานที่โปรเจคเก็บจริง · อัปเดต: 2026-11-21 (หลัง merge `development`), เพิ่มคอลัมน์ `sessions.app_mode` / `cohort_code` และชุดแบบประเมิน `sa-v2` 2026-12-09 · อ้างอิงจาก `docs/supabase-schema.sql`, `src/app/api/*`
 > Backend: **Supabase (Postgres)** ผ่าน REST API ของแอป · ผู้ใช้ระบุด้วย anonymous `session_id` (UUID สร้างฝั่ง client)
 
 ## 1. ตารางเก็บข้อมูลการเล่น
 
 | Table | ระดับข้อมูล | คอลัมน์สำคัญ | API |
 | :--- | :--- | :--- | :--- |
-| `sessions` | โปรไฟล์ผู้เล่นต่อ session | id, age_range, role, location_consent, selected_district, selected_sub_district, user_agent, device_metadata (JSONB), created_at (gps_* ไม่ใช้แล้ว = NULL) | `POST /api/sessions` |
+| `sessions` | โปรไฟล์ผู้เล่นต่อ session | id, age_range, role, location_consent, selected_district, selected_sub_district, user_agent, device_metadata (JSONB), app_mode (`normal`\|`research`), cohort_code (จาก `/?code=…`), created_at (gps_* ไม่ใช้แล้ว = NULL) | `POST /api/sessions` |
 | `page_views` | การเข้าหน้า | session_id, page_path, referrer, duration_seconds, created_at | `/api/page-views` |
 | `action_logs` | event stream พฤติกรรม | session_id, event_name (เช่น skip_video, enter_question, toggle_audio), page_url, payload (JSONB), created_at | `/api/action-logs` |
 | `lesson_progress` | ความคืบหน้าบทเรียน | session_id, lesson_id, video_completed_at, game_completed_at | `/api/lesson-progress` |
@@ -16,7 +16,7 @@
 | `quiz_attempts` | ผลทำแบบทดสอบ | id, session_id, test_type (`pretest`\|`posttest`), score, completed_at | `/api/quiz-attempts` |
 | `quiz_answers` | คำตอบรายข้อ | attempt_id, question_id, selected_option_id, is_correct, created_at | `/api/quiz-answers` |
 | `quiz_questions`, `quiz_options` | Reference ข้อสอบ | — | — |
-| `self_assessment_item_sets` / `self_assessment_items` | Reference แบบประเมิน (ชุด `sa-v1` 12 ข้อ) | item_set, item_id, text, sort_order | — |
+| `self_assessment_item_sets` / `self_assessment_items` | Reference แบบประเมิน (ชุดปัจจุบัน `sa-v2` ก่อนเรียน 13 ข้อ / `sa-v2-post` หลังเรียน 17 ข้อ; ชุดเดิม `sa-v1` 12 ข้อ / `sa-v1-post` 15 ข้อ) | item_set, item_id, text, sort_order | — |
 | `self_assessment_submissions` | การส่งแบบประเมิน pre/post | submission_uuid (PK), session_id, phase (`pre`\|`post`), item_set, started_at, submitted_at, received_at, app_mode (`normal`\|`research`), app_version, is_dev_skip, source (`client`\|`backfill`), client_meta | `/api/self-assessment` |
 | `self_assessment_answers` | คำตอบรายข้อ | submission_uuid, item_set, item_id, value (1–5), shown_position | `/api/self-assessment` |
 

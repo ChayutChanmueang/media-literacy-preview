@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 const SRC = path.resolve(__dirname, "../..");
 const ROOTS = ["app", "components"];
 
-// Out of scope (docs/implementation_plan/typography-implementation-plan.md, section 0): dev tools,
+// Out of scope (docs/agile/implementation_plan/archives/typography-implementation-plan.md, section 0): dev tools,
 // the facilitator projector view, components no page uses, dev-hub prototypes, and G14 (still legacy).
 const OUT_OF_SCOPE = [
   "app/dev/",

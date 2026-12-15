@@ -24,7 +24,7 @@
 | `/lessons/:id/score` | `app/lessons/[id]/score/page.tsx` | `GameScorePage` | ⚠️ คงไว้รองรับลิงก์เก่า — คะแนนเกมเพื่อการเรียนรู้แสดงเป็น popup `LearningScorePopup` ทับหน้าเกมแทน | ต้องเล่นเกมในบทเรียนนั้นผ่านเงื่อนไขชนะแล้ว |
 | `/lessons/complete` | `app/lessons/complete/page.tsx` | `LessonsCompletePage` | หน้าชื่นชม/สรุปเมื่อเรียนครบทุกบทเรียนในโหมด Flow | ต้องผ่าน Onboarding |
 | `/posttest` | `app/posttest/page.tsx` | `PosttestScreen` | หน้าทำแบบทดสอบวัดความรู้หลังเรียน (โหมดปกติ; โหมดวิจัย redirect ไป `/lessons`) | ต้องผ่าน Onboarding และเก็บดาวครบตามเกณฑ์ |
-| `/certificate` | `app/certificate/page.tsx` | `CertificateScreen` | หน้ารับใบประกาศเกียรติคุณแบบใส่ชื่อเล่น ดาวน์โหลดรูปภาพ และแชร์เข้ากลุ่ม LINE | ต้องผ่าน Onboarding (และ Post-test ถ้าเป็นกลุ่มทดสอบ) |
+| `/certificate` | `app/certificate/page.tsx` | `CertificateScreen` | ⏹️ **เลิกใช้ (2026-12-09)** — ไม่มีหน้าใดลิงก์มา (เดิม: ใบประกาศใส่ชื่อเล่นและแชร์เข้า LINE) | ต้องผ่าน Onboarding (และ Post-test ถ้าเป็นกลุ่มทดสอบ) |
 | `/self-assessment/:phase` | `app/self-assessment/[phase]/page.tsx` | `SelfAssessmentIntroPage` | หน้าเริ่มแบบประเมินตนเองก่อน/หลังเรียน (`phase` = `pre` \| `post`) ในโหมดวิจัย | ต้องผ่าน Onboarding |
 | `/self-assessment/:phase/questions` | `app/self-assessment/[phase]/questions/page.tsx` | `SelfAssessmentQuestionsPage` | หน้าตอบคำถามแบบประเมินตนเอง (ส่งผ่าน `selfAssessmentService.submit()`) | ต้องผ่าน Onboarding |
 | `/self-assessment/:phase/complete` | `app/self-assessment/[phase]/complete/page.tsx` | `SelfAssessmentCompletePage` | หน้าสรุปเมื่อส่งแบบประเมินตนเองเสร็จสิ้น | ต้องผ่าน Onboarding |

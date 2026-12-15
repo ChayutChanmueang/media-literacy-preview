@@ -1,4 +1,6 @@
-# Media Literacy — Game Play Log Table
+# Media Literacy — Game Play Log Table (ฉบับเก่า)
+
+> ⚠️ **ฉบับเก่า — ใช้ [13 — Gameplay Log Table](./13-gameplay-log-table.md) แทน** (ทำเครื่องหมาย 2026-12-09) ไฟล์นี้กับไฟล์ 13 เขียนวันเดียวกัน (2026-11-21) ไฟล์ 13 เป็นฉบับหลัง merge `development` ที่ละเอียดกว่า (แยกตาราง `self_assessment_*` รายคอลัมน์ + หัวข้อการดึงข้อมูลออก) เทียบแล้วยังไม่พบเนื้อหาที่มีเฉพาะในไฟล์นี้ แต่ **เก็บไว้ก่อนเพื่อไม่ให้ข้อมูลสำคัญหาย** — ถ้าจะลบ ให้เทียบกับไฟล์ 13 อีกครั้ง และไม่ต้องแก้ไฟล์นี้ให้ตรงโค้ดอีก
 
 > ตารางสรุปข้อมูลการเล่น/การใช้งานที่โปรเจคเก็บจริง · อัปเดต: 2026-11-21 · อ้างอิงจาก `docs/supabase-schema.sql`, `src/services/apiClient.ts`
 > Backend: **Supabase (Postgres)** ผ่าน REST API ของแอป · ผู้ใช้ระบุด้วย anonymous `session_id` (UUID สร้างฝั่ง client)

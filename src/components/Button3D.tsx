@@ -110,7 +110,7 @@ export default function Button3D({
       disabled={disabled}
       aria-disabled={inactive || undefined}
       aria-busy={coolingDown || undefined}
-      className={`group relative block ${outerSize} w-full shrink-0 cursor-pointer disabled:cursor-not-allowed ${className}`}
+      className={`text-fit-cap group relative block ${outerSize} w-full shrink-0 cursor-pointer disabled:cursor-not-allowed ${className}`}
     >
       {/* Base (the dark "side"): its own layer at the bottom, so pressing never swaps colours mid-frame.
           Pressed, it hides only after the face has fully covered it (delay = slide time), so no dark

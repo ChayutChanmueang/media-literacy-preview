@@ -1,0 +1,57 @@
+﻿session_id,started_at_thai,cohort_code,app_mode,age_range,province,district,sub_district,os,browser,screen,in_activity_window,is_participant,events_that_day
+3f784c21-f929-47f1-af13-e1b23d1660a8,2026-08-09 22:34:04,,normal,50-59,เชียงใหม่,สันป่าตอง,ท่าวังพร้าว,iOS,Line,390x844,false,false,113
+a2c00841-3b75-48e0-a6e9-934376c86829,2026-08-10 09:08:34,,normal,60-69,เชียงใหม่,สันกำแพง,สันกำแพง,Android,Line,393x873,false,false,12
+e45c3fe9-bf88-4bd1-9e54-40e70a1da9f5,2026-08-10 09:26:47,,normal,,,,,,,,false,false,2
+672cb1e9-e856-4575-afa9-0419bb932aa0,2026-08-10 09:40:48,,normal,,,,,,,,false,false,1
+642791eb-a81a-4532-acdb-4efdbf7c9f3a,2026-08-10 09:43:06,,normal,other,เชียงใหม่,ดอยเต่า,ดอยเต่า,Windows,Chrome,1920x1080,false,false,9
+fe4ace62-3309-4ec7-9965-218fb98e6b24,2026-08-10 10:07:33,,normal,,,,,,,,true,false,103
+1c424deb-595d-45a1-9f3d-a2847f7396a6,2026-08-10 10:24:51,,normal,,,,,,,,true,false,63
+0226ccdd-9411-4992-aba0-5a83768d0a69,2026-08-10 10:28:31,,normal,,,,,,,,true,false,73
+3bf8c985-862b-4f2c-8bd1-4ece6fee70e2,2026-08-10 10:33:54,,normal,,,,,,,,true,false,6
+af84ef4d-c1fc-4e33-8998-46fbfdfcc8d3,2026-08-10 10:34:59,,normal,other,เชียงใหม่,สันทราย,หนองหาร,iOS,Mobile Safari,428x926,true,true,138
+00ec40fc-56a1-44da-b944-038fa397c28a,2026-08-10 10:35:16,,normal,,,,,,,,true,false,6
+86134613-a8ad-401e-84aa-22e35162552f,2026-08-10 10:35:20,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x803,true,true,163
+b02a1eee-3cb0-4e07-b982-f46a3bfb50d4,2026-08-10 10:35:25,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x800,true,true,177
+cb4d6036-4a79-4d90-ab6f-62059d9ac5d2,2026-08-10 10:35:26,,normal,other,เชียงใหม่,สันทราย,สันทรายหลวง,Android,Line,384x832,true,true,152
+19d22959-dfe4-465d-92b2-064ab48e515b,2026-08-10 10:35:27,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,384x832,true,true,220
+53a2d90b-6f12-470e-a162-6b29e1ed10e5,2026-08-10 10:35:30,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,iOS,Line,428x926,true,true,144
+55187c12-6b1b-468e-861a-0985e2b166ba,2026-08-10 10:35:30,,normal,60-69,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x780,true,true,289
+34a97428-29df-4f9a-b694-1a165be55661,2026-08-10 10:35:30,,normal,,,,,,,,true,false,6
+7609133b-5d0b-4f83-927c-8e0f10e9b98f,2026-08-10 10:35:33,,normal,other,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x806,true,true,162
+e831ca02-f387-42b6-995e-a0b39e398b72,2026-08-10 10:35:40,,normal,80+,เชียงใหม่,สันทราย,สันทรายหลวง,iOS,Line,320x693,true,true,187
+b4372e33-3b1a-4553-baba-c56ea1794d83,2026-08-10 10:35:46,,normal,60-69,เชียงใหม่,สันทราย,หนองหาร,Android,Line,350x780,true,true,44
+7733e01e-ea4f-4149-aaa9-1c144f696025,2026-08-10 10:35:50,,normal,60-69,เชียงใหม่,สันทราย,สันทรายหลวง,Android,Line,385x854,true,true,5216
+f50441aa-5b72-470f-90bd-466d526ae885,2026-08-10 10:35:56,,normal,60-69,เชียงใหม่,สันทราย,สันทรายหลวง,Android,Line,320x715,true,true,39
+94741c5a-86c0-401a-94b4-a8fde3fe18da,2026-08-10 10:36:09,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,393x873,true,true,219
+9baf3bc2-5c08-4b51-b556-e0524ccd7e90,2026-08-10 10:36:24,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,376x835,true,true,263
+06d6bd6b-a3fb-497f-8a45-18a64b084a0f,2026-08-10 10:36:34,,normal,60-69,เชียงใหม่,สันทราย,หนองหาร,Android,Line,384x832,true,true,239
+1253166a-4de8-4a01-bfe8-014cd22cf6f3,2026-08-10 10:36:41,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Mobile Chrome,360x800,true,true,152
+7c472e97-f70a-4374-a79d-7199b424bf01,2026-08-10 10:36:45,,normal,other,เชียงใหม่,สันทราย,หนองหาร,iOS,Line,414x896,true,true,347
+c7250759-753e-4634-8c7c-7c7547ef4139,2026-08-10 10:36:57,,normal,60-69,เชียงใหม่,สันทราย,สันทรายหลวง,Android,Line,320x717,true,true,181
+35321fed-ff01-459b-9849-e737e8b404d8,2026-08-10 10:37:01,,normal,70-79,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x806,true,true,30
+8771df59-1fc2-48db-9265-a0fba84c4a82,2026-08-10 10:37:07,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,384x832,true,false,194
+582f44f7-5d96-4026-8ad5-7521474fcc24,2026-08-10 10:37:07,,normal,60-69,เชียงใหม่,สันทราย,หนองหาร,Android,Line,358x786,true,true,264
+3c8b9a67-8f29-49f7-9c97-db77d0332c96,2026-08-10 10:37:36,,normal,60-69,เชียงใหม่,สันทราย,หนองหาร,Android,Line,358x791,true,true,108
+7d22fb32-0abb-4417-b0d3-5c5ee67c5954,2026-08-10 10:37:47,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x800,true,false,233
+bb3bf393-7f17-450b-bafc-1531caff390b,2026-08-10 10:37:48,,normal,70-79,เชียงใหม่,สันทราย,หนองหาร,Android,Line,384x832,true,true,119
+de9abb8e-e0ba-45ad-b5aa-d4a6fe956c71,2026-08-10 10:38:18,,normal,70-79,เชียงใหม่,สันทราย,หนองหาร,Android,Line,385x854,true,true,166
+7cf4ca4a-b192-4c9e-a25f-95416c8a95e9,2026-08-10 10:38:42,,normal,70-79,เชียงใหม่,สันทราย,หนองหาร,Android,Line,360x802,true,true,164
+2b2a3111-a239-40ca-812d-28ecaba0d683,2026-08-10 10:38:45,,normal,60-69,เชียงใหม่,สันทราย,สันทรายหลวง,Android,Line,393x876,true,true,176
+1f6a63b4-f7c3-4266-8c13-1fcaf296f404,2026-08-10 10:39:00,,normal,70-79,เชียงใหม่,สันทราย,หนองหาร,Android,Line,412x869,true,true,36
+47563741-bb0e-4361-ad64-b6b118c1e49c,2026-08-10 10:41:53,,normal,70-79,เชียงใหม่,สันทราย,หนองหาร,Android,Line,328x728,true,true,40
+7dc779d0-d23c-4e0a-9e60-ed13199cc10e,2026-08-10 10:41:57,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Edge,1536x864,true,false,30
+ecc63254-c2fa-4e07-8776-1e9f1838f7c3,2026-08-10 10:41:57,,normal,50-59,เชียงใหม่,สันทราย,หนองหาร,Windows,Edge,1354x762,true,true,27
+bf9abe37-d889-49b0-82d9-102e972c467c,2026-08-10 10:50:03,,normal,,,,,,,,true,false,3
+4860c93d-64d9-410f-8fe4-0e0f5af617ad,2026-08-10 11:05:15,,normal,,,,,,,,true,false,1
+b41148d3-c40f-400b-832c-0eae1c5942ac,2026-08-10 11:08:05,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Chrome,1920x1080,true,false,13
+4a545e90-08a8-42dc-891b-90fbb75a3091,2026-08-10 14:16:59,,normal,,,,,,,,false,false,3
+b326d758-c795-476d-ba28-c95c9c71ef6f,2026-08-10 14:18:39,,normal,,,,,,,,false,false,1
+ba72c4a1-87b1-4de3-937c-1de33f1ddc3d,2026-08-10 14:25:49,,normal,,,,,,,,false,false,1
+1133af92-0a7b-46cc-abf4-18966acacfa6,2026-08-10 14:37:49,,normal,,,,,,,,false,false,2
+052af60d-cee6-4a20-a5ba-4df4f0900996,2026-08-10 14:56:06,,normal,60-69,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Chrome,1920x1080,false,false,32
+bd5ad6ef-8624-4e05-b5ab-1645aa08e288,2026-08-10 15:01:59,,normal,,,,,,,,false,false,22
+d0238f34-d939-445d-b806-9ac2b8a83d29,2026-08-10 15:17:11,,normal,,,,,,,,false,false,4
+cc344beb-5883-4700-829f-44240830c058,2026-08-10 15:48:23,,normal,,,,,,,,false,false,1
+f07b2e8f-0c76-49d1-8ffd-9a392390a5df,2026-08-10 15:57:20,,normal,,,,,,,,false,false,5
+3f15ead4-285c-43b7-a500-4d71034695a7,2026-08-10 16:06:47,,normal,,,,,,,,false,false,3
+54e26fe1-68e2-4ed5-8dd8-1d8c63517459,2026-08-10 21:01:52,,normal,,,,,,,,false,false,1

@@ -1,0 +1,60 @@
+﻿session_id,started_at_thai,cohort_code,app_mode,age_range,province,district,sub_district,os,browser,screen,in_activity_window,is_participant,events_that_day
+f07b2e8f-0c76-49d1-8ffd-9a392390a5df,2026-08-10 15:57:20,,normal,,,,,,,,false,false,2
+baec9ac2-9fe3-476c-8279-7d7521fe7e20,2026-08-13 09:40:28,,normal,70-79,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,,,,false,false,1
+4cb3598f-d339-427d-8611-02ec30604715,2026-08-14 14:10:46,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,iOS,Mobile Safari,390x844,false,false,2
+496495e7-0067-4fe5-aac6-0b39b36d1bb7,2026-08-14 14:12:32,,normal,,,,,,,,false,false,1
+99eac120-afcc-4552-8531-80ef46126547,2026-08-14 14:34:27,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Chrome,1920x1080,false,false,5
+9b8b8ab6-0345-44d2-8dc8-8c15f1bbc56c,2026-08-17 10:48:14,,normal,,,,,,,,false,false,2
+a203a422-7fe0-4212-a1a3-7240a0e37c0d,2026-08-17 14:27:17,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Edge,1536x864,false,false,13
+dc768681-c26f-478b-b276-76dc5685ad24,2026-08-18 11:01:55,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,,,,false,false,1
+83f0740d-d057-44f9-bace-5c1ac66156c2,2026-08-18 15:51:58,,normal,,,,,,,,false,false,1
+e3a5d079-ec00-4dd2-9279-a764c687211c,2026-08-18 15:56:44,,normal,,,,,,,,false,false,5
+7f6bd205-2e25-4c29-82f5-b6cb621369b3,2026-08-19 13:53:04,,normal,,,,,,,,false,false,2
+0512faad-9a3f-43a7-8609-dd7179ae8044,2026-08-19 13:53:22,,normal,60-69,แพร่,ลอง,ปากกาง,Android,Line,393x870,false,false,4
+61bd06c0-0f41-4de9-a670-b6f3618f63c3,2026-08-19 13:53:48,,normal,50-59,แพร่,หนองม่วงไข่,น้ำรัด,Android,Line,385x860,false,false,1
+e2ddbcd9-9850-4051-b257-fd5aefacdc14,2026-08-19 13:54:22,,normal,50-59,แพร่,หนองม่วงไข่,ตำหนักธรรม,iOS,Line,375x667,false,false,3
+747e2ca4-a2bb-491d-84ea-a4d0aea68eb6,2026-08-20 06:14:39,,normal,,,,,,,,false,false,3
+3cfcb15a-9aa7-42c5-9783-484140ecb0bf,2026-08-20 08:58:36,,normal,,,,,,,,false,false,1
+97440e52-f5f0-4088-b4f7-fbe8d508b4ef,2026-08-20 09:03:16,,normal,,,,,,,,false,false,2
+a4872770-6035-4778-af6a-46e200d61949,2026-08-20 09:06:24,,normal,,,,,,,,false,false,1
+4f73b07a-054e-4061-a0a2-0744e2eaac82,2026-08-20 09:31:29,,normal,,,,,,,,true,false,2
+49872174-2b0f-4a3a-a518-b2ab41dcccd9,2026-08-20 09:42:55,,normal,,,,,,,,true,false,1
+02392d73-e5fa-4ae8-9690-a9433f5c7506,2026-08-20 09:45:07,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,320x717,true,true,194
+94037830-2afe-4fc4-8b79-dcbebea3037b,2026-08-20 09:45:13,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Chrome,1920x1080,true,false,329
+cafc7473-baa7-4aef-9408-2109118459f6,2026-08-20 09:49:22,,normal,,,,,,,,true,false,1
+cb53879b-6bc4-413f-ae45-68e8fe15f9b8,2026-08-20 10:00:28,,normal,,,,,,,,true,false,1
+2ae88f88-cb30-486a-8b9c-bc691fd4ae0e,2026-08-20 10:02:09,,normal,,,,,,,,true,false,1
+f315ec35-759e-45c9-b041-d6ffa136d1a7,2026-08-20 10:02:19,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,384x854,true,true,31
+01dcc1c8-13e6-4989-88e4-01e4b511922e,2026-08-20 10:05:27,,normal,70-79,แพร่,ลอง,ห้วยอ้อ,Android,Line,360x806,true,true,7
+7492cd68-eba3-47a1-bac2-054c6f07812f,2026-08-20 10:06:01,,normal,,,,,,,,true,false,1
+ab3f8177-0538-40ac-853b-50066085ce93,2026-08-20 10:13:22,,normal,,,,,,,,true,false,1
+c3ffb74d-7815-4441-bdcc-00927162c7ee,2026-08-20 10:14:29,,normal,other,แพร่,หนองม่วงไข่,ตำหนักธรรม,Windows,Edge,1536x864,true,true,149
+08090d42-355f-4d70-a2c6-c60faecca4bd,2026-08-20 10:20:54,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,384x832,true,true,13
+97a1c78c-0337-4931-b328-d3e3140b621f,2026-08-20 10:24:56,,normal,,,,,,,,true,false,1
+73b5022e-42ac-48ac-9a3b-eb1e30879cb6,2026-08-20 10:26:10,,normal,,,,,,,,true,false,1
+d5cf3d68-2b71-4e20-8c0e-0ce7fb77a713,2026-08-20 10:32:23,,normal,,,,,,,,true,false,1
+ffd7e534-8c96-4c2b-a0cf-f740490d3f63,2026-08-20 10:37:03,,normal,,,,,,,,true,false,1
+a5a95ada-1880-4313-ac44-28daf7945f86,2026-08-20 10:37:15,,normal,other,เชียงใหม่,สารภี,ยางเนิ้ง,Windows,Edge,1920x1080,true,false,163
+3ce5df3a-7a34-4f1e-9daa-20c61cec131b,2026-08-20 10:37:28,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Chrome,1920x1080,true,false,144
+0abf0f3a-582f-4e9f-b005-54fc9e638b16,2026-08-20 10:38:24,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,360x800,true,true,1
+99fc9e3f-3c41-43e0-8549-cd1dd0a1e828,2026-08-20 10:39:35,,normal,,,,,,,,true,false,70
+d299432c-886c-4eb1-82fa-1f4c624893f1,2026-08-20 10:41:46,,normal,60-69,แพร่,ลอง,ปากกาง,Android,Line,360x800,true,true,10
+42f70f92-aad8-4094-aa4d-d3b05dd8f813,2026-08-20 10:46:26,,normal,60-69,แพร่,ลอง,ปากกาง,Android,Line,385x854,true,true,12
+62bd6742-8fbe-402d-86d5-a6c8bdf9ed20,2026-08-20 10:49:59,,normal,,,,,,,,true,false,1
+60786123-04ea-42f4-b1df-93f84a20b2c8,2026-08-20 11:06:03,,normal,,,,,,,,true,false,1
+d3ff48da-7f09-443e-90ea-6feaa5c574ad,2026-08-20 11:10:14,,normal,70-79,แพร่,ลอง,ปากกาง,iOS,Line,428x926,true,true,10
+cf89aa2b-1535-4af7-a720-29f31867cb0e,2026-08-20 11:18:45,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,360x800,true,false,3
+f1e9c041-98b8-4d56-8220-2af6167a6b27,2026-08-20 11:26:55,,normal,60-69,แพร่,หนองม่วงไข่,แม่คำมี,Android,Line,601x1007,true,true,147
+544bc239-a85a-4dce-9ca8-c3eba6c5af75,2026-08-20 11:44:23,,normal,,,,,,,,true,false,3
+88efe759-e964-49c3-9bac-d908b00bbc7f,2026-08-20 13:37:46,,normal,,,,,,,,false,false,1
+2e00b6b1-bfb7-43d1-9631-bffa9c775dad,2026-08-20 15:18:28,,normal,50-59,เชียงใหม่,ฝาง,แม่คะ,Android,Line,320x715,false,false,6
+fa8abcc8-5dc0-4aab-a194-74cdf4f66e83,2026-08-20 15:18:59,,normal,,,,,,,,false,false,2
+ba244c02-27a7-4dfd-8a40-6c348d30e20b,2026-08-20 16:26:15,,normal,,,,,,,,false,false,3
+6c7a4179-824e-4d99-9b62-3626803dff51,2026-08-20 16:34:38,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,360x800,false,false,27
+f798f906-71c2-4c79-a04d-5172d6d9fc6d,2026-08-20 16:37:58,,normal,,,,,,,,false,false,3
+8d9cf3f8-9e70-4207-8ec8-b9f4ab6c8fa8,2026-08-20 16:38:05,,normal,,,,,,,,false,false,1
+a62f1dd4-c16d-4bf3-9401-999823fd16fa,2026-08-20 18:15:37,,normal,,,,,,,,false,false,3
+719a6755-f273-4bf8-9f9a-b518807b3dbb,2026-08-20 19:36:26,,normal,60-69,เชียงใหม่,เมืองเชียงใหม่,หายยา,Windows,Chrome,1366x768,false,false,2
+f53c4067-b36b-46bc-85b8-648ebb4aac1e,2026-08-20 19:56:10,,normal,,,,,,,,false,false,1
+fdb90baa-50c4-4f21-b459-58c98f64604a,2026-08-20 20:10:45,,normal,other,เชียงใหม่,ฝาง,แม่งอน,Android,Line,320x712,false,false,46
+1fff35c1-51d1-44b9-9cbb-7ddc683e24c1,2026-08-20 21:08:06,,normal,60-69,เชียงใหม่,ฝาง,แม่คะ,Android,Line,360x800,false,false,17

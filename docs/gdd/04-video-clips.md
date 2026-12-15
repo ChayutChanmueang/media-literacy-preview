@@ -10,9 +10,9 @@
 
 | lessonId | บทที่ | หัวข้อ (Topic) | ชื่อคลิป | YouTube Video ID | ลิงก์ YouTube | เกมที่รองรับ |
 |----------|-------|----------------|----------|-------------------|----------------|--------------|
-| `topic-1` | บทที่ 1 | Topic 1: General Media and Information Literacy (MIL) | วิธีสังเกตข่าวปลอมและโพสต์ลวงโลก | `GYZJsM7sOKU` | https://www.youtube.com/watch?v=GYZJsM7sOKU | [G1 จริงหรือมั่ว?](./01-mechanics.md#g1--จริงหรือมั่ว-fact-check-quiz-must--topic-1-mil), [G5 แชร์ดีไหม?](./01-mechanics.md#g5--แชร์ดีไหม-privacy-game-nice--topic-1-online-safety) |
-| `topic-2` | บทที่ 2 | Topic 2: Recognizing and Handling Scams | จับพิรุธสัญญาณมิจฉาชีพทาง SMS และ LINE | `olFI-ddmedk` | https://www.youtube.com/shorts/olFI-ddmedk | [G2 จับสัญญาณมิจ](./01-mechanics.md#g2--จับสัญญาณมิจ-spot-the-scam-must--topic-2-scams), [G4](./01-mechanics.md#g4--หยุด-คิด-ถาม-ทำ-scenario-game-should--ชุดที่-2-ทัศนคติ) |
-| `topic-3` | บทที่ 3 | Topic 3: Artificial Intelligence and New Technologies | เท่าทันภัยภาพและเสียงสังเคราะห์จาก AI | `ZXQeMwJcWFg` | https://www.youtube.com/shorts/ZXQeMwJcWFg | [G3 AI หรือ คน?](./01-mechanics.md#g3--ai-หรือ-คน-ai-or-not-must--topic-3-ai) |
+| `topic-1` | บทที่ 1 | Topic 1: General Media and Information Literacy (MIL) | วิธีสังเกตข่าวปลอมและโพสต์ลวงโลก | `GYZJsM7sOKU` | https://www.youtube.com/watch?v=GYZJsM7sOKU | [G1 จริงหรือมั่ว?](./01-mechanics.md#g1), [G4 แชร์ดีไหม?](./01-mechanics.md#g4) |
+| `topic-2` | บทที่ 2 | Topic 2: Recognizing and Handling Scams | จับพิรุธสัญญาณมิจฉาชีพทาง SMS และ LINE | `olFI-ddmedk` | https://www.youtube.com/shorts/olFI-ddmedk | [G2 จับสัญญาณมิจ](./01-mechanics.md#g2), [G5](./01-mechanics.md#g5) |
+| `topic-3` | บทที่ 3 | Topic 3: Artificial Intelligence and New Technologies | เท่าทันภัยภาพและเสียงสังเคราะห์จาก AI | `ZXQeMwJcWFg` | https://www.youtube.com/shorts/ZXQeMwJcWFg | [G3 เอไอ หรือ ของจริง](./01-mechanics.md#g3) |
 
 ## ชุดที่ 2 — เชิงทัศนคติ ("หยุด คิด ถาม ทำ")
 

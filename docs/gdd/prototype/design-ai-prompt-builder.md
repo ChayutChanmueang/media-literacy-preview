@@ -1,6 +1,7 @@
 # Detailed Design Document (Prototype): ขอ AI ให้ถูกคำ (Ask the AI the Right Way — AI Prompt Builder)
 
-**สถานะ:** 🧪 Prototype / Concept Draft (ยังไม่เข้าคิว Sprint อย่างเป็นทางการ — เอกสารนี้อยู่นอก pipeline เกม G1–G14 ปัจจุบัน)
+**สถานะ:** 🧪 Prototype / Concept Draft (ยังไม่เข้าคิว Sprint อย่างเป็นทางการ — เอกสารนี้อยู่นอก pipeline เกม G1–G14 ปัจจุบัน)  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** 🔨 สร้างแล้วสองรุ่น — `GP1PromptBuilder.tsx` และ `GP2PromptBuilder.tsx` (เนื้อหา/เฉลยเดียวกับ GP1 แต่ลาก/แตะคำที่ใช่ลงกล่องวางคำเดียว ทำซ้ำ 4 รอบ) เนื้อหาที่ `src/data/gp1-prompt-items.json` — เล่นได้ใน Dev Game Hub (`/dev/games`) เท่านั้น  
 **หมวดหมู่:** รูปแบบที่ 1 — เกมตอบคำถาม/ลงมือทำ (Content-Focused, กลไก Drag & Drop เติมคำในช่องว่าง)
 **Topic ที่รองรับ:** Topic 3 — AI (คู่กับ [G3 — AI หรือ คน?](../01-mechanics.md) แต่กลับด้าน: G3 สอน "จับสังเกต AI" ส่วนเกมนี้สอน "ใช้ AI ให้เป็นและปลอดภัย")
 **ความสำคัญ:** ยังไม่กำหนด — รอทีมจัดลำดับ (ดู [Open Questions](#9-open-questions-คำถามเปิดรอทีมตัดสินใจ) ข้อ 1)
@@ -35,9 +36,9 @@
 
 ## 2. Core Gameplay Loop (วงลูปหลักการเล่น)
 
-![AI Prompt Builder · Core gameplay loop](./../diagrams/ai-prompt-builder-core-loop.png)
+![AI Prompt Builder · Core gameplay loop](../diagrams/ai-prompt-builder-core-loop.png)
 
-📊 แก้ไขใน draw.io: [ai-prompt-builder-core-loop.drawio](./../diagrams/ai-prompt-builder-core-loop.drawio) · [PNG](./../diagrams/ai-prompt-builder-core-loop.png)
+📊 แก้ไขใน draw.io: [ai-prompt-builder-core-loop.drawio](../diagrams/ai-prompt-builder-core-loop.drawio) · [PNG](../diagrams/ai-prompt-builder-core-loop.png)
 
 ---
 

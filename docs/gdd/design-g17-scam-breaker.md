@@ -1,6 +1,7 @@
 # G17 — โล่กันโกง (Scam Breaker)
 
-> สถานะ: 🔍 In QA — เปิดในโหมดอิสระ หมวด "เกมเพื่อการเรียนรู้" (lesson id `g17`) + Dev Game Hub (`/dev/games`) — ไม่อยู่ในโหมดเนื้อเรื่อง/โหมดวิจัย (เดิมคือ prototype GP6)
+> สถานะ: 🔍 In QA — เปิดใน **สายเนื้อเรื่อง "รู้ทันภัยหลอกลวงออนไลน์"** (หลังละครสั้น EP.6 ก่อน G19 ใน `SCAM_FLOW_STEPS`), โหมดอิสระ หมวด "เกมเพื่อการเรียนรู้" (lesson id `g17`) และ Dev Game Hub (`/dev/games`) — ไม่อยู่ในโหมดวิจัย (เดิมคือ prototype GP6)
+> จบเกมแล้วขึ้น popup คะแนน `LearningScorePopup` ทับเกม (ดาวที่บันทึกเป็น 3 ดวงเสมอตาม `TEMP_AWARDED_STARS` — ตั้งใจ เพื่อให้กำลังใจ) · อัปเดตล่าสุด: 2026-12-09
 > โค้ด: `src/components/G17ScamBreaker.tsx` | ผังด่าน: `src/data/g17-levels.json` | ภาพ: `public/assets/g17/level/01–10.jpg` (เฉลยอยู่ใน `pictures` ของ JSON เดียวกัน)
 > ต้นแบบ: ไฟล์ HTML `ballbounce.html` ของทีม (เกมเด้งลูกทำลายบล็อกแบบ Breakout)
 

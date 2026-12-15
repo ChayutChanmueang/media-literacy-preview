@@ -1,9 +1,10 @@
 {
   "name": "media-literacy",
   "private": true,
-  "version": "0.31.2",
+  "version": "0.32.5",
   "type": "module",
   "scripts": {
+    "deploy:camt": "node scripts/deploy/camt-direct-deploy.cjs --no-proxy",
     "dev": "node -e \"console.log('\\x1b[36m  - Dev Game Hub: http://localhost:3000/dev/games\\x1b[0m\\n')\" && next dev",
     "build": "next build --webpack",
     "start": "next start",

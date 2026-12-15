@@ -1,0 +1,464 @@
+{
+    "minGroup": 5,
+    "pre": {
+        "sessions": 103,
+        "meanPerItem": 4.42,
+        "sd": 0.627,
+        "allFive": 25,
+        "straightLine": 30
+    },
+    "post": {
+        "sessions": 85,
+        "meanPerItem": 4.805,
+        "sd": 0.337,
+        "allFive": 51,
+        "straightLine": 57
+    },
+    "both": 85,
+    "preOnly": 18,
+    "postOnly": 0,
+    "commonItems": [
+        "sa2-01",
+        "sa2-02",
+        "sa2-03",
+        "sa2-04",
+        "sa2-05",
+        "sa2-06",
+        "sa2-07",
+        "sa2-08",
+        "sa2-09",
+        "sa2-10",
+        "sa2-11",
+        "sa2-12",
+        "sa2-13"
+    ],
+    "paired": {
+        "n": 85,
+        "preMean": 4.499,
+        "postMean": 4.805,
+        "delta": 0.306,
+        "up": 54,
+        "same": 30,
+        "down": 1
+    },
+    "items": [
+        {
+            "itemId": "sa2-01",
+            "text": "เมื่อมีคนส่งลิงก์มาหรือขอข้อมูลส่วนตัว ฉันจะตรวจสอบก่อนว่าใครเป็นคนส่งมาทุกครั้ง",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.427,
+                "sd": 1.16,
+                "share4to5": 0.874
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.835,
+                "sd": 0.459,
+                "share4to5": 0.988
+            },
+            "pairedDelta": 0.388
+        },
+        {
+            "itemId": "sa2-02",
+            "text": "เมื่อเห็นข่าวหรือคลิปที่ทำให้รู้สึกโกรธ กลัว หรือตื่นเต้นมาก ฉันจะหยุดคิดก่อนว่าอาจถูกสร้างขึ้นมาเพื่อหลอกให้เชื่อ",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.417,
+                "sd": 0.858,
+                "share4to5": 0.864
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.859,
+                "sd": 0.35,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.365
+        },
+        {
+            "itemId": "sa2-03",
+            "text": "ฉันรู้ว่ามิจฉาชีพมักแอบอ้างเป็นหน่วยงานที่น่าเชื่อถือ เช่น ธนาคาร ตำรวจ โรงพยาบาล หรือ บริษัทมือถือ",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.495,
+                "sd": 0.906,
+                "share4to5": 0.903
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.824,
+                "sd": 0.492,
+                "share4to5": 0.976
+            },
+            "pairedDelta": 0.235
+        },
+        {
+            "itemId": "sa2-04",
+            "text": "ฉันไม่ส่งต่อข้อมูลในกลุ่มไลน์ ถ้ายังไม่แน่ใจว่าเป็นความจริง",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.563,
+                "sd": 0.788,
+                "share4to5": 0.932
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.871,
+                "sd": 0.338,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.247
+        },
+        {
+            "itemId": "sa2-05",
+            "text": "ฉันรู้ว่าข้อมูลสุขภาพที่แชร์กันในไลน์ อาจไม่ถูกต้องและไม่ควรเชื่อทันที",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.359,
+                "sd": 0.862,
+                "share4to5": 0.893
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.835,
+                "sd": 0.373,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.388
+        },
+        {
+            "itemId": "sa2-06",
+            "text": "ฉันมั่นใจว่าตัวเองจะไม่ถูกหลอกจากมิจฉาชีพ ทางข้อความ โทรศัพท์ หรือออนไลน์",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.049,
+                "sd": 0.879,
+                "share4to5": 0.68
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.624,
+                "sd": 0.707,
+                "share4to5": 0.929
+            },
+            "pairedDelta": 0.518
+        },
+        {
+            "itemId": "sa2-07",
+            "text": "ฉันมั่นใจว่าจะไม่โอนเงินหรือบอกรหัสข้อมูลส่วนตัวใด ๆ แม้ผู้โทรจะฟังดูน่าเชื่อหรืออ้างว่าเร่งด่วน",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.583,
+                "sd": 0.707,
+                "share4to5": 0.942
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.871,
+                "sd": 0.338,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.2
+        },
+        {
+            "itemId": "sa2-08",
+            "text": "ฉันมั่นใจว่าถึงแม้ภาพหรือวิดีโอจะดูสมจริงมาก ก็อาจถูกสร้างจาก เอไอ ได้",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.583,
+                "sd": 0.774,
+                "share4to5": 0.913
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.824,
+                "sd": 0.383,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.141
+        },
+        {
+            "itemId": "sa2-09",
+            "text": "ฉันรู้ว่า เอไอ สามารถสร้างเสียงของคนที่เราคุ้นเคยได้ เช่น เสียงลูกหลานหรือหมอ",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.66,
+                "sd": 0.57,
+                "share4to5": 0.971
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.871,
+                "sd": 0.338,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.141
+        },
+        {
+            "itemId": "sa2-10",
+            "text": "ถ้าฉันไม่แน่ใจว่าสิ่งที่เห็นออนไลน์เป็นการหลอกลวงหรือของปลอม ฉันจะถามคนที่ไว้ใจได้ก่อน",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.466,
+                "sd": 0.752,
+                "share4to5": 0.913
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.871,
+                "sd": 0.338,
+                "share4to5": 1
+            },
+            "pairedDelta": 0.294
+        },
+        {
+            "itemId": "sa2-11",
+            "text": "ฉันมั่นใจว่าสามารถสังเกตได้ว่าภาพ วิดีโอ หรือข้อความนั้นถูกสร้างโดย เอไอ หรือไม่",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.097,
+                "sd": 0.902,
+                "share4to5": 0.757
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.671,
+                "sd": 0.543,
+                "share4to5": 0.965
+            },
+            "pairedDelta": 0.482
+        },
+        {
+            "itemId": "sa2-12",
+            "text": "เมื่อเห็นวิดีโอหรือได้ยินเสียงที่อ้างว่าเป็นคนดังหรือผู้เชี่ยวชาญ ฉันจะไม่เชื่อทันทีโดยไม่ตรวจสอบก่อน",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.32,
+                "sd": 0.962,
+                "share4to5": 0.874
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.741,
+                "sd": 0.601,
+                "share4to5": 0.976
+            },
+            "pairedDelta": 0.341
+        },
+        {
+            "itemId": "sa2-13",
+            "text": "ถ้าฉันพบว่ามีข้อมูลปลอมหรือกลโกงในกลุ่มไลน์ ฉันจะบอกผู้ดูแลกลุ่มหรือคนในชุมชนให้รู้ด้วย",
+            "postOnly": false,
+            "pre": {
+                "n": 103,
+                "mean": 4.447,
+                "sd": 0.789,
+                "share4to5": 0.922
+            },
+            "post": {
+                "n": 85,
+                "mean": 4.765,
+                "sd": 0.57,
+                "share4to5": 0.988
+            },
+            "pairedDelta": 0.235
+        },
+        {
+            "itemId": "sa2-14",
+            "text": "ละครสั้นช่วยให้ฉันเข้าใจวิธีสังเกตกลโกงออนไลน์ ข่าวปลอม และสื่อที่สร้างด้วย เอไอ",
+            "postOnly": true,
+            "pre": null,
+            "post": {
+                "n": 85,
+                "mean": 4.776,
+                "sd": 0.419,
+                "share4to5": 1
+            },
+            "pairedDelta": null
+        },
+        {
+            "itemId": "sa2-15",
+            "text": "บทเรียนในเว็บแอปพลิเคชันช่วยเพิ่มความรู้เกี่ยวกับการป้องกันตนเองจากมิจฉาชีพ ข่าวปลอม และสื่อที่สร้างด้วย เอไอ",
+            "postOnly": true,
+            "pre": null,
+            "post": {
+                "n": 85,
+                "mean": 4.8,
+                "sd": 0.431,
+                "share4to5": 0.988
+            },
+            "pairedDelta": null
+        },
+        {
+            "itemId": "sa2-16",
+            "text": "กิจกรรมการพูดคุยแลกเปลี่ยนทำให้ฉันตระหนักถึงความสำคัญของการตรวจสอบข้อมูลก่อนเชื่อหรือส่งต่อข้อมูลมากขึ้น",
+            "postOnly": true,
+            "pre": null,
+            "post": {
+                "n": 85,
+                "mean": 4.835,
+                "sd": 0.373,
+                "share4to5": 1
+            },
+            "pairedDelta": null
+        },
+        {
+            "itemId": "sa2-17",
+            "text": "ฉันคิดว่าแอปพลิเคชันนี้ใช้งานง่าย",
+            "postOnly": true,
+            "pre": null,
+            "post": {
+                "n": 85,
+                "mean": 4.812,
+                "sd": 0.393,
+                "share4to5": 1
+            },
+            "pairedDelta": null
+        }
+    ],
+    "byAge": [
+        {
+            "group": "under-50",
+            "preN": 49,
+            "postN": 41,
+            "pairN": 41,
+            "preMean": 4.595,
+            "postMean": 4.897,
+            "pairedDelta": 0.27
+        },
+        {
+            "group": "50-59",
+            "preN": 36,
+            "postN": 32,
+            "pairN": 32,
+            "preMean": 4.4,
+            "postMean": 4.714,
+            "pairedDelta": 0.327
+        },
+        {
+            "group": "60-69",
+            "preN": 15,
+            "postN": 10,
+            "pairN": 10,
+            "preMean": 4.108,
+            "postMean": 4.7,
+            "pairedDelta": 0.131
+        },
+        {
+            "group": "70-79",
+            "preN": 2,
+            "postN": 1,
+            "pairN": 1,
+            "preMean": null,
+            "postMean": null,
+            "pairedDelta": null
+        },
+        {
+            "group": "80+",
+            "preN": 1,
+            "postN": 1,
+            "pairN": 1,
+            "preMean": null,
+            "postMean": null,
+            "pairedDelta": null
+        }
+    ],
+    "byProvince": [
+        {
+            "group": "ลำพูน",
+            "preN": 103,
+            "postN": 85,
+            "pairN": 85,
+            "preMean": 4.42,
+            "postMean": 4.805,
+            "pairedDelta": 0.306
+        }
+    ],
+    "byDistrict": [
+        {
+            "group": "ลำพูน · บ้านโฮ่ง",
+            "preN": 25,
+            "postN": 25,
+            "pairN": 25,
+            "preMean": 4.302,
+            "postMean": 4.717,
+            "pairedDelta": 0.415
+        },
+        {
+            "group": "ลำพูน · ป่าซาง",
+            "preN": 20,
+            "postN": 17,
+            "pairN": 17,
+            "preMean": 4.727,
+            "postMean": 4.937,
+            "pairedDelta": 0.181
+        },
+        {
+            "group": "ลำพูน · เวียงหนองล่อง",
+            "preN": 14,
+            "postN": 8,
+            "pairN": 8,
+            "preMean": 3.83,
+            "postMean": 4.51,
+            "pairedDelta": 0.24
+        },
+        {
+            "group": "ลำพูน · เมืองลำพูน",
+            "preN": 13,
+            "postN": 8,
+            "pairN": 8,
+            "preMean": 4.432,
+            "postMean": 4.654,
+            "pairedDelta": 0.115
+        },
+        {
+            "group": "ลำพูน · ลี้",
+            "preN": 10,
+            "postN": 8,
+            "pairN": 8,
+            "preMean": 4.7,
+            "postMean": 5,
+            "pairedDelta": 0.298
+        },
+        {
+            "group": "ลำพูน · บ้านธิ",
+            "preN": 10,
+            "postN": 8,
+            "pairN": 8,
+            "preMean": 4.6,
+            "postMean": 4.885,
+            "pairedDelta": 0.269
+        },
+        {
+            "group": "ลำพูน · ทุ่งหัวช้าง",
+            "preN": 7,
+            "postN": 7,
+            "pairN": 7,
+            "preMean": 4.582,
+            "postMean": 4.934,
+            "pairedDelta": 0.352
+        },
+        {
+            "group": "ลำพูน · แม่ทา",
+            "preN": 4,
+            "postN": 4,
+            "pairN": 4,
+            "preMean": null,
+            "postMean": null,
+            "pairedDelta": null
+        }
+    ]
+}

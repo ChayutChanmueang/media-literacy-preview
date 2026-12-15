@@ -1,6 +1,7 @@
 # Detailed Design Document: G9 — ลิงก์จี้หรือลิงก์จริง (Real or Fake Link)
 
-**สถานะ:** 🏗️ Draft / Proposal (รอทีมจัดลำดับความสำคัญและกำหนด Sprint)
+**สถานะ:** 🏗️ Draft / Proposal (รอทีมจัดลำดับความสำคัญและกำหนด Sprint)  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** 🔨 สร้างแล้วเป็น prototype (`src/components/G9LinkInspector.tsx`) เล่นได้ใน Dev Game Hub (`/dev/games`) เท่านั้น — ไม่อยู่ในโหมดใด  
 **หมวดหมู่:** รูปแบบที่ 2 — เกมจำลองสถานการณ์ (Simulation Game) จำลอง Social Feed/Comment
 **ความสำคัญ:** เสนอเป็น Should — Topic 2: Scams (Phishing / Malicious Links)
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)

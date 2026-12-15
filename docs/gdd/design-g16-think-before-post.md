@@ -1,6 +1,7 @@
 # G16 — คิดก่อนโพสต์ (Think Before You Post)
 
-> สถานะ: 🔍 In QA — เปิดในโหมดอิสระ หมวด "เกมเพื่อการเรียนรู้" (lesson id `g16`) + Dev Game Hub (`/dev/games`) — ไม่อยู่ในโหมดเนื้อเรื่อง/โหมดวิจัย (เดิมคือ prototype GP4)
+> สถานะ: 🔍 In QA — เปิดใน **โหมดวิจัย** (เกมแรกของหัวข้อ "รู้ทันสื่อ รู้ทันเอไอ" ใน `RESEARCH_FLOW_STEPS`), **สายเนื้อเรื่อง "รู้ทันภัยหลอกลวงออนไลน์"** (หลังละครสั้น EP.1 ใน `SCAM_FLOW_STEPS`), โหมดอิสระ หมวด "เกมเพื่อการเรียนรู้" (lesson id `g16`) และ Dev Game Hub (`/dev/games`) — ลำดับสายอยู่ที่ `src/lib/flow.ts` (เดิมคือ prototype GP4)
+> จบเกมแล้วขึ้น popup คะแนน `LearningScorePopup` ทับเกม (ดาวที่บันทึกเป็น 3 ดวงเสมอตาม `TEMP_AWARDED_STARS` — ตั้งใจ เพื่อให้กำลังใจ) · อัปเดตล่าสุด: 2026-12-09
 > โค้ด: `src/components/G16ThinkBeforePost.tsx` | เนื้อหา: `src/data/g16-post-items.json`
 
 ## เป้าหมาย

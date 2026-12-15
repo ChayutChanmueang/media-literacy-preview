@@ -1,6 +1,6 @@
-# 🐳 คู่มือ Package ขึ้น Docker Hub + Deploy ผ่าน Portainer (CAMT)
+# 🐳 คู่มือ Build Docker image + Deploy ผ่าน Portainer (CAMT)
 
-**สถานะ:** 🔍 เตรียมไฟล์/ขั้นตอนไว้ล่วงหน้า — **ยังไม่ต้องรันจริงจนกว่าจะได้รับอนุมัติคำขอเครื่องแม่ข่าย** (ดู [README.md](./README.md) และ [request-form-guide.md](./request-form-guide.md))
+**สถานะ:** ใช้งานจริง · deploy โดยคนจากเครื่องด้วย [local pipeline](#deploy-จากเครื่องตัวเองเข้า-camt-local-pipeline) เท่านั้น · GitLab CI [build image ให้](#image-จาก-gitlab-ci) แต่ไม่ deploy · ไม่ใช้ Docker Hub (ตั้งแต่ 2026-12-10)
 
 ไฟล์ที่เกี่ยวข้องอยู่ใต้โฟลเดอร์ [`docker/`](../../../docker/) ที่ root ของ repo:
 
@@ -19,7 +19,7 @@
 
 - โปรเจกต์เปลี่ยนมาใช้ **Node.js Express backend** (`server.js`) ในการเสิร์ฟไฟล์และรัน API ดังนั้นความต้องการหลักของรันไทม์คือต้องเชื่อมต่อกับ **PostgreSQL Database** เพื่อเก็บข้อมูล Log ต่างๆ
 - ในไฟล์ `docker-compose.portainer.yml` ได้ทำการผนวกคอนเทนเนอร์ฐานข้อมูล `db` (Postgres 15) เข้ามาอยู่ใน Stack เดียวกัน ทำให้ Portainer สามารถสปินอัปทั้งเว็บแอปพลิเคชันและฐานข้อมูลร่วมกันได้ทันที
-- คอนเทนเนอร์ฐานข้อมูลจะมีการ Mount ตัวสคริปต์ [supabase-schema.sql](../../../docs/supabase-schema.sql) ในโฟลเดอร์ `/docker-entrypoint-initdb.d/` ซึ่งช่วยสร้าง Schema และตารางเริ่มต้นให้เองโดยอัตโนมัติ (จะรองรับเฉพาะการ deploy แบบดึงข้อมูลผ่าน Git Repository บน Portainer เท่านั้น)
+- คอนเทนเนอร์ฐานข้อมูลจะมีการ Mount ตัวสคริปต์ [supabase-schema.sql](../../supabase-schema.sql) ในโฟลเดอร์ `/docker-entrypoint-initdb.d/` ซึ่งช่วยสร้าง Schema และตารางเริ่มต้นให้เองโดยอัตโนมัติ (จะรองรับเฉพาะการ deploy แบบดึงข้อมูลผ่าน Git Repository บน Portainer เท่านั้น)
 
 ---
 
@@ -44,16 +44,10 @@ docker run --rm -p 8080:8080 -e DATABASE_URL="postgresql://user:password@host.do
 
 ---
 
-## 3. Push ขึ้น Docker Hub แบบ public ชั่วคราว
+## 3. Registry
 
-```bash
-docker login
-docker push naplabstudio/media-literacy:latest
-```
-
-> ⚠️ **"Public ชั่วคราว" หมายถึง:** เปิด repo เป็น public ระหว่างที่ CAMT ยังดึง image ไป deploy ผ่าน Portainer ไม่ได้ (Portainer ต้อง pull จาก registry ที่เข้าถึงได้) เมื่อ deploy สำเร็จและยืนยันว่า pull ได้แล้ว **ให้กลับมาตั้ง repo เป็น private** ที่ Docker Hub (Repository → Settings → Make private) หรือประสานกับเจ้าหน้าที่ CAMT ว่ามีวิธี auth ดึง private image ได้หรือไม่ (Portainer รองรับ registry credential แยกอยู่แล้ว ไม่จำเป็นต้องเปิด public ถาวร)
->
-> หมายเหตุ: ค่า `VITE_SUPABASE_ANON_KEY` ที่ฝังใน bundle จะมองเห็นได้จาก browser DevTools อยู่แล้วไม่ว่า image จะ public หรือ private (เป็นธรรมชาติของ client-side SPA) — ที่ต้องปิด public คือป้องกันไม่ให้คนนอกเห็นโครงสร้าง image/Dockerfile/dependency version โดยไม่จำเป็น ไม่ใช่เพื่อซ่อนความลับ runtime
+GitLab Container Registry ของโปรเจกต์ (`registry.gitlab.com/camtcmu/naplab/group_ml/media-literacy`) เก็บ image ที่ CI build ติด tag = commit 7 ตัว — บัญชี `naplabstudio` บน Docker Hub ปิดแล้ว (2026-12-10) ชื่อ `naplabstudio/media-literacy:<version>` เป็นแค่ชื่อ image บนเซิร์ฟเวอร์ CAMT
+ตอน deploy สคริปต์สั่งให้ CAMT ดึง image จาก registry เองผ่าน Portainer API (ผ่าน VPN ไปแค่คำสั่งเล็ก ๆ) ถ้า CAMT ดึงไม่ได้ สคริปต์จะถอยไปดึงลงเครื่องคนสั่งแล้วอัปโหลดขึ้นแทน **ห้าม prune image ที่ stack ใช้อยู่ และห้ามกด Re-pull image** ใน Portainer
 
 ---
 
@@ -71,7 +65,7 @@ docker push naplabstudio/media-literacy:latest
 
    | Name | Value | Description |
    | --- | --- | --- |
-   | `DOCKERHUB_IMAGE` | `naplabstudio/media-literacy:latest` | ชื่ออิมเมจบน Docker Hub |
+   | `DOCKERHUB_IMAGE` | `naplabstudio/media-literacy:0.32.2` | ชื่อ image บนเซิร์ฟเวอร์ (สคริปต์ deploy เปลี่ยนค่านี้ให้) |
    | `HOST_PORT` | `10980` (หรือตามพอร์ตภายใน `109XX` ที่จัดสรร) | พอร์ตภายในเครื่องโฮสต์ (Internal Host Port) |
    | `DATABASE_URL` | `postgres://<user>:<รหัสผ่าน>@<host>:6543/postgres?pgbouncer=true` (ค่าจริงขอจากผู้ดูแลระบบ — **ห้ามเขียนค่าจริงลงเอกสาร**) | สคริปต์ผู้ดูแลเท่านั้น — โปรเซสเว็บไม่เปิดสายนี้แล้ว ([docs/software/13](../../software/13-supabase-api-instead-of-pooler.md)) |
    | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | URL ของ Supabase เครื่องนี้ / publishable หรือ anon key | ใช้ล็อกอินเจ้าหน้าที่และเรียก API — ต้องคู่กับ `SUPABASE_SERVICE_ROLE_KEY` ถึงจะเปิด `/admin` ([docs/software/12](../../software/12-data-export-page.md)) |
@@ -96,7 +90,7 @@ docker push naplabstudio/media-literacy:latest
 # ดู volume ที่ Portainer/Docker สร้างให้ (ชื่อจะมี prefix ชื่อ stack นำหน้า เช่น media-literacy_postgres_data)
 docker volume ls | grep postgres_data
 
-# ลองปิดแล้วเปิด Container ใหม่ (ผ่าน Portainer: Stacks > media-literacy > Stop > Start)
+# ลองปิดแล้วเปิด Container ใหม่ (ผ่าน Portainer: Stacks > ageconnect-ml-318 > Stop > Start)
 # จากนั้นเช็คว่าข้อมูล session หรือ log เก่ายังอยู่ในฐานข้อมูล
 ```
 
@@ -104,12 +98,9 @@ docker volume ls | grep postgres_data
 
 ---
 
-## 6. อัปเดต image เวอร์ชันใหม่ (หลัง deploy ครั้งแรก)
+## 6. อัปเดตเวอร์ชันใหม่
 
-1. Build + push tag ใหม่ (แนะนำใช้ tag ตาม commit/วันที่ แทน `latest` เพียวๆ เมื่อระบบใช้งานจริงแล้ว เพื่อ rollback ง่าย)
-2. ใน Portainer: แก้ค่า `DOCKERHUB_IMAGE` ใน Environment variables ของ stack เป็น tag ใหม่
-3. กด **Update the stack** → เลือก **Re-pull image and redeploy**
-4. Volume `postgres_data` จะไม่ถูกลบระหว่างขั้นตอนนี้ (อยู่นอก container lifecycle)
+ปรับเลขเวอร์ชันใน `package.json` (`npm version X.Y.Z --no-git-tag-version`) → commit → รัน local pipeline ด้านล่าง
 
 ---
 
@@ -121,3 +112,61 @@ docker volume ls | grep postgres_data
 - [ ] ตัดสินใจเรื่อง spec ของ "log การเข้าใช้งานเพื่อวิเคราะห์ผลการเผยแพร่" ให้ชัดเจน (เก็บจากฐานข้อมูลผ่าน API หรือมี endpoint บันทึก log ดิบเพิ่มเติม) แล้วอัปเดตคู่มือนี้ + `AGENT.md` ให้ตรง
 - [ ] เมื่อ deploy จริงสำเร็จ กลับมาอัปเดต `AGENT.md` (หัวข้อ Deployment/Domain) และ `docs/changelog.md` ตามธรรมเนียมโปรเจกต์
 
+---
+
+## Deploy จากเครื่องตัวเองเข้า CAMT (local pipeline)
+
+วิธีเดียวที่ใช้ deploy การ push หรือ merge เข้า `main` ไม่ deploy อะไร (`.gitlab-ci.yml` ไม่มี job deploy)
+
+ต้องมี: Docker เปิดอยู่ในเครื่อง, ไฟล์ `.secrets/config/.env.gitlab-pipeline` (Portainer API key) และต่อ Portainer ได้โดยตรง
+
+```bash
+npm run deploy:camt                        # ดูว่า CAMT รันอะไรอยู่ และจะ deploy อะไร (ไม่เปลี่ยนอะไร)
+npm run deploy:camt -- --apply             # type check -> build -> ส่งขึ้น CAMT -> redeploy -> รอจนเว็บตอบเวอร์ชันใหม่
+npm run deploy:camt -- --build-only        # ตรวจและ build ในเครื่องอย่างเดียว
+npm run deploy:camt -- --from-registry     # dry run โดยใช้ image ที่ CI build จาก commit นี้
+npm run deploy:camt -- --from-registry --apply
+```
+
+- ต้อง commit ก่อน สคริปต์ไม่ deploy โค้ดที่ยังไม่ commit
+- image ได้ tag ตามเวอร์ชันใน `package.json` และสคริปต์ตั้ง `DOCKERHUB_IMAGE` ของ stack ให้ตรง
+- **เวอร์ชันถูกล็อก:** ถ้ามี image เวอร์ชันนั้นจาก commit อื่นอยู่แล้ว สคริปต์จะไม่ทับ ต้องปรับเลขเวอร์ชันก่อน
+- สคริปต์ไม่รัน unit test ให้ รัน `npx vitest run` เองก่อน
+- ถ้าใช้ VPN proxy แทนการต่อตรง ให้เรียก `node scripts/deploy/camt-direct-deploy.cjs` (ไม่ใส่ `--no-proxy`)
+
+### เครือข่าย: ทำไม CI deploy เข้า CAMT ไม่ได้
+
+ทดสอบ 2026-12-12 จาก runner (CT 119) และจากเครื่องนอก มช.: `dev2.camt.cmu.ac.th` และ `ageconnect.camt.cmu.ac.th` แปลงชื่อได้ IP `202.28.25.35` แต่ **connection timeout** (ถูก firewall ปิดสำหรับนอกเครือข่าย มช.) ส่วน `registry.gitlab.com` ตอบปกติ ผ่าน CMU VPN (`cmu-vpn-proxy`, SOCKS5 `127.0.0.1:1080`) เข้าถึง CAMT ได้ (HTTP 200)
+
+- CI ทำได้แค่ build + สแกน + push image เข้า Registry
+- การ deploy ทำจากเครื่องที่เปิด VPN เท่านั้น runner ต่อ VPN เองไม่ได้เพราะ VPN ใช้ SSO ที่ต้องมีคนล็อกอิน
+- ขั้นตอน: เปิด `cmu-vpn-proxy` (ตรวจ `ss -tln | grep 1080`) → `git checkout` commit ที่ CI build → `npm run deploy:camt -- --from-registry` (dry run) → เพิ่ม `--apply`
+- `--from-registry --apply` ให้ CAMT ดึง image เอง (ไม่ต้องโหลด/อัปโหลด image ~2 GB ผ่าน VPN) ถ้าล้มเหลวจะถอยไปวิธีดาวน์โหลดแล้วอัปโหลดอัตโนมัติ บังคับวิธีเก่าด้วย `--local-pull` — การดึงฝั่งเซิร์ฟเวอร์ยังไม่ผ่านการทดสอบกับ deploy จริง ให้สังเกตผลครั้งแรก
+- dry run (ไม่ใส่ `--apply`) ไม่ดึง image ลงเครื่องแล้ว เพื่อไม่ให้เปลืองแบนด์วิดท์ ใส่ `--local-pull` ถ้าต้องการให้ดาวน์โหลดมาตรวจว่า image ตรงกับ commit
+
+### image จาก GitLab CI
+
+ปรับตาม pipeline ของ `web_naplab` (`docs/deployment/ci-image-pipeline.md`): runner ของทีมเป็นคน build คนเป็นคน deploy
+
+| Job | รันเมื่อ | ทำอะไร |
+| --- | --- | --- |
+| `test:typecheck` | push เข้า `main`, `audit` | `tsc --noEmit` |
+| `build:image` | `main` อัตโนมัติ, `audit` กดเอง | build ด้วยสคริปต์ deploy ตัวเดียวกัน (`--build-only --tag`) แล้ว push เข้า Registry |
+| `scan:image` | `main` | Trivy สแกน HIGH/CRITICAL (**บล็อก** `deploy:camt` ถ้าเจอ HIGH/CRITICAL ที่มี fix; ช่องโหว่ที่ยังไม่มี fix ถูกข้าม) รายงานเก็บเป็น artifact 30 วัน |
+
+- ใช้ runner ของกลุ่ม `naplab` (tag `selfhosted`) ไม่ต้องตั้ง CI/CD variable เพิ่ม และ **ไม่ต้องใส่ Portainer API key ใน GitLab**
+- สร้าง Deploy token สิทธิ์ `read_registry` (Settings → Repository → Deploy tokens) แล้วใส่ใน `.secrets/config/.env.registry` บน Shared Drive เป็น `REGISTRY_USER=` / `REGISTRY_TOKEN=` แบบเดียวกับ `web_naplab` สคริปต์ login เฉพาะตอนดึง image แล้ว logout (ห้ามเก็บ token ใน repo)
+- ก่อน deploy: `git checkout` commit ที่ CI build แล้ว สคริปต์ปฏิเสธ image ที่ build จาก commit อื่น
+- กฎเวอร์ชันเดิมยังใช้: ถ้า CAMT มี image เวอร์ชันนั้นจาก commit อื่นแล้ว ต้องปรับเลขเวอร์ชันใน `package.json` ก่อน push
+- ตั้ง cleanup policy ที่ Settings → Packages and registries (image ชุดละหลายร้อย MB ถึง GB)
+
+### ย้อนกลับ
+
+ชี้ stack กลับไปที่ image เก่าที่ยังอยู่บนเซิร์ฟเวอร์ (tag ไม่ถูกย้าย)
+
+```bash
+node scripts/deploy/camt-direct-deploy.cjs rollback --no-proxy                              # ดูรายการ
+node scripts/deploy/camt-direct-deploy.cjs rollback --tag <version> --no-proxy --apply
+```
+
+image เก่าสะสมบนเซิร์ฟเวอร์ (ราว 2 GB ต่อชุด) ลบตัวที่ไม่ใช้ใน Portainer > Images เป็นครั้งคราว

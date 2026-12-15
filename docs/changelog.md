@@ -1,5 +1,123 @@
 # Documentation Changelog
 
+## [Unreleased - 2026-12-15]
+
+### Added
+- [FB-2026-12-15-elderly-user-feedback](./agile/feedback/FB-2026-12-15-elderly-user-feedback.md): บันทึกผลตอบรับจากผู้สูงอายุในพื้นที่เป็นงาน US-CF-53 ถึง US-CF-58 (เฉพาะโหมดวิจัย ยังไม่แก้โค้ด) — ตัวอักษรใหญ่เกิน, แบบประเมิน 3 ตัวเลือก, เลขเกม/ด่าน, ลดด่านและถอดเกมต่อไอติม, ตัด popup ยืนยัน/หน้าเริ่มเกม, หน้าเฉลย (รอยืนยัน); v1.1 เพิ่มการให้คะแนน 5/3/1, รายละเอียดจาก Figma 14/12/69, โจทย์ G15 และคำถามที่ยังค้าง; v1.2 เลือกโจทย์ครบทุกเกม, ยืนยันคำตอบแบบรอ 2 วินาที (มีปุ่มสำรอง), คงคำถาม 13/17 ข้อ การ์ดหัวข้อที่ 2 และหน้าเฉลย
+- [01-product-backlog](./agile/01-product-backlog.md) และ [index.md](./index.md): เพิ่มรอบ 2026-12-15
+- เมนู ☰ (โหมดวิจัยเท่านั้น): ปุ่ม "เล็กลง" / "ใหญ่ขึ้น" / "ขนาดปกติ" ปรับขนาดตัวอักษร 90–130% (`src/components/TextSizePanel.tsx`), event `text_size_change`
+
+### Fixed
+- US-CF-53 (โหมดวิจัยเท่านั้น): ตัวอักษรใหญ่เกินเมื่อเปิดใน LINE บน Android ที่ตั้งฟอนต์ใหญ่ — `src/lib/textFit.ts` วัดตัวคูณของเครื่องแล้วหักล้างผ่าน `--text-fit` ใน `globals.css`, บันทึก `device_metadata.text_zoom`; ยังต้องทดสอบบนมือถือจริง
+
+## [0.32.5] - 2026-12-13
+
+โค้ดของแอปเหมือน 0.32.4 ออกเวอร์ชันใหม่เพื่อ deploy image ที่แก้ช่องโหว่ และใช้ CI deploy ขึ้น CAMT (สคริปต์ deploy ไม่ยอมใช้แท็กเดิมกับคนละ commit)
+
+### Security
+- image ที่ใช้รันไม่มี npm แล้ว (ลบใน stage `runner`): `tar` 7.5.22 ที่ติดมากับ npm ใน `node:24-alpine` มี CVE ระดับ HIGH; runtime ใช้ `node server.js` ไม่เรียก npm
+- `source-map-js` 1.2.1 → 1.2.2 (ช่องโหว่ DoS ระดับ HIGH) ผลสแกน Trivy บน `main` หลังแก้: `Total: 0 (HIGH: 0, CRITICAL: 0)`
+
+### Changed
+- CI: `scan:image` เป็นแบบบังคับ และ `deploy:camt` รอผลสแกน (ไม่โหลด artifact ของ scan กัน working tree สกปรก)
+- CI: `deploy:camt` รันบน GitLab runner ที่ตั้งเป็น stack แยก (`ageconnect-ml-runner-318`) ในเครือข่าย CAMT; runner ใช้ `extra_hosts` ให้ `dev2.camt.cmu.ac.th` และ `ageconnect.camt.cmu.ac.th` ชี้ Docker host เพราะเรียก IP สาธารณะจากข้างในไม่ได้ (hairpin NAT) ดู `scripts/deploy/camt-runner/README.md`
+
+## [0.32.4] - 2026-12-12
+
+โค้ดของแอปเหมือน 0.32.3 ออกเวอร์ชันใหม่เพื่อทดสอบ image แบบ standalone และการ deploy ให้ CAMT ดึง image เอง
+
+### Changed
+- image ใช้ `output: "standalone"` ของ Next.js แทนการ copy `node_modules` และ `.next` ทั้งก้อน: ~1.8 GB เหลือ ~0.8 GB บนดิสก์ (ส่งบีบอัด ~730 MB เหลือ ~330 MB) ตั้ง `HOSTNAME=::` เพื่อให้ healthcheck (`wget localhost`) ทำงาน
+- `deploy:camt -- --from-registry --apply` สั่งให้ CAMT ดึง image จาก Registry เอง (ถอยไปดาวน์โหลดแล้วอัปโหลดหากดึงไม่ได้) และ dry run ไม่ดึง image ลงเครื่อง
+- CI: ลบ job `check:camt-reach`, เพิ่ม `scan:image` (Trivy) บน `main`; ทดสอบแล้วว่า runner ต่อ CAMT ไม่ได้ (นอกเครือข่าย มช.) deploy ต้องทำผ่าน VPN
+
+## [0.32.3] - 2026-12-12
+
+โค้ดของแอปเหมือน 0.32.2 ออกเวอร์ชันใหม่เพื่อให้ deploy ด้วย image จาก CI ได้
+
+### Changed
+- กลับมาใช้ GitLab CI เฉพาะ type check และ build image เข้า GitLab Container Registry บน runner `selfhosted` (ตามแบบ `web_naplab`) **ไม่มี job deploy**; สคริปต์ deploy เพิ่ม `--from-registry` (อ่าน deploy token จาก `.secrets/config/.env.registry`) และ `--build-only --tag` — CI รันบน runner ผ่านแล้ว (`65fd2b9`) deploy `0.32.3` ขึ้น CAMT ด้วย image จาก Registry แล้ว ([คู่มือ](./wiki/deploy-camt/docker-portainer-guide.md#image-จาก-gitlab-ci))
+
+### Added
+- [พัฒนาการของ CI/CD](./wiki/deploy-camt/ci-cd-evolution.md): สรุปการศึกษาและการปรับ pipeline ตั้งแต่เริ่มโครงการ
+- [FB-2026-12-11](./agile/feedback/FB-2026-12-11-senior-usability.md): ผลตอบรับการใช้งานของผู้สูงอายุรอบแม่ริม และข้อเสนอโหมดทดลองย่อยผ่าน `?code=` (ยังไม่แก้โค้ด)
+
+## [0.32.2] - 2026-12-10
+
+### Changed
+- **ยกเลิก GitLab CI/CD** — push/merge เข้า `main` ไม่ build ไม่ deploy; deploy ด้วย `npm run deploy:camt` เท่านั้น ([คู่มือ](./wiki/deploy-camt/docker-portainer-guide.md))
+- image ได้ tag ตามเวอร์ชัน (`naplabstudio/media-literacy:0.32.2`) แทน `latest`; สคริปต์ไม่ยอมทับเวอร์ชันเดิมด้วย commit อื่น; ย้อนกลับด้วยการชี้ stack ไป tag เก่า
+- เลิกใช้ Docker Hub และตัดโหมด deploy image ที่ CI build ออกจากสคริปต์
+
+### Fixed
+- การ์ดหัวข้อ: คำว่า "หยุดรอ" แสดงเฉพาะหัวข้อ "รู้ทันภัยหลอกลวงออนไลน์" (เดิมแสดงทุกการ์ด)
+
+## [0.32.1] - 2026-12-10
+
+### Added
+- แบบประเมินก่อน/หลังเรียน: เก็บคำตอบที่ยังไม่กดส่งไว้ในเครื่อง รีเฟรชหรือกลับเข้ามาใหม่ไม่ต้องตอบใหม่ ([10](./software/10-research-pre-post-backend.md)) — ยังไม่ deploy
+- `npm run deploy:camt` (`scripts/deploy/camt-direct-deploy.cjs`): deploy จากเครื่องเข้า CAMT ผ่าน Portainer โดยไม่ใช้ GitLab/Docker Hub, ใช้ image ของ CI ได้เมื่อ CAMT pull ไม่ได้, มีย้อนกลับ — ดู [คู่มือ](./wiki/deploy-camt/docker-portainer-guide.md)
+- หน้า `/admin` มีเมนูหมวดใหญ่ ข้อมูล / Monitor / Game Hub / ระบบ ใช้ร่วมกันทุกหน้า (เพิ่มหน้าใหม่ที่ `src/lib/adminNav.ts`); หน้า `/admin/games` ให้เจ้าหน้าที่ทดลองเกมได้โดยไม่ต้องเปิด `ENABLE_DEV_HUB`
+- การเล่นเกมจากหน้า `/admin` และ `/dev` ไม่ส่งข้อมูลไปเซิร์ฟเวอร์ (`src/lib/trialPage.ts`)
+- [reports-by-date](./analytics/reports-by-date/README.md): สรุปรายกิจกรรม 6 วัน (10, 19, 20, 21 ส.ค., 18 ก.ย., 9 ธ.ค.) จากข้อมูล Supabase Cloud เป็นค่ารวม; สคริปต์ `docs/analytics/scripts/analysis/by_test_date.cjs`
+- [17-admin-api-cli](./software/17-admin-api-cli.md): หน้า `/admin/api-keys` ออก API key (อ่าน ≤ 90 วัน, แก้ไข ≤ 30 วัน, ยกเลิกได้ทันที) ใช้กับ `scripts/admin-cli.mjs` หรือ `/api/admin/data`; ตารางใหม่ `admin_api_keys` ใน `docs/sql/admin-data.sql`; แทน env `ADMIN_API_*_TOKEN` ที่ยังไม่เคย deploy — ยังไม่ deploy
+- `scripts/dev/docker-test/camt/`: ซ้อมการ deploy แบบ CAMT บน Docker ในเครื่อง (stack จริง + reverse proxy) ผลอยู่ใน [16](./software/16-admin-data-tools.md)
+- [16-admin-data-tools](./software/16-admin-data-tools.md): หน้า `/admin/data` (ดู ค้นหา แก้ 3 งานที่กำหนด มีบันทึกและย้อนกลับ) และ `/admin/import` (อัปโหลดโฟลเดอร์ export → dry run → นำเข้าใน transaction เดียว); SQL ใหม่ `docs/sql/admin-data.sql`; env ใหม่ `ADMIN_EDITOR_EMAILS` (ว่าง = ดูได้อย่างเดียว) — ยังไม่ deploy
+- `scripts/db/camt-portainer.cjs schema --file F.sql [--commit]`: ติดตั้งไฟล์ SQL บนฐาน CAMT ผ่าน Portainer (ค่าเริ่มต้นเป็น dry run)
+
+### Changed
+- การ์ดหัวข้อ (`/lessons/:id/section` ทั้ง 2 หัวข้อ): เพิ่มคำว่า "หยุดรอ" ตัวใหญ่สีแดงเหนือ "เข้าสู่หัวข้อ" ปุ่ม "ต่อไป" ของหัวข้อ "รู้ทันภัยหลอกลวงออนไลน์" กดได้หลังรอ 1 นาที (เดิม 5 วินาที) ส่วน "รู้ทันสื่อ รู้ทันเอไอ" รอ 5 วินาทีเท่าเดิม — ยังไม่ deploy
+- `scripts/dev/docker-test`: เพิ่ม Supabase Auth (GoTrue) เพื่อทดสอบหน้า `/admin` ได้ในเครื่อง
+
+## [0.32.0] - 2026-12-09
+
+### Changed
+- `GET /api/action-logs` ต้องใช้ monitor token หรือล็อกอิน `/admin` (เดิมเปิดสาธารณะ); `POST` ของผู้เล่นไม่เปลี่ยน
+- นโยบาย: ไม่รองรับ iOS ต่ำกว่า 16.4 (ความปลอดภัย) — `clientSupport` ตรวจเลขรุ่น iOS ตามนโยบายนอกเหนือจากการตรวจฟีเจอร์; [FB-2026-12-09-ios15-support](./agile/feedback/FB-2026-12-09-ios15-support.md) ปิดเป็น "ตัดสินใจแล้ว"
+
+### Added
+- [14-monitor-api](./software/14-monitor-api.md): API อ่านอย่างเดียวสำหรับเครื่องมือเฝ้าระบบ `/api/monitor/{live,db-workload,usage,self-assessment}` ใช้ `Authorization: Bearer` กับ `MONITOR_API_TOKEN` (จาก secrets, ปิดเป็น 404 ถ้าไม่ตั้งค่า/สั้นกว่า 32 ตัวอักษร), rate limit ต่อ client, คืนเฉพาะตัวเลขรวม กลุ่มเล็กกว่า 5 เป็น `null`
+- `src/tests/unit/monitor-api.test.ts`: ทดสอบ token, สรุป pre/post และ SQL บน PGlite ด้วย schema จริง
+- [15-client-support-notice](./software/15-client-support-notice.md): แจ้งผู้ใช้เมื่อเครื่อง/เบราว์เซอร์เปิดแอปไม่ได้ (ขาดฟีเจอร์, ปิดการเก็บข้อมูล, โหลดไม่เสร็จใน 20 วิ, เครื่อง/สัญญาณอ่อน; กรณีเครื่องเก่าใช้ถ้อยคำตามธีมแอป "เครื่องนี้เก่าเกินไปแล้วน้า..." เตือนระวังมิจฉาชีพ พร้อมภาพประกอบ ข้อความสั้น ไม่มีขั้นตอนแก้) แทนการค้างที่ "กำลังโหลด..." — สคริปต์ ES5 inline ใน `<head>` (`src/lib/clientSupport.ts`), `AppLayout` ตั้ง `window.__naplabReady`, รายงานนับไม่ระบุตัวตนที่ `POST /api/client-issues` อ่านผ่าน `GET /api/monitor/client-issues`
+
+## [Unreleased - 2026-12-09]
+
+### Added
+- [งวดที่ 1 - เอกสารออกแบบระบบและเกม (DITC-2212)](./wiki/tor/เตรียมส่งเบิกเงิน%20DITC/งวดที่%201%20-%20เอกสารออกแบบระบบและเกม%20(DITC-2212).md): เอกสารออกแบบระบบและเกมสำหรับส่งมอบงวดที่ 1 ตาม TOR : DITC/2212 และเอกสารเพิ่มเติมขอบเขตงาน — ตารางเทียบ TOR ข้อ 4.1 และเอกสารเพิ่มเติมข้อ 1–11, สถาปัตยกรรม, ฟังก์ชัน, การเข้าถึง, PDPA, การเก็บข้อมูล และเกมเฉพาะที่แสดงบนเว็บไซต์ (เกมเพื่อการเรียนรู้ G1/G16/G6/G3/G15/G17 + เกมสนุก G13/G18/G19/G20K) — ยังมีช่องที่ผู้รับจ้างต้องกรอก (ชื่อผู้รับจ้าง เลขสัญญา วันที่ ภาพหน้าจอ) และจุดปุ่ม "เปิดใน YouTube" ที่ต้องตรวจก่อนส่ง
+- [design-g1](./gdd/design-g1.md): GDD ฉบับเต็มของ G1 เกมจริงหรือมั่ว (เขียนจากโค้ดที่ใช้งานจริง) — ลูปการเล่น, คลังโจทย์ 10 ข้อพร้อมเฉลย/จุดสังเกต/ชื่อผู้ส่ง, หน้าจอ (Figma `2065:7104`, `2065:7021`/`7033`), ตรรกะ "ไม่แน่ใจ", event log, ประวัติ และเรื่องที่ยังเปิด (ยังไม่มีปุ่มเสียงอ่านแม้มี `speakerText`, โจทย์ยังฝังในโค้ด)
+- [design-g3](./gdd/design-g3.md): GDD ฉบับเต็มของ G3 เอไอ หรือ ของจริง — ลูปการเล่น, โครงสร้าง `g3-questions.json`, คลังภาพ 27 ภาพ (เอไอ 12 / ตัดต่อ 1 / จริง 14) พร้อมจุดสังเกต, หน้าจอ, ตรรกะคำตอบ, event log และเรื่องที่ยังเปิด: ป้าย `aiDisclosure` ยังไม่แสดงในการ์ดเฉลย (ขัดนโยบาย AI Content), ตอบ "ไม่แน่ใจ" กับภาพจริงนับเป็นถูกและแถบขึ้น "ถูกต้อง", alt ภาพเป็น "Question media"
+- [01-mechanics](./gdd/01-mechanics.md) และ [index.md](./index.md): ลิงก์ไป GDD ของ G1/G3
+- [FB-2026-12-09-ios15-support](./agile/feedback/FB-2026-12-09-ios15-support.md): บันทึกประเด็นการรองรับ iOS 15 — ขั้นต่ำปัจจุบัน iOS 16.4 / Chrome 111 (จาก Tailwind v4 + Next.js 16), ข้อความ "ต้องใช้ iOS 18.0" มาจาก Google Chrome ไม่ใช่แอปเรา, iOS 15.4+ น่าจะเล่นได้ด้วยการเพิ่ม `browserslist` บรรทัดเดียว (ยังไม่ทดสอบเครื่องจริง), iOS 15.0–15.3 ไม่รองรับ `@layer`; ทางเลือก A/B/C รอหารือ stakeholder
+- [01-product-backlog](./agile/01-product-backlog.md): เพิ่มหัวข้อ "Client Feedback — รอบ 2026-12-09" (iOS 15, ⏸ รอหารือ stakeholder)
+
+### Changed
+- ตรวจเอกสารเกม (GDD) และเอกสารระบบเทียบกับโค้ด `development` (`0.31.2`) แล้วแก้ส่วนที่ไม่ตรง — ไม่แตะ [design-g14](./gdd/design-g14.md) (G14 เป็น legacy ไม่น่าจะกลับมาแสดง)
+- [01-mechanics](./gdd/01-mechanics.md) v1.2: เพิ่มตาราง "สายการเล่นที่ใช้งานจริง" (สาย "รู้ทันสื่อ รู้ทันเอไอ" / "รู้ทันภัยหลอกลวงออนไลน์" / โหมดอิสระ / โหมดวิจัย / Dev Hub จาก `src/lib/flow.ts`), แก้ G1 (คลัง 10 สุ่ม 3, ปุ่ม จริง/ปลอม/ไม่แน่ใจ, ชื่อหน่วยงานผู้ส่ง), G2 (กลไกจริงคือแตะบล็อกจุดผิดสังเกต ไม่อยู่ในเมนูใด), G3 (ชื่อ "เอไอ หรือ ของจริง", คลัง 27 สุ่ม 5, ไม่มีการปัด), G6 (v2 ปุ่ม "กดตอบทันที"/"หยุดคิด" แทน Hotspot), ป้ายสถานะจริงของ G4–G12, เพิ่ม G15–G17, เกมสนุก G13/G18/G19/G20/G20K และต้นแบบ GP1/GP2/GP5; ส่วนรางวัลระบุว่าดาวเป็น 3 ดวงเสมอ (`TEMP_AWARDED_STARS`), กระดานคะแนนเฉพาะเกมสนุก และหน้า `/certificate` ไม่มีหน้าใดลิงก์มาแล้ว; เพิ่ม anchor คงที่ `#g1`…`#g17` แล้วแก้ลิงก์ใน [02-narrative](./gdd/02-narrative.md), [04-video-clips](./gdd/04-video-clips.md), [design-g6](./gdd/design-g6.md) (ลิงก์เดิมบางอันเสียอยู่แล้วและใช้เลขเกมเก่า G4↔G5)
+- [design-g15](./gdd/design-g15-ai-chat.md): ปุ่ม "กดเพื่อไปต่อ" นับเวลาอ่าน 15 วิ แทนแถบเวลา (2026-11-27), หน้าสรุปบน `GameSolutionCard` (2026-11-16), event `reading_pause`/`reading_resume`/`reading_complete`, สถานะอยู่ในโหมดวิจัย + สาย "รู้ทันภัยหลอกลวงออนไลน์"
+- [design-g13](./gdd/design-g13.md): popup ผลเกม `GameResultPopup` ทับฉาก, popup เก็บคะแนน/กรอกชื่อ/กระดานคะแนนซ้อนบนเกม, ปลายทางตาม `finishFunGame` (โหมดวิจัย → แบบประเมินหลังเรียน), บทฝึก/สกู๊ปแถม (2026-11-13), สถานะด่านสุดท้ายของโหมดวิจัย
+- [design-g20](./gdd/design-g20-veggie-toss.md): ผักต้นถัดไปโยนขึ้นจากใต้จอ (`src/lib/g20PanToss.ts`, 2026-11-13), popup ผลเกมแทนหน้าผลงาน, popup เก็บคะแนน
+- [design-g18](./gdd/design-g18-memory-pads.md) / [design-g19](./gdd/design-g19-fruit-match.md): popup ผลเกมแทนหน้าคะแนน; G19 อยู่ท้ายสาย "รู้ทันภัยหลอกลวงออนไลน์"
+- G13/G18/G19/G20: ระบุว่าบรรทัด "สถิติดีที่สุด" ปิดไว้ (`SHOW_RESULT_BEST_SCORE = false`) และดาวที่บันทึกเป็น 3 ดวงเสมอ
+- [design-g16](./gdd/design-g16-think-before-post.md) / [design-g17](./gdd/design-g17-scam-breaker.md): สถานะอยู่ในสายเนื้อเรื่อง/โหมดวิจัยแล้ว (เดิมเขียนว่าไม่อยู่)
+- design-g4 ถึง g12 และ [AI Prompt Builder](./gdd/prototype/design-ai-prompt-builder.md): เพิ่มบรรทัด "การใช้งานจริง" (G4, G7–G11, GP1/GP2 = Dev Hub เท่านั้น; G5 = route ตรงไม่มีเมนู; G6 = ใช้งานจริง; G12 = มีโค้ดแต่ไม่ได้ต่อที่ไหน); ชื่อ G3 ใน [00-concept](./gdd/00-concept.md) และ [design-g4](./gdd/design-g4.md)
+- [01-system-design](./software/01-system-design.md) v2.0: เขียนใหม่ตามระบบปัจจุบัน — proxy/โหมดแอป/cohort, สายบทเรียน, เกม, กระดานคะแนน, ระบบเสียง, แบบประเมินโหมดวิจัย, หน้า admin, การเรียกข้อมูลผ่าน Supabase API, env ของ Portainer; ตัด shadcn/ui, Phaser, Server Actions ที่ไม่ได้ใช้จริงออก
+- [02-architecture](./software/02-architecture.md) v2.0: แก้ส่วนที่ยังบอกว่าใช้ `pg` Pool, ตัด shadcn/ui, รายการ API route ครบ (self-assessment, leaderboard, game-results, staff, admin, supabase proxy), proxy.ts, onboarding ไปแบบประเมิน/หน้าเลือกโหมด, หมายเหตุ pretest เดิมใช้เฉพาะกลุ่มทดสอบ, security (RLS + service role + admin auth), หัวข้อเทสต์ตามไฟล์จริง และ PWA/offline เท่าที่ทำจริง (ไม่มี IndexedDB/Toast/Phaser)
+- [03-data-schema](./software/03-data-schema.md) v2.0: คอลัมน์ `sessions.app_mode` / `cohort_code` / `device_metadata`, การเข้าถึงผ่าน Supabase API + RPC, seed `game_id` ครบ G1–G20, ชุดแบบประเมิน `sa-v2`/`sa-v2-post`, `getActionLogAnalytics()` เรียก RPC
+- [05-screen-design](./software/05-screen-design.md): หมายเหตุว่ากติกา "ทุกหน้าต้องเลื่อนได้" แทนหลัก "ไม่เลื่อนจอ" และโค้ดตัวอย่างข้อ 4, หน้า `/lessons` เป็นหน้าเลือกโหมด, กระดานคะแนนแบบ popup + ข้ามกรอกชื่อเมื่อมีโปรไฟล์, หน้าใบประกาศไม่มีทางเข้า, เพิ่มข้อ 3.9 การ์ดหัวข้อ / 3.10 แบบประเมิน / 3.11 popup ผลเกม
+- [06-session-specification](./software/06-session-specification.md) v1.1: คุกกี้โหมด/cohort/staff, โครงสร้าง `naplab_ml_progress`, แถว session ที่ `ensureSession()` สร้างก่อน consent, device metadata (ทำแล้ว)
+- [11-gameplay-log-table](./software/11-gameplay-log-table.md): ทำเครื่องหมายเป็นฉบับเก่า (เก็บไว้ ไม่ลบ) ให้ใช้ [13-gameplay-log-table](./software/13-gameplay-log-table.md) — ไฟล์ 13 เพิ่ม `app_mode`/`cohort_code` และชุด `sa-v2`
+- [index.md](./index.md): อัปเดตคำอธิบายเอกสารเกมและเอกสารระบบที่แก้ เพิ่มลิงก์ gameplay log table ทั้งสองไฟล์
+- [design-g6](./gdd/design-g6.md): สถานะเปลี่ยนจาก Draft เป็น ✅ Released — v2 (ระบบเลือกตอบกลับ) เป็นฉบับสุดท้ายที่อยู่ในเกมแล้ว
+- บันทึกคำตัดสินของทีม (2026-12-09) ลงเอกสาร: (1) **เลิกใช้หน้าใบประกาศ `/certificate`** ไม่ทำทางเข้า — [01-mechanics](./gdd/01-mechanics.md), [01-system-design](./software/01-system-design.md), [04-application-flow](./software/04-application-flow.md), [05-screen-design](./software/05-screen-design.md); (2) **ให้ 3 ดาวทุกเกมไม่ว่าจะเล่นได้แค่ไหนเป็นความตั้งใจ** เพื่อให้กำลังใจผู้สูงอายุ — 01-mechanics, 01-system-design, 05-screen-design, design-g13/g15–g20; (3) **คงดีไซน์ popup ผลเกมสนุก** (ไม่แสดงบรรทัดสถิติดีที่สุด) — design-g13/g18/g19/g20, 05-screen-design; (4) **G12 หยุดที่ขั้น Draft/Prototype ไม่เปิดใช้** — 01-mechanics, [design-g12](./gdd/design-g12.md)
+
+## [0.31.3] - 2026-12-09
+
+### Changed
+- `POST /api/action-logs` ใช้ write-behind buffer (`src/lib/actionLogBuffer.ts`): ตอบทันที แล้วเขียน `action_logs` เป็นชุดทุก 1 วินาที เพื่อรองรับผู้ใช้พร้อมกัน 160–170 คน — ผลทดสอบเดิมที่ 60 คน การเขียน log ช้าถึง p95 3 วินาที
+- คำตอบแบบประเมิน pre/post และข้อมูลยินยอมยังเขียนตรงก่อนตอบกลับเหมือนเดิม
+- log ที่ยังค้างในหน่วยความจำจะหายถ้า process หยุด (ปกติไม่เกินช่วง 1 วินาทีล่าสุด); ปิด buffer ได้ด้วย `ACTION_LOG_BUFFER=off` และปิดเองบน Vercel
+- `POST /api/action-logs` ที่ไม่มี `event_name` ตอบ 400
+
 ## [Unreleased - 2026-12-08]
 
 ### Changed
@@ -11,8 +129,8 @@
 - `docs/gdd/diagrams/`: แผนภาพ draw.io + PNG 17 ชุด แทน Mermaid ทั้งหมดใน `docs/gdd/` — system flow ([00-concept](./gdd/00-concept.md)), user journey A/B ([05-user-journey](./gdd/05-user-journey.md)), split-path ([06-quiz-spec](./gdd/06-quiz-spec.md)), core gameplay loop ของ G4–G13 และ [AI Prompt Builder](./gdd/prototype/design-ai-prompt-builder.md), UI/logic layers ของ G12 และ hint system ของ G6; node/edge/label ครบตามต้นฉบับ (journey แสดงคะแนนความรู้สึกต่อขั้นและเน้นขั้นที่คะแนนต่ำสุด)
 - `docs/wiki/deploy-camt/supabase-portainer-overview.drawio`: deployment diagram สำหรับ CAMT Portainer แทนกล่องข้อความ ASCII ใน runbook
 - [supabase-single-entry-setup.md](./wiki/deploy-camt/supabase-single-entry-setup.md): ปรับเป็น runbook จากผล deploy จริงบน CAMT Portainer รวม custom images, no published ports, live probes, volume repair และ pre-cutover gate
-- [supabase-portainer-deployment-plan.md](./implementation_plan/supabase-portainer-deployment-plan.md): แผน 5 หน่วยงานสำหรับนำ Supabase self-hosted ขึ้น CAMT Portainer พร้อม security gate, backup/restore, smoke test, rollback และ dependency ระหว่างแต่ละหน่วย
-- [camt-unified-stack-report.md](./implementation_plan/camt-unified-stack-report.md): รายงานสรุปผลการพัฒนาและทดสอบ CAMT Unified Stack, Full-Stack Docker, `/admin/monitor`, `scripts/staff-admin.mjs`, และผล Smoke Test 10 ผู้ใช้โหมดวิจัย พร้อมภาพ/GIF หลักฐานใน `docs/implementation_plan/evidence/`
+- [supabase-portainer-deployment-plan.md](./agile/implementation_plan/supabase-portainer-deployment-plan.md): แผน 5 หน่วยงานสำหรับนำ Supabase self-hosted ขึ้น CAMT Portainer พร้อม security gate, backup/restore, smoke test, rollback และ dependency ระหว่างแต่ละหน่วย
+- [camt-unified-stack-report.md](./agile/implementation_plan/camt-unified-stack-report.md): รายงานสรุปผลการพัฒนาและทดสอบ CAMT Unified Stack, Full-Stack Docker, `/admin/monitor`, `scripts/staff-admin.mjs`, และผล Smoke Test 10 ผู้ใช้โหมดวิจัย พร้อมภาพ/GIF หลักฐานใน `docs/agile/implementation_plan/evidence/`
 - `scripts/staff-admin.mjs` และ `src/tests/unit/staff-admin-script.test.ts`: เครื่องมือ CLI สำหรับ Portainer Console (จัดการบัญชีเจ้าหน้าที่ `/admin`, ตรวจ/รัน migration DB, สรุปและล้างข้อมูลทดสอบ)
 - `src/app/admin/monitor/page.tsx`, `src/app/api/admin/monitor/route.ts`, `src/components/admin/LiveMonitorDashboard.tsx`, `src/lib/adminMonitor.ts`: หน้าติดตามการใช้งานแบบเรียลไทม์พร้อมกราฟสำหรับเจ้าหน้าที่
 - `docs/wiki/deploy-camt/gitlab-ci-variables.md`: คู่มือตั้งค่า GitLab CI/CD Variables, Portainer Env และ Docker Hub Visibility (`Public` vs `Private`)
@@ -31,7 +149,7 @@
 - `docker/supabase-selfhost/docker-compose.yml`: เพิ่ม startup grace period และ retry 30 ครั้งให้ REST, Auth, Envoy, Postgres Meta และ Studio เช่นกัน หลัง Portainer พิสูจน์ว่า `db` ผ่านแล้วแต่ `rest` ยังถูกตัด unhealthy ภายใน 15 วินาที
 - `docker/supabase-selfhost/docker-compose.yml`: เพิ่ม `start_period: 120s` และ retry 30 ครั้งสำหรับ Postgres healthcheck เพื่อไม่ให้ first-run schema initialization ถูกตัดเป็น unhealthy ก่อนสร้าง service ที่เหลือ
 - นำ credential ของ Portainer ออกจาก `docs/wiki/deploy-camt/info.md` เปลี่ยนไฟล์เป็นคำแนะนำดึงค่าจาก password manager และเพิ่ม `/.signing/` ใน `.gitignore` เพื่อป้องกัน env config ใน clone ใหม่
-- [camt-unified-stack-plan.md](./implementation_plan/camt-unified-stack-plan.md): บันทึกหมายเหตุพฤติกรรม `?staff=1` vs `STAFF_MODE_PIN` เพื่อรอทีมพัฒนายืนยัน flow
+- [camt-unified-stack-plan.md](./agile/implementation_plan/camt-unified-stack-plan.md): บันทึกหมายเหตุพฤติกรรม `?staff=1` vs `STAFF_MODE_PIN` เพื่อรอทีมพัฒนายืนยัน flow
 - [supabase-single-entry-setup.md](./wiki/deploy-camt/supabase-single-entry-setup.md) และ `docker/Dockerfile`: แพ็ก `scripts/staff-admin.mjs` เข้า image และอัปเดตวิธีใช้งานผ่าน Portainer Console
 - แบบประเมินตนเองก่อน/หลังเรียน: เปลี่ยนเป็นชุดคำถามใหม่ `sa-v2` (ก่อนเรียน 13 ข้อ) / `sa-v2-post` (หลังเรียน 17 ข้อ) ใน `src/data/self-assessment-items.json` — ปรับถ้อยคำทุกข้อ ("LINE" → "ไลน์", "AI" → "เอไอ" ฯลฯ) เรียงลำดับใหม่ และเพิ่มข้อ 13 (บอกผู้ดูแลกลุ่ม/คนในชุมชน) กับข้อ 17 (แอปใช้งานง่าย, หลังเรียนเท่านั้น); รหัสข้อใหม่ `sa2-01…sa2-17`; ชุด `sa-v1`/`sa-v1-post` แช่แข็งที่ `src/data/self-assessment-items-v1.json` และ server ยังรับเพื่อคิวออฟไลน์เก่า; เพิ่ม seed ใน `docs/supabase-schema.sql` — **ต้องรัน `scripts/migrate-self-assessment.cjs` ก่อน deploy**; ตารางเทียบข้อเก่า↔ใหม่ใน `docs/software/10-research-pre-post-backend.md` §6.2
 - G6 แชทจำลอง LINE (`src/components/G6LineSimulation.jsx`): ลิงก์ท้ายการ์ดเฉลยเปลี่ยนจากโทรออก (`tel:`) เป็นเปิดเว็บไซต์ทางการในแท็บใหม่ — ตำรวจไซเบอร์ → https://www.thaipoliceonline.go.th/, อย. → https://www.fda.moph.go.th/; เบอร์สายด่วน (1441 / 1556) ยังแสดงในข้อความลิงก์; event `click_hotline` เพิ่ม field `url`; อัปเดต `docs/gdd/design-g6.md` ให้ตรง
@@ -388,7 +506,7 @@
 ## [0.23.0] - 2026-10-27
 
 ### Added
-- เอกสารแผน [`docs/implementation_plan/archives/fun-game-viewport-scaling-plan.md`](./implementation_plan/archives/fun-game-viewport-scaling-plan.md): ระบบปรับขนาดเกมสนุก (G13, G18–G20, G20K) ตามพื้นที่จอจริง — วิเคราะห์ขนาด viewport จาก log ภาคสนาม (median มือถือ 384 × 666, ใน LINE สูง 636, กว้าง 320 px 11%), สถานะแต่ละเกม, ทางเลือกที่พิจารณา, ขั้นตอน S0–S6 และไฟล์ที่ต้องแก้
+- เอกสารแผน [`docs/agile/implementation_plan/archives/fun-game-viewport-scaling-plan.md`](./agile/implementation_plan/archives/fun-game-viewport-scaling-plan.md): ระบบปรับขนาดเกมสนุก (G13, G18–G20, G20K) ตามพื้นที่จอจริง — วิเคราะห์ขนาด viewport จาก log ภาคสนาม (median มือถือ 384 × 666, ใน LINE สูง 636, กว้าง 320 px 11%), สถานะแต่ละเกม, ทางเลือกที่พิจารณา, ขั้นตอน S0–S6 และไฟล์ที่ต้องแก้
 - ระบบปรับขนาดเกมสนุกตามจอ (ทำตามแผนข้างบน ทางเลือก C): `src/lib/gameViewport.ts` + `useStageScale` — ตัวคูณ `s = clamp(min(w/388, h/844), 0.6, 1)` จากขนาด root ของเกม (อ้างอิง iPhone 12 Pro, จอใหญ่ไม่ขยาย) ตั้ง `--gp-s`/`--gp-t` แบบต่อเนื่อง, log `game_viewport` ครั้งเดียวต่อการเปิดเกม (ขนาดจอ, dpr, `s`, `text_zoom`) และกล่องค่าดีบักเมื่อเปิดด้วย `?vpdebug=1`
 - Test: `src/tests/unit/gameViewport.test.ts`, `src/tests/e2e/fun-game-viewport.spec.ts` (5 เกม × 5 ขนาดจอจาก log ภาคสนาม)
 
@@ -1639,10 +1757,10 @@
   - Sprint 08 วาง timeline 2026-11-17 → 2026-12-12 (หลัง Sprint 07) — ไม่กระทบ roadmap เดิม; Current Sprint ยังเป็น Sprint 03
 
 ## 2026-07-26
-- **[REPORT] จัดทำและตรวจสอบ Weekly Progress Report สัปดาห์ที่ 30 (20-26 กรกฎาคม 2026)** (`docs/reports/weekly/weekly-2026-W30.md`, `docs/agile/user-stories/US-GAME-13.md`, `docs/agile/01-product-backlog.md`, `docs/index.md`):
+- **[REPORT] จัดทำและตรวจสอบ Weekly Progress Report สัปดาห์ที่ 30 (20-26 กรกฎาคม 2026)** (`docs/agile/reports/weekly/weekly-2026-W30.md`, `docs/agile/user-stories/US-GAME-13.md`, `docs/agile/01-product-backlog.md`, `docs/index.md`):
   - ตรวจสอบประวัติ Git Log และซอร์สโค้ดในรอบสัปดาห์ (Next.js Monorepo, Portainer Env Deployment, G12 Chuzzle Refinements, G13 Scoop Stacker Prototype, Epic E-WORLD / Sprint 07 Planning)
   - สร้าง User Story [US-GAME-13](./agile/user-stories/archives/US-GAME-13.md) (G13 Scoop Stacker) เพื่อลงทะเบียนใน Product Backlog
-  - รวบรวมสรุปความคืบหน้า รายงานระบบที่ยังขาด (Missing Systems) และแผนงานสัปดาห์ถัดไปลงใน `docs/reports/weekly/weekly-2026-W30.md`
+  - รวบรวมสรุปความคืบหน้า รายงานระบบที่ยังขาด (Missing Systems) และแผนงานสัปดาห์ถัดไปลงใน `docs/agile/reports/weekly/weekly-2026-W30.md`
 
 ## 2026-07-24
 - **[FIX] Dev Game Hub เปิด/ปิดจาก Portainer env ได้โดยไม่ต้อง rebuild image** (`src/app/dev/games/page.tsx`, `src/lib/devHub.ts`, compose, `.env.example`):

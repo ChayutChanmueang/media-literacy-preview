@@ -63,7 +63,7 @@ flowchart LR
 | `item_set` | string | `SELF_ASSESSMENT_ITEM_SET` (`"sa-v1"`) |
 | `answers` | `{ [itemId]: 1..5 }` | **key = รหัสข้อ** (`"sa-07"`) ไม่ใช่ตำแหน่งบนจอ — ต้องครบทุกข้อของชุด |
 | `item_order` | string[] | รหัสข้อตามลำดับที่แสดงบนจอ — ต้องครบทุกข้อ ไม่ซ้ำ |
-| `started_at` | ISO datetime? | เวลาเปิดหน้าคำถาม (ถ้าเวลานี้อยู่หลัง `submitted_at` server จะทิ้งค่านี้แต่ยังเก็บคำตอบ) |
+| `started_at` | ISO datetime? | เวลาเปิดหน้าคำถามครั้งแรก (ถ้าเวลานี้อยู่หลัง `submitted_at` server จะทิ้งค่านี้แต่ยังเก็บคำตอบ) |
 | `submitted_at` | ISO datetime | เวลากดส่ง (นาฬิกาเครื่อง) |
 | `app_mode` | `"normal"` \| `"research"` | |
 | `app_version` | string? | `package.json` version |
@@ -108,6 +108,8 @@ selfAssessmentService.hasCompleted(phase): boolean
 selfAssessmentService.getPending(): SelfAssessmentSubmission[]
 selfAssessmentService.getRejected(): SelfAssessmentSubmission[]
 selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean } | null>
+selfAssessmentService.saveDraft(phase, answers, startedAt): void
+selfAssessmentService.loadDraft(phase): { answers, startedAt } | null
 ```
 
 | เมธอด | ทำอะไร | ข้อควรรู้ |
@@ -121,6 +123,12 @@ selfAssessmentService.fetchServerStatus(): Promise<{ pre: boolean; post: boolean
 - `localStorage["naplab_ml_sa_pending"]` เก็บทั้งหมด + cookie `naplab_ml_sa_pending` เก็บ 3 ตัวแรก (กัน cookie เกิน ~4 KB) — อ่านกลับโดยรวมสองที่ตาม `submission_uuid` จึงรอดกรณี LINE ล้าง localStorage
 - `localStorage["naplab_ml_sa_rejected"]` เก็บตัวที่ server ปฏิเสธ (ไว้ตรวจสอบ)
 - **ต่างจากสเปก 09 ข้อ 7.2** ที่ให้ใส่ใน `UserProgress`: แยก key เพราะ cookie `naplab_ml_progress` เก็บ progress ทั้งก้อนอยู่แล้ว ถ้าเพิ่มคิวเข้าไปอาจเกินเพดาน cookie จนเขียน progress ไม่ลง และ `progressService.resetAll()` จะไม่ลบคิวนี้ (submission ที่ค้างยังผูกกับ session เดิมและต้องส่งให้ถึง)
+
+**ร่างคำตอบ (ยังไม่กดส่ง)**
+- หน้าคำถามเรียก `saveDraft()` ทุกครั้งที่เลือกคำตอบ และ `loadDraft()` ตอนเปิดหน้า — รีเฟรช ปิดแอป หรือเน็ตหลุดแล้วกลับมา คำตอบยังอยู่
+- เก็บที่ `localStorage` + cookie ชื่อ `naplab_ml_sa_draft_pre` / `naplab_ml_sa_draft_post`; `submit()` ลบร่างของ phase นั้น
+- ใช้ได้เฉพาะ session และ item set เดิม (รีเซ็ตข้อมูลแล้วได้ session ใหม่ ร่างเก่าจึงไม่ถูกใช้); ข้อที่ไม่รู้จักหรือค่านอก 1–5 ถูกตัดทิ้ง
+- `started_at` ของ submission คือเวลาเปิดหน้าคำถาม**ครั้งแรก** ระยะเวลาทำแบบประเมินจึงรวมช่วงที่ออกไปด้วย
 
 **trigger การ sync อัตโนมัติ** (เหมือน `loggingService`): event `online` + 3 วินาทีหลัง module ถูกโหลด — **frontend ต้อง import service นี้ใน `AppLayout`** เพื่อให้ trigger ทำงานทุกหน้า (ส่วนที่ 9.1)
 

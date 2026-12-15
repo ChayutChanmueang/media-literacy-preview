@@ -114,3 +114,47 @@ test("normal mode: no floating ☰", async ({ page, context, baseURL }) => {
   await page.getByRole("button", { name: "เปิดเมนู" }).click();
   await expect(page.getByTestId("staff-skip-step")).toHaveCount(0);
 });
+
+test("research mode: the menu makes text smaller, larger and normal again, and remembers it", async ({ page, context, baseURL }) => {
+  await setup(context, baseURL!, "research");
+  await page.route("**/api/action-logs", (route) => route.fulfill({ status: 200, json: {} }));
+  const drawer = page.getByRole("dialog", { name: "เมนู" });
+  const home = drawer.getByRole("button", { name: "ไปหน้าแรก" });
+  const px = () => home.evaluate((el) => Math.round(parseFloat(getComputedStyle(el).fontSize)));
+
+  await page.goto("/");
+  await page.getByTestId("floating-menu-button").click();
+  const smaller = drawer.getByRole("button", { name: "เล็กลง" });
+  const larger = drawer.getByRole("button", { name: "ใหญ่ขึ้น" });
+  const normal = drawer.getByRole("button", { name: "ขนาดปกติ" });
+  expect(await px()).toBe(20);
+  await expect(normal).toBeDisabled();
+
+  await smaller.click();
+  expect(await px()).toBe(18);
+  await expect(smaller).toBeDisabled();
+
+  for (let i = 0; i < 4; i++) await larger.click();
+  expect(await px()).toBe(26);
+  await expect(larger).toBeDisabled();
+
+  await page.reload();
+  await page.getByTestId("floating-menu-button").click();
+  expect(await px()).toBe(26);
+
+  await normal.click();
+  expect(await px()).toBe(20);
+});
+
+test("normal mode: no text size buttons, and a saved size changes nothing", async ({ page, context, baseURL }) => {
+  await setup(context, baseURL!, "normal");
+  await context.addCookies([{ name: "naplab_ml_text_size", value: "130", url: baseURL! }]);
+  await page.route("**/api/action-logs", (route) => route.fulfill({ status: 200, json: {} }));
+  await page.goto("/lessons");
+  await page.getByRole("button", { name: "เปิดเมนู" }).click();
+  const drawer = page.getByRole("dialog", { name: "เมนู" });
+  const home = drawer.getByRole("button", { name: "ไปหน้าแรก" });
+  await expect(home).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "ใหญ่ขึ้น" })).toHaveCount(0);
+  expect(await home.evaluate((el) => getComputedStyle(el).fontSize)).toBe("20px");
+});

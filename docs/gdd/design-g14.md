@@ -84,5 +84,5 @@
 ```
 
 - ซอร์สโค้ดเอนจินจัดเก็บที่: `public/games/goosl-marbles/`
-- React Wrapper: [src/components/G14GooslMarbles.tsx](file:///c:/Users/noppon/source/03-NAPLAB/Media-Literacy/src/components/G14GooslMarbles.tsx)
-- Dev Hub Entry: [src/app/dev/games/DevGameHubClient.tsx](file:///c:/Users/noppon/source/03-NAPLAB/Media-Literacy/src/app/dev/games/DevGameHubClient.tsx)
+- React Wrapper: [src/components/G14GooslMarbles.tsx](c:Users/noppon/source/03-NAPLAB/Media-Literacy/src/components/G14GooslMarbles.tsx)
+- Dev Hub Entry: [src/app/dev/games/DevGameHubClient.tsx](c:Users/noppon/source/03-NAPLAB/Media-Literacy/src/app/dev/games/DevGameHubClient.tsx)

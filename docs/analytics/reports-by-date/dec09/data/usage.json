@@ -1,0 +1,401 @@
+{
+    "from": "2026-12-09T04:00:00.000Z",
+    "to": "2026-12-09T10:00:00.000Z",
+    "sessions": 122,
+    "events": 29148,
+    "funnel": {
+        "landing_page_view": 116,
+        "consent_page_view": 107,
+        "consent_submitted": 102,
+        "enter_video": 6,
+        "game_start": 101,
+        "game_complete": 101,
+        "course_completion_view": 86,
+        "generate_certificate": 0
+    },
+    "peakActiveSessions5min": 89,
+    "every5min": [
+        {
+            "slot": "11:00",
+            "activeSessions": 1,
+            "events": 1
+        },
+        {
+            "slot": "12:15",
+            "activeSessions": 1,
+            "events": 6
+        },
+        {
+            "slot": "12:50",
+            "activeSessions": 84,
+            "events": 1165
+        },
+        {
+            "slot": "12:55",
+            "activeSessions": 83,
+            "events": 1220
+        },
+        {
+            "slot": "13:00",
+            "activeSessions": 79,
+            "events": 754
+        },
+        {
+            "slot": "13:05",
+            "activeSessions": 89,
+            "events": 2611
+        },
+        {
+            "slot": "13:10",
+            "activeSessions": 82,
+            "events": 2491
+        },
+        {
+            "slot": "13:15",
+            "activeSessions": 41,
+            "events": 1317
+        },
+        {
+            "slot": "13:20",
+            "activeSessions": 30,
+            "events": 1233
+        },
+        {
+            "slot": "13:25",
+            "activeSessions": 26,
+            "events": 1415
+        },
+        {
+            "slot": "13:30",
+            "activeSessions": 17,
+            "events": 729
+        },
+        {
+            "slot": "13:35",
+            "activeSessions": 11,
+            "events": 569
+        },
+        {
+            "slot": "13:40",
+            "activeSessions": 7,
+            "events": 280
+        },
+        {
+            "slot": "13:45",
+            "activeSessions": 8,
+            "events": 132
+        },
+        {
+            "slot": "13:50",
+            "activeSessions": 82,
+            "events": 1516
+        },
+        {
+            "slot": "13:55",
+            "activeSessions": 87,
+            "events": 6971
+        },
+        {
+            "slot": "14:00",
+            "activeSessions": 67,
+            "events": 3653
+        },
+        {
+            "slot": "14:05",
+            "activeSessions": 27,
+            "events": 1092
+        },
+        {
+            "slot": "14:10",
+            "activeSessions": 9,
+            "events": 169
+        },
+        {
+            "slot": "14:15",
+            "activeSessions": 3,
+            "events": 31
+        },
+        {
+            "slot": "14:20",
+            "activeSessions": 3,
+            "events": 63
+        },
+        {
+            "slot": "14:25",
+            "activeSessions": 4,
+            "events": 220
+        },
+        {
+            "slot": "14:30",
+            "activeSessions": 1,
+            "events": 4
+        },
+        {
+            "slot": "14:35",
+            "activeSessions": 1,
+            "events": 1
+        },
+        {
+            "slot": "14:55",
+            "activeSessions": 1,
+            "events": 1
+        },
+        {
+            "slot": "15:05",
+            "activeSessions": 2,
+            "events": 205
+        },
+        {
+            "slot": "15:10",
+            "activeSessions": 2,
+            "events": 199
+        },
+        {
+            "slot": "15:15",
+            "activeSessions": 1,
+            "events": 175
+        },
+        {
+            "slot": "15:20",
+            "activeSessions": 2,
+            "events": 179
+        },
+        {
+            "slot": "15:25",
+            "activeSessions": 1,
+            "events": 1
+        },
+        {
+            "slot": "15:45",
+            "activeSessions": 1,
+            "events": 1
+        },
+        {
+            "slot": "16:10",
+            "activeSessions": 1,
+            "events": 51
+        },
+        {
+            "slot": "16:15",
+            "activeSessions": 1,
+            "events": 200
+        },
+        {
+            "slot": "16:20",
+            "activeSessions": 1,
+            "events": 179
+        },
+        {
+            "slot": "16:25",
+            "activeSessions": 1,
+            "events": 203
+        },
+        {
+            "slot": "16:30",
+            "activeSessions": 1,
+            "events": 111
+        }
+    ],
+    "topEvents": [
+        {
+            "event": "scoop_catch",
+            "events": 8513,
+            "sessions": 96
+        },
+        {
+            "event": "self_assessment_answer",
+            "events": 2994,
+            "sessions": 103
+        },
+        {
+            "event": "bomb_dodge",
+            "events": 2083,
+            "sessions": 96
+        },
+        {
+            "event": "scoop_miss",
+            "events": 1234,
+            "sessions": 96
+        },
+        {
+            "event": "game_start",
+            "events": 1157,
+            "sessions": 101
+        },
+        {
+            "event": "answer_question",
+            "events": 960,
+            "sessions": 99
+        },
+        {
+            "event": "choose_post",
+            "events": 770,
+            "sessions": 101
+        },
+        {
+            "event": "game_complete",
+            "events": 755,
+            "sessions": 101
+        },
+        {
+            "event": "game_finish",
+            "events": 734,
+            "sessions": 101
+        },
+        {
+            "event": "enter_question",
+            "events": 719,
+            "sessions": 99
+        },
+        {
+            "event": "game_score_continue",
+            "events": 648,
+            "sessions": 100
+        },
+        {
+            "event": "game_intro_start",
+            "events": 644,
+            "sessions": 101
+        },
+        {
+            "event": "enter_post",
+            "events": 639,
+            "sessions": 101
+        },
+        {
+            "event": "game_score_view",
+            "events": 598,
+            "sessions": 101
+        },
+        {
+            "event": "question_select",
+            "events": 359,
+            "sessions": 99
+        },
+        {
+            "event": "answer_complete",
+            "events": 352,
+            "sessions": 99
+        },
+        {
+            "event": "tutorial_step_done",
+            "events": 338,
+            "sessions": 96
+        },
+        {
+            "event": "section_card_view",
+            "events": 335,
+            "sessions": 103
+        },
+        {
+            "event": "select_response",
+            "events": 331,
+            "sessions": 95
+        },
+        {
+            "event": "section_card_continue",
+            "events": 317,
+            "sessions": 100
+        },
+        {
+            "event": "landing_page_view",
+            "events": 303,
+            "sessions": 116
+        },
+        {
+            "event": "section_card_confirm_open",
+            "events": 276,
+            "sessions": 101
+        },
+        {
+            "event": "select_lesson",
+            "events": 240,
+            "sessions": 107
+        },
+        {
+            "event": "double_catch",
+            "events": 235,
+            "sessions": 91
+        },
+        {
+            "event": "self_assessment_intro_view",
+            "events": 233,
+            "sessions": 106
+        },
+        {
+            "event": "self_assessment_continue",
+            "events": 229,
+            "sessions": 103
+        },
+        {
+            "event": "enter_scenario",
+            "events": 221,
+            "sessions": 95
+        },
+        {
+            "event": "self_assessment_page_view",
+            "events": 218,
+            "sessions": 106
+        },
+        {
+            "event": "self_assessment_start",
+            "events": 216,
+            "sessions": 106
+        },
+        {
+            "event": "consent_page_view",
+            "events": 215,
+            "sessions": 107
+        },
+        {
+            "event": "self_assessment_complete_view",
+            "events": 199,
+            "sessions": 103
+        },
+        {
+            "event": "self_assessment_submitted",
+            "events": 185,
+            "sessions": 103
+        },
+        {
+            "event": "game_viewport",
+            "events": 133,
+            "sessions": 96
+        },
+        {
+            "event": "leaderboard_save_skipped",
+            "events": 129,
+            "sessions": 89
+        },
+        {
+            "event": "consent_submitted",
+            "events": 123,
+            "sessions": 102
+        },
+        {
+            "event": "tutorial_start",
+            "events": 120,
+            "sessions": 96
+        },
+        {
+            "event": "course_completion_view",
+            "events": 120,
+            "sessions": 86
+        },
+        {
+            "event": "tutorial_done",
+            "events": 114,
+            "sessions": 96
+        },
+        {
+            "event": "tutorial_scoop_catch",
+            "events": 113,
+            "sessions": 96
+        },
+        {
+            "event": "reading_start",
+            "events": 113,
+            "sessions": 98
+        }
+    ]
+}

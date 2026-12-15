@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getActionLogAnalytics } from "@/lib/analytics";
 import { getSessionModeFromCookies } from "@/lib/appMode";
-import { ensureSession, insertRow } from "@/lib/dataApi";
+import { enqueueActionLog, isActionLogBufferEnabled, writeActionLog } from "@/lib/actionLogBuffer";
 import { isUuid } from "@/lib/sessionRows";
+import { requireStaff } from "@/lib/staffAccess";
 
 const isValidIsoDate = (value: string) => !Number.isNaN(new Date(value).getTime());
 
@@ -28,7 +29,11 @@ async function getUnfilteredAnalyticsCached() {
   return inflightUnfiltered;
 }
 
+// Staff only: this returns usage totals (and per-session counts with ?session_id=), which participants never need.
+// Participants only POST. Allowed with the monitor token or a signed-in /admin account.
 export async function GET(req: NextRequest) {
+  const denied = await requireStaff(req);
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const from = searchParams.get("from") || undefined;
@@ -56,17 +61,27 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { session_id, event_name, page_url, payload } = body;
+    if (typeof event_name !== "string" || event_name === "") {
+      return NextResponse.json({ error: "event_name is required" }, { status: 400 });
+    }
 
-    if (isUuid(session_id)) await ensureSession(session_id, getSessionModeFromCookies(req.cookies));
-
-    const rows = await insertRow<Record<string, unknown>[]>("action_logs", {
+    const row = {
+      id: crypto.randomUUID(),
       session_id: isUuid(session_id) ? session_id : null,
       event_name,
       page_url: page_url || null,
       payload: payload ?? null,
-    });
+      created_at: new Date().toISOString(), // when it arrived, not when the batch is written
+    };
+    const { appMode, cohortCode } = getSessionModeFromCookies(req.cookies);
 
-    return NextResponse.json({ success: true, log: rows[0] }, { status: 201 });
+    if (!isActionLogBufferEnabled()) {
+      await writeActionLog(row, appMode, cohortCode);
+    } else if (!enqueueActionLog(row, appMode, cohortCode)) {
+      return NextResponse.json({ error: "busy" }, { status: 503 });
+    }
+
+    return NextResponse.json({ success: true, log: row }, { status: 201 });
   } catch (error) {
     console.error("Error in POST /api/action-logs:", error);
     return NextResponse.json({ error: "Internal Server Error", details: error instanceof Error ? error.message : String(error) }, { status: 500 });

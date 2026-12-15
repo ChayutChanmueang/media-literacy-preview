@@ -55,11 +55,11 @@ export default function StagePopup({
           textShadow: "0 4px 12px rgba(0,0,0,0.35)",
         }}
       >
-        <p className="font-bold leading-[1.3]" style={{ fontSize: "clamp(24px, 16cqw, 56px)" }}>
+        <p className="font-bold leading-[1.3]" style={{ fontSize: "calc(clamp(24px, 16cqw, 56px) * var(--text-fit, 1))" }}>
           {title}
         </p>
         {subtitle && (
-          <p className="font-bold leading-[1.4]" style={{ fontSize: "clamp(20px, 9cqw, 32px)" }}>
+          <p className="font-bold leading-[1.4]" style={{ fontSize: "calc(clamp(20px, 9cqw, 32px) * var(--text-fit, 1))" }}>
             {subtitle}
           </p>
         )}

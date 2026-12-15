@@ -1,0 +1,45 @@
+﻿session_id,started_at_thai,cohort_code,app_mode,age_range,province,district,sub_district,os,browser,screen,in_activity_window,is_participant,events_that_day
+baec9ac2-9fe3-476c-8279-7d7521fe7e20,2026-08-13 09:40:28,,normal,70-79,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,,,,false,false,1
+1715b9ac-caab-462b-bbf5-1bb53d571ba3,2026-08-14 14:51:23,,normal,80+,อื่น ๆ,อื่น ๆ,อื่น ๆ,iOS,Mobile Chrome,430x932,false,false,2
+574f8e8e-2d54-4d30-8d50-a48768aec4c4,2026-08-16 09:15:45,,normal,70-79,เชียงใหม่,หางดง,ขุนคง,,,,false,false,2
+3bc25b5d-589d-4f2a-9c35-29a5931f019d,2026-08-18 13:48:39,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Linux,Edge,3440x1440,false,false,1
+4f73b07a-054e-4061-a0a2-0744e2eaac82,2026-08-20 09:31:29,,normal,,,,,,,,false,false,1
+60786123-04ea-42f4-b1df-93f84a20b2c8,2026-08-20 11:06:03,,normal,,,,,,,,false,false,2
+544bc239-a85a-4dce-9ca8-c3eba6c5af75,2026-08-20 11:44:23,,normal,,,,,,,,false,false,2
+6c7a4179-824e-4d99-9b62-3626803dff51,2026-08-20 16:34:38,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,360x800,false,false,277
+8d9cf3f8-9e70-4207-8ec8-b9f4ab6c8fa8,2026-08-20 16:38:05,,normal,,,,,,,,false,false,1
+a62f1dd4-c16d-4bf3-9401-999823fd16fa,2026-08-20 18:15:37,,normal,,,,,,,,false,false,3
+6f9af40c-a572-4f2d-8ff4-33b9ff61d046,2026-08-21 07:00:50,,normal,,,,,,,,false,false,14
+7f9d4229-6950-4289-ac06-d9ed85ffa059,2026-08-21 09:12:46,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Chrome,1920x1080,false,false,137
+93f71f6c-2538-4fc6-9ec8-6fefa05470cf,2026-08-21 10:15:15,,normal,,,,,,,,true,false,1
+e51b7428-160e-4b10-bf77-7de02f2cfb53,2026-08-21 10:32:23,,normal,,,,,,,,true,false,1
+a531d239-562c-4b9b-a56e-2199f7fe8e36,2026-08-21 10:32:51,,normal,70-79,แพร่,เมืองแพร่,ในเวียง,Android,Line,384x832,true,true,26
+b369eda2-7c99-471f-b518-96dff341364e,2026-08-21 10:32:55,,normal,50-59,แพร่,สูงเม่น,ร่องกาศ,Android,Line,350x780,true,true,34
+ee6b63e9-a5ed-46fd-9e0b-0fbb349cfa15,2026-08-21 10:33:04,,normal,60-69,แพร่,เมืองแพร่,ในเวียง,Android,Line,360x800,true,true,41
+70b56f54-e230-4e9b-9485-8626c7a10a5b,2026-08-21 10:33:09,,normal,,,,,,,,true,false,1
+b8fa2d20-133e-4cad-87a0-53a2eb6812bc,2026-08-21 10:33:20,,normal,60-69,แพร่,เมืองแพร่,ในเวียง,Android,Line,384x832,true,true,16
+871d9da5-b018-40d2-8aed-e2ea9d912c71,2026-08-21 10:33:27,,normal,60-69,แพร่,เมืองแพร่,ในเวียง,Android,Line,320x712,true,true,17
+29145587-d6a8-444b-a4f7-d6d58cda00b1,2026-08-21 10:33:55,,normal,50-59,แพร่,เมืองแพร่,ในเวียง,iOS,Line,390x844,true,true,5
+37dd909d-b550-42ff-baca-a8d9efd58a6b,2026-08-21 10:34:05,,normal,70-79,แพร่,เมืองแพร่,ในเวียง,Android,Line,385x854,true,true,17
+1874e418-74fb-4f6e-b1fc-9552e7c48726,2026-08-21 10:34:24,,normal,60-69,แพร่,เมืองแพร่,ในเวียง,Android,Line,393x873,true,true,18
+e1a3975b-2b38-4e2e-ad9c-55a36241e77f,2026-08-21 10:35:32,,normal,50-59,แพร่,เมืองแพร่,ในเวียง,Android,Line,385x854,true,true,12
+9b7796a3-462c-4ead-ba23-dd24b0734537,2026-08-21 10:35:45,,normal,,,,,,,,true,false,4
+8516e7dd-58da-4db8-807c-91de45a6809f,2026-08-21 10:35:46,,normal,,,,,,,,true,false,1
+4c42d848-d643-44c6-baa9-ebef913f922a,2026-08-21 10:35:47,,normal,70-79,แพร่,เมืองแพร่,ในเวียง,Android,Line,384x857,true,true,8
+84f37347-6541-49db-8541-3c189271ef5c,2026-08-21 10:36:47,,normal,,,,,,,,true,false,2
+30299f52-ac52-4315-a194-c5c77925387b,2026-08-21 10:40:32,,normal,,,,,,,,true,false,1
+8d10e2b7-da72-437c-aadf-65eb2234416e,2026-08-21 10:45:47,,normal,70-79,แพร่,เมืองแพร่,ในเวียง,Android,Line,360x825,true,true,12
+d110a0d5-9a24-4b50-845f-0979ddd499d6,2026-08-21 11:00:00,,normal,,,,,,,,true,false,1
+36552f41-e03c-4b56-b7d0-e6810a9ec567,2026-08-21 11:04:07,,normal,,,,,,,,true,false,1
+9d95587e-156d-43a3-82ae-9647e7de39e4,2026-08-21 11:11:31,,normal,60-69,แพร่,เมืองแพร่,นาจักร,Android,Line,360x772,true,true,8
+f98106b0-2cd9-4e7e-bcbc-3bb4f9353c96,2026-08-21 11:17:25,,normal,,,,,,,,true,false,1
+d7a22aee-65cc-49ab-a040-bc1214753948,2026-08-21 13:31:04,,normal,,,,,,,,false,false,2
+673aa3b0-2077-4e67-b89b-0ad4cd1b97d1,2026-08-21 13:56:56,,normal,,,,,,,,false,false,1
+7986a230-45b7-417d-9c81-f475bb00130f,2026-08-21 13:57:42,,normal,50-59,เชียงใหม่,เชียงดาว,เชียงดาว,iOS,Line,393x852,false,false,1
+46a15946-397a-48f6-9e8d-9c4a0c87f03f,2026-08-21 14:15:44,,normal,,,,,,,,false,false,1
+e82dbe98-f600-4d15-a0db-81df92ca6e94,2026-08-21 14:26:12,,normal,,,,,,,,false,false,1
+4eb09642-b30b-4836-8439-8ff3deb859b7,2026-08-21 14:37:01,,normal,,,,,,,,false,false,1
+3652dd18-af90-4df7-bb6b-3d64cb65356a,2026-08-21 15:44:05,,normal,,,,,,,,false,false,1
+55916acc-507a-4ae1-97ce-480258063def,2026-08-21 16:07:38,,normal,,,,,,,,false,false,1
+9248eec7-68d0-4fe7-85f7-3ca4c1c47e0e,2026-08-21 19:40:50,,normal,50-59,แพร่,เมืองแพร่,ในเวียง,Android,Line,343x762,false,false,7
+e5fed79f-2182-496b-a6c8-45430d654e2b,2026-08-21 21:15:47,,normal,60-69,แพร่,เมืองแพร่,แม่หล่าย,Android,Line,385x854,false,false,170

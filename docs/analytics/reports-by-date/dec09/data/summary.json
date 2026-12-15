@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "province": "ลำพูน",
+  "session_new_that_day": 113,
+  "sessions_in_activity_window": 106,
+  "consented": 99,
+  "participants": 88,
+  "finished_all_three_topics": null,
+  "events_that_day": 29723,
+  "events_by_participants": 25118,
+  "leaderboard_plays": 1,
+  "leaderboard_plays_linked": 1,
+  "self_assessment": {
+    "pre": 104,
+    "post": 85,
+    "paired": 85,
+    "preMean": 4.4986425339366525,
+    "postMean": 4.804524886877828
+  }
+}

@@ -1,15 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Database, Pause, Play, RefreshCw } from "lucide-react";
-import { signOut } from "@/app/admin/actions";
 import type { DbWorkloadSnapshot } from "@/lib/adminDbWorkload";
 import type { AppMode } from "@/services/progressService";
 
 interface DbWorkloadDashboardProps {
   mode: AppMode;
-  email: string;
 }
 
 interface HistoryPoint {
@@ -125,7 +122,7 @@ function SparklineChart({
   );
 }
 
-export default function DbWorkloadDashboard({ mode, email }: DbWorkloadDashboardProps) {
+export default function DbWorkloadDashboard({ mode }: DbWorkloadDashboardProps) {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [snapshot, setSnapshot] = useState<DbWorkloadSnapshot | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
@@ -213,7 +210,7 @@ export default function DbWorkloadDashboard({ mode, email }: DbWorkloadDashboard
   }, [snapshot]);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main>
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e8f0] pb-4">
         <div>
           <div className="flex items-center gap-3">
@@ -224,7 +221,7 @@ export default function DbWorkloadDashboard({ mode, email }: DbWorkloadDashboard
             </span>
           </div>
           <p className="mt-1 text-caption text-[#475569]">
-            ผู้ใช้งาน: {email} • อัปเดตล่าสุด: {lastUpdatedText} •{" "}
+            อัปเดตล่าสุด: {lastUpdatedText} •{" "}
             {autoRefresh ? "รีเฟรชอัตโนมัติทุก 3 วินาที" : "หยุดชั่วคราว"}
           </p>
         </div>
@@ -246,26 +243,6 @@ export default function DbWorkloadDashboard({ mode, email }: DbWorkloadDashboard
             <RefreshCw size={16} />
             รีเฟรช
           </button>
-          <Link
-            href="/admin/monitor"
-            className="inline-flex min-h-[48px] items-center rounded-lg border border-[#cbd5e1] bg-white px-4 text-button text-[#0f172a] hover:bg-[#f8fafc]"
-          >
-            กราฟเรียลไทม์
-          </Link>
-          <Link
-            href="/admin/data-export"
-            className="inline-flex min-h-[48px] items-center rounded-lg border border-[#cbd5e1] bg-white px-4 text-button text-[#0f172a] hover:bg-[#f8fafc]"
-          >
-            ส่งออกข้อมูล
-          </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="min-h-[48px] rounded-lg border border-[#4c1d95] px-4 text-button text-[#4c1d95] hover:bg-[#f5f3ff] cursor-pointer"
-            >
-              ออกจากระบบ
-            </button>
-          </form>
         </div>
       </header>
 

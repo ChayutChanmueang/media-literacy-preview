@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="title desc">
+  <title id="title">ผักบุ้งไฟแดง</title>
+  <desc id="desc">กองผักบุ้งผัดสีเขียวเงาซอส มีก้านกลวงตัดเป็นท่อน ใบสลด พริกแดงหั่นแว่น และกระเทียมสับ</desc>
+  <defs>
+    <linearGradient id="leafDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7f3a"/>
+      <stop offset="1" stop-color="#255a2c"/>
+    </linearGradient>
+    <linearGradient id="leafFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#86c75a"/>
+      <stop offset="1" stop-color="#4a9442"/>
+    </linearGradient>
+    <radialGradient id="glaze" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#b8682a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#b8682a" stop-opacity="0"/>
+    </radialGradient>
+    <!-- ใบผักบุ้งทรงหัวลูกศรยาว (ใบสลดหลังผัด) -->
+    <symbol id="leaf" overflow="visible">
+      <path d="M0 0C6-7 20-8 40 0C20 8 6 7 0 0Z"/>
+    </symbol>
+    <!-- ท่อนก้านที่ตัดแล้วเห็นรูกลวงตรงปลาย -->
+    <symbol id="cut" overflow="visible">
+      <ellipse rx="4.6" ry="3.6" fill="#c9ec9b"/>
+      <ellipse rx="2.1" ry="1.5" fill="#3d7f2f"/>
+    </symbol>
+    <symbol id="chili" overflow="visible">
+      <circle r="6.4" fill="#d93a27"/>
+      <circle r="4" fill="#f27a50"/>
+      <circle cx="-1.4" cy="-.6" r=".9" fill="#ffe2a8"/>
+      <circle cx="1.3" cy=".9" r=".9" fill="#ffe2a8"/>
+      <circle cx=".6" cy="-1.8" r=".8" fill="#ffe2a8"/>
+    </symbol>
+    <symbol id="garlic" overflow="visible">
+      <path d="M-4 1C-4-2-1-3.4 1.5-3S4.4-.6 3.8 1.6 1 3.6-1.2 3.2-4 2.6-4 1Z" fill="#f7efd9"/>
+      <path d="M-2.6 1.6C-1 2.6 1.6 2.4 3 1" fill="none" stroke="#dfcb9b" stroke-width="1" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <!-- น้ำซอสเงาใต้กอง -->
+  <ellipse cx="120" cy="128" rx="108" ry="18" fill="url(#glaze)"/>
+
+  <!-- ชั้นหลัง: ใบสลดสีเข้มทำเป็นฐานทรงโดม -->
+  <path d="M20 124C12 112 20 98 30 92 28 80 40 68 54 66 58 54 72 48 84 50 92 38 108 34 120 40 132 30 150 32 158 42 172 38 186 48 186 58 200 60 210 74 206 84 220 92 222 108 214 116 218 126 206 132 160 138 80 138 34 132 20 124Z" fill="url(#leafDark)"/>
+  <g fill="url(#leafDark)">
+    <use href="#leaf" width="44" height="18" transform="translate(52 62) rotate(-30)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(98 44) rotate(-58)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(138 40) rotate(-12)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(176 58) rotate(22)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(24 96) rotate(-70)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(194 92) rotate(48)"/>
+  </g>
+
+  <!-- ชั้นกลาง: ก้านกลวงโค้งไขว้กัน -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#4f9a37" stroke-width="8">
+      <path d="M36 114C72 96 118 86 170 56"/>
+      <path d="M58 70C94 86 142 106 206 110"/>
+      <path d="M74 122C100 92 126 64 148 44"/>
+      <path d="M118 126C142 100 170 86 204 80"/>
+      <path d="M42 96C78 76 104 62 120 46"/>
+      <path d="M92 60C124 74 160 92 186 118"/>
+    </g>
+    <g stroke="#a3d86d" stroke-width="2.4" opacity=".9" transform="translate(-1 -2.4)">
+      <path d="M40 112C74 95 118 85 166 58"/>
+      <path d="M62 71C96 86 142 105 200 109"/>
+      <path d="M78 118C102 90 126 65 145 47"/>
+      <path d="M122 123C144 99 170 86 200 81"/>
+      <path d="M46 94C80 75 104 62 117 49"/>
+      <path d="M96 61C126 74 160 92 182 114"/>
+    </g>
+  </g>
+  <g>
+    <use href="#cut" width="12" height="10" transform="translate(170 56) rotate(-30)"/>
+    <use href="#cut" width="12" height="10" transform="translate(148 44) rotate(-45)"/>
+    <use href="#cut" width="12" height="10" transform="translate(58 70) rotate(25)"/>
+    <use href="#cut" width="12" height="10" transform="translate(120 46) rotate(-45)"/>
+  </g>
+
+  <!-- ชั้นหน้า: ใบสีสด + ก้านหน้า -->
+  <g fill="url(#leafFront)">
+    <use href="#leaf" width="44" height="18" transform="translate(70 100) rotate(-20)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(130 92) rotate(28)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(108 74) rotate(-62)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(30 118) rotate(-8)"/>
+    <use href="#leaf" width="44" height="18" transform="translate(168 112) rotate(-4)"/>
+  </g>
+  <g fill="none" stroke="#2f6b2f" stroke-width="1.2" stroke-linecap="round" opacity=".55">
+    <path d="M73 99L108 87"/>
+    <path d="M133 93L164 110"/>
+    <path d="M110 72L126 42"/>
+    <path d="M33 118L70 113"/>
+    <path d="M171 112L208 109"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#5aab3e" stroke-width="8.5">
+      <path d="M56 120C98 106 150 100 200 98"/>
+      <path d="M98 130C112 102 104 74 86 54"/>
+    </g>
+    <g stroke="#b6e584" stroke-width="2.6" transform="translate(-1 -2.6)">
+      <path d="M60 118C100 105 150 100 196 98"/>
+      <path d="M101 126C112 100 105 76 89 58"/>
+    </g>
+  </g>
+  <use href="#cut" width="12" height="10" transform="translate(200 98) rotate(-5)"/>
+  <use href="#cut" width="12" height="10" transform="translate(86 54) rotate(50)"/>
+
+  <!-- พริกแดงหั่นแว่น -->
+  <use href="#chili" width="16" height="16" transform="translate(88 92)"/>
+  <use href="#chili" width="16" height="16" transform="translate(150 72) scale(.9)"/>
+  <use href="#chili" width="16" height="16" transform="translate(178 104) scale(.85)"/>
+  <use href="#chili" width="16" height="16" transform="translate(52 108) scale(.85)"/>
+  <use href="#chili" width="16" height="16" transform="translate(124 112) scale(.95)"/>
+  <use href="#chili" width="16" height="16" transform="translate(112 58) scale(.75)"/>
+
+  <!-- กระเทียมสับ -->
+  <use href="#garlic" width="10" height="8" transform="translate(70 84)"/>
+  <use href="#garlic" width="10" height="8" transform="translate(136 100) rotate(30)"/>
+  <use href="#garlic" width="10" height="8" transform="translate(162 86) rotate(-20) scale(.85)"/>
+  <use href="#garlic" width="10" height="8" transform="translate(104 108) rotate(60) scale(.9)"/>
+  <use href="#garlic" width="10" height="8" transform="translate(192 118) scale(.8)"/>
+  <use href="#garlic" width="10" height="8" transform="translate(40 120) rotate(-40) scale(.85)"/>
+  <use href="#garlic" width="10" height="8" transform="translate(128 52) rotate(15) scale(.75)"/>
+
+  <!-- ไฮไลต์เงาน้ำมัน -->
+  <g fill="#fff" opacity=".45">
+    <ellipse cx="84" cy="98" rx="5" ry="1.6" transform="rotate(-20 84 98)"/>
+    <ellipse cx="142" cy="96" rx="4.5" ry="1.4" transform="rotate(28 142 96)"/>
+    <ellipse cx="154" cy="46" rx="4" ry="1.3" transform="rotate(-12 154 46)"/>
+    <ellipse cx="66" cy="66" rx="4" ry="1.3" transform="rotate(-30 66 66)"/>
+  </g>
+</svg>

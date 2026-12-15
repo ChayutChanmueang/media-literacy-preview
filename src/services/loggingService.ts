@@ -1,5 +1,6 @@
 import { apiClient, type ActionLogInput } from "./apiClient";
 import { progressService } from "./progressService";
+import { isTrialPage } from "@/lib/trialPage";
 
 const OFFLINE_LOGS_KEY = "naplab_ml_offline_logs";
 const MAX_OFFLINE_LOGS = 500;
@@ -32,7 +33,7 @@ export const loggingService = {
    * @param payload - Optional extra metadata
    */
   async logEvent(eventName: string, payload: Record<string, unknown> = {}) {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || isTrialPage()) return;
 
     const session = progressService.getOrCreateSession();
     const sessionId = session?.sessionId || "unknown-session";
@@ -94,6 +95,7 @@ export const loggingService = {
    * Attempt to sync offline logs to backend if connection is available.
    */
   async syncOfflineLogs() {
+    if (isTrialPage()) return;
     if (typeof window === "undefined" || !navigator.onLine || isSyncing) return;
 
     const logs = getOfflineLogs();

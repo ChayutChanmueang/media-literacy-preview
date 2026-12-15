@@ -16,9 +16,6 @@ import { useDevSkip } from "@/lib/devSkip";
 // แล้วถามยืนยันอีกครั้ง (popup) ก่อนเข้าเกม กันกดเลยไปก่อนเนื้อหาบนจอใหญ่จบ
 // PLACEHOLDER: ข้อความ/หน้าตายังไม่ใช่ฉบับจริง
 
-/** ปุ่ม "ต่อไป" เป็นสีเทากดไม่ได้ช่วงนี้ (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ */
-const SECTION_CONTINUE_COOLDOWN_MS = 5000;
-
 export default function SectionCardPage() {
   const params = useParams();
   const router = useRouter();
@@ -65,6 +62,7 @@ export default function SectionCardPage() {
     <div className="flex min-h-0 flex-1 flex-col bg-white">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex min-h-full flex-col items-center justify-center gap-[48px] px-[24px] py-[28px]">
+          {card?.showWaitLabel && <p className="text-center text-display text-[#DC2626]">หยุดรอ</p>}
           <ClipTitleCard topLine="เข้าสู่หัวข้อ" clipName={card?.title ?? sectionId} />
           <p className="px-[12px] text-center text-body-lg text-[#4B4B4B]">
             รับชมเนื้อหาบนจอใหญ่ร่วมกัน
@@ -75,7 +73,8 @@ export default function SectionCardPage() {
       </div>
 
       <div className="shrink-0 px-[24px] pb-action-bar pt-[24px]">
-        <Button3D onClick={handleAskConfirm} cooldownMs={SECTION_CONTINUE_COOLDOWN_MS}>
+        {/* กดไม่ได้ช่วงแรก (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ — เวลาต่างกันตามหัวข้อ */}
+        <Button3D onClick={handleAskConfirm} cooldownMs={card?.continueCooldownMs}>
           ต่อไป
         </Button3D>
       </div>

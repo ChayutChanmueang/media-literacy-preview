@@ -1,11 +1,12 @@
 # Detailed Design Document: G6 — จำลองแชทไลน์ (LINE Chat Simulation)
 
-**สถานะ:** 🏗️ Draft (v2.0 — เปลี่ยนกลไกหลักจาก Tap Hotspot เป็นระบบเลือกตอบกลับ)
+**สถานะ:** ✅ Released — ฉบับสุดท้าย (v2 ระบบเลือกตอบกลับ แทน Tap Hotspot) อยู่ในเกมและเปิดใช้งานจริงแล้ว (ยืนยัน 2026-12-09)  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** ✅ ใช้งานจริง (`src/components/G6LineSimulation.jsx`, lesson id `topic-6`) — อยู่ในสายเนื้อเรื่อง "รู้ทันสื่อ รู้ทันเอไอ" (`FLOW_SEQUENCE`: คลิป topic-1 → G1 → คลิป topic-6 → **G6** → คลิป topic-3 → G3), โหมดวิจัย (หลัง G1 ในหัวข้อ "รู้ทันภัยหลอกลวงออนไลน์"), โหมดอิสระ › "เกมเพื่อการเรียนรู้" ชื่อ "เกมจำลองแชทไลน์" และ Dev Game Hub — ปุ่มตอบ 2 ปุ่ม "กดตอบทันที" / "หยุดคิด" สุ่มเล่นรอบละ 3 สถานการณ์ (`SCENARIOS_PER_ROUND`)  
 **หมวดหมู่:** 2. Simulation Games
 **ความสำคัญ:** Must Have — Topic 2: Scams
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)
 **ผู้ออกแบบ:** ทีมวิชาการ NAPLAB
-**เวอร์ชัน:** 2.1 | **อัปเดตล่าสุด:** 2026-08-18
+**เวอร์ชัน:** 2.1 (Final) | **อัปเดตล่าสุด:** 2026-12-09
 
 > **หมายเหตุ v2.1 (2026-08-18):** หัวแชทเหลือเฉพาะโปรไฟล์กับชื่อบัญชี — **ไม่ใส่** ปุ่มย้อนกลับ, ปุ่มโทร, วิดีโอคอล, ค้นหา หรือเมนู เพราะผู้สูงอายุอาจเข้าใจผิดว่ากดออกจากเกมหรือโทรออกได้ ปุ่มโทรสายด่วนจริงยังอยู่ที่การ์ดสรุปท้ายบท (`tel:`)
 
@@ -250,7 +251,7 @@ const SCENARIOS = [
 ---
 
 ## Related Documents
-- Mechanics: [Core Mechanics](./01-mechanics.md#g6--จำลองแชท-line-line-chat-simulation-must--topic-2-scams)
+- Mechanics: [Core Mechanics](./01-mechanics.md#g6)
 - Concept: [Concept & Architecture](./00-concept.md)
 - Art Direction: [Art Direction & Accessibility](./03-art-direction.md)
 - User Story: [US-GAME-06](../agile/user-stories/archives/US-GAME-06.md)

@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { signOut } from "@/app/admin/actions";
+import AdminNav from "@/components/admin/AdminNav";
+import { canEdit } from "@/lib/adminData/ops";
 import DbWorkloadDashboard from "@/components/admin/DbWorkloadDashboard";
 import { getExportMode, isDataExportEnabled } from "@/lib/adminAuth";
 import { createSupabaseServerClient, getAdminIdentity } from "@/lib/supabase/server";
@@ -31,5 +33,10 @@ export default async function AdminDbWorkloadPage() {
     );
   }
 
-  return <DbWorkloadDashboard mode={getExportMode()} email={identity.email ?? identity.userId} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <AdminNav current="/admin/db-workload" email={identity.email ?? identity.userId} editor={canEdit(identity.email)} />
+      <DbWorkloadDashboard mode={getExportMode()} />
+    </div>
+  );
 }

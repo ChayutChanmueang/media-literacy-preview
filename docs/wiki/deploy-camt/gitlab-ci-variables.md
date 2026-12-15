@@ -6,6 +6,8 @@
 
 ## 1. ใส่ใน GitLab (`Settings → CI/CD → Variables`)
 
+> ⚠️ **หัวข้อ 1 และ 3 เลิกใช้แล้ว** — CI ปัจจุบัน build image เข้า GitLab Registry ด้วยตัวแปรที่ GitLab ให้มาเอง ไม่ deploy และไม่ต้องตั้งตัวแปรใด ดู [image จาก GitLab CI](./docker-portainer-guide.md#image-จาก-gitlab-ci)
+
 ใช้สำหรับให้ GitLab CI build Docker image และสั่ง Portainer (`https://dev2.camt.cmu.ac.th/`) อัปเดต Stack อัตโนมัติ (วิธี B)
 
 | Key | ตัวอย่างค่า | Masked | Protected | Expand | หมายเหตุ |

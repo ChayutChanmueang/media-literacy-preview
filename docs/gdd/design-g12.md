@@ -1,6 +1,7 @@
 # Detailed Design Document: G12 — อย่ากดลิงก์จี้ ถ้าไม่รีบหยุดกด (Don't Click the Phish)
 
 **สถานะ:** 🔨 Prototype (Dev Game Hub `/dev/games` — ยังไม่ผูกบทเรียน learner)  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** ⚠️ โค้ด `src/components/G12ChuzzleStop.tsx` (+ `src/lib/match-ring/`) ยังอยู่ แต่ **ไม่ได้ต่อที่ไหนแล้ว** — ไม่อยู่ใน Dev Game Hub, ไม่มี route บทเรียน, ไม่อยู่ในโหมดใด (มีชื่อเฉพาะในรายการยกเว้นของ `typography-guard.test.ts`) ข้อความ "Dev Game Hub" ในบรรทัดสถานะด้านบนจึงไม่ตรงแล้ว — **ตัดสินใจคงไว้แบบนี้ (2026-12-09):** G12 ไม่ผ่านขั้น Draft/Prototype จึงไม่เปิดใช้ที่ไหน  
 **หมวดหมู่:** 3. Motivation & Empowerment Action Game + ผสม Simulation (คอมเมนต์ลิงก์ย่อ)  
 **ความสำคัญ:** Should Have — Topic 2: Scams (Malicious Links)  
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)  

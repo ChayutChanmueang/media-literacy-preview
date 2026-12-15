@@ -410,7 +410,7 @@ describe("GET /api/analytics/export", () => {
     });
   });
 
-  describe("docs/analytics/scripts/export-action-logs.cjs HTTP mode", () => {
+  describe("docs/analytics/scripts/export/export-action-logs.cjs HTTP mode", () => {
     it("fetches /api/analytics/export with Bearer key when ANALYTICS_BASE_URL + ANALYTICS_EXPORT_KEY are set and --http is passed", async () => {
       const execFileAsync = promisify(execFile);
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ml-export-script-"));
@@ -435,7 +435,7 @@ describe("GET /api/analytics/export", () => {
         await execFileAsync(
           process.execPath,
           [
-            path.join(root, "docs/analytics/scripts/export-action-logs.cjs"),
+            path.join(root, "docs/analytics/scripts/export/export-action-logs.cjs"),
             "--http",
             "--event=play_video",
             "--from=2026-12-01",

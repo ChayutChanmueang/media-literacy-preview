@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { signOut } from "@/app/admin/actions";
+import AdminNav from "@/components/admin/AdminNav";
+import { canEdit } from "@/lib/adminData/ops";
 import DataExportForm from "@/components/admin/DataExportForm";
 import { getExportMode, isDataExportEnabled } from "@/lib/adminAuth";
 import { callRpc } from "@/lib/dataApi";
@@ -45,5 +47,10 @@ export default async function DataExportPage() {
   }
 
   const mode = getExportMode();
-  return <DataExportForm mode={mode} email={identity.email ?? identity.userId} meta={await loadMeta(mode)} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <AdminNav current="/admin/data-export" email={identity.email ?? identity.userId} editor={canEdit(identity.email)} />
+      <DataExportForm mode={mode} meta={await loadMeta(mode)} />
+    </div>
+  );
 }

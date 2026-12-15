@@ -1,0 +1,24 @@
+# Stack แยกต่างหาก "ageconnect-ml-runner-318" — ห้ามรวมกับ stack ของ App (ageconnect-ml-318) หรือ DB
+# เพราะ deploy จะ redeploy stack ของ App และ runner จะถูกหยุดกลางงาน
+# image ต้อง build ไว้ก่อนใน Portainer (ดู Dockerfile ข้างๆ)
+services:
+  runner:
+    image: naplab-camt-runner:1
+    container_name: ageconnect-ml-runner-318
+    restart: unless-stopped
+    volumes:
+      - runner-config:/etc/gitlab-runner   # เก็บ config.toml (มี runner token) — ไม่ใส่ token ใน compose
+    networks:
+      - runner-net                         # network ของตัวเอง: ไม่เข้า network/volume ของ DB หรือ App
+    # dev2.camt.cmu.ac.th ชี้ไป IP สาธารณะ (202.28.25.35) ซึ่งเครื่องข้างในเรียกไม่ได้ (hairpin NAT: timeout)
+    # ให้ชื่อนี้ชี้ไป Docker host แทน (443 ของ Portainer/reverse proxy เปิดอยู่ที่ host เดียวกัน) ใบรับรองยังตรงชื่อ
+    extra_hosts:
+      - "dev2.camt.cmu.ac.th:host-gateway"
+      # สคริปต์ deploy ตรวจ https://ageconnect.camt.cmu.ac.th/api/health หลังอัปเดต (ชื่อนี้ก็ติด hairpin เช่นกัน)
+      - "ageconnect.camt.cmu.ac.th:host-gateway"
+
+networks:
+  runner-net: {}
+
+volumes:
+  runner-config: {}

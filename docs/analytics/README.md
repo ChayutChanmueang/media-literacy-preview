@@ -10,6 +10,16 @@
 - นับเฉพาะผู้ใช้ในกิจกรรมอบรมแบบกลุ่ม ตัดการเข้าใช้รายบุคคลและการทดสอบของทีมพัฒนา: **5 ครั้ง, 3 จังหวัด, 145 คน** (อายุ 50+ 112 คน, จบครบ 3 หัวข้อ 88 คน)
 - รวมข้อมูลจาก `reports-by-date/sep19/` และ log ดิบของ `reports-by-date/aug07/`, `reports-by-date/aug18/`, `reports-by-date/aug19/` พร้อมเกณฑ์คัดข้อมูลและตารางเทียบกับรายงานเดิม
 
+### 🌟 [รอบข้อมูล 11 ธันวาคม 2026 (`dec11`) — กิจกรรมภาคสนามแม่ริม เชียงใหม่ + pre/post](./reports-by-date/dec11/README.md)
+- 33 session (พีค 25 ใน 5 นาที) ระบบปกติตลอดช่วง ไม่มี ALERT
+- ผล pre/post (ครบคู่ 17): เฉลี่ย 4.43 → 4.54 (+0.11) ไม่มีนัยสำคัญ (p = 0.146) · post เกือบทั้งหมดมาจากปุ่มข้ามของเจ้าหน้าที่ · ฉบับเต็ม [`dec11_pre_post_statistics.md`](./reports-by-date/dec11/dec11_pre_post_statistics.md)
+
+### 🌟 [รอบข้อมูล 9 ธันวาคม 2026 (`dec09`) — ทดสอบระบบ + กิจกรรมภาคสนามลำพูน + pre/post](./reports-by-date/dec09/README.md)
+- สรุปการทดสอบ: load test สูงสุด 170 คนพร้อมกัน ไม่มี error · กิจกรรมจริง 119 session (พีค 89 ใน 5 นาที) ระบบปกติ
+- ผล pre/post (ครบคู่ 85): เฉลี่ย 4.50 → 4.81 (+0.31) เพิ่ม 54 / เท่าเดิม 30 / ลด 1 · ฉบับเต็ม [`dec09_pre_post_statistics.md`](./reports-by-date/dec09/dec09_pre_post_statistics.md)
+- เป็นรอบแรกที่ดึงข้อมูลผ่าน Monitor API (`/api/monitor/*`) แทนการส่งออก event log
+- วิเคราะห์รายคู่: [`dec09_paired_analysis.md`](./reports-by-date/dec09/dec09_paired_analysis.md) (Wilcoxon, dz, bootstrap CI จากข้อมูลรายคนใน Supabase Cloud)
+
 ### 🖥️ [รอบข้อมูล 21 ตุลาคม 2026 (`oct21`) — เซิร์ฟเวอร์ self-host 2 เครื่อง](./reports-by-date/oct21/README.md)
 - แยกรายงานต่อเครื่อง: [`100.75.225.202` (โหมดปกติ)](./reports-by-date/oct21/oct21_server-202_report.md) — 11 sessions, 1,339 actions · [`100.75.146.233` (โหมดวิจัย)](./reports-by-date/oct21/oct21_server-233_report.md) — 6 sessions, 307 actions
 - ช่วงข้อมูล 20–21 ต.ค. 2026 น่าจะเป็นข้อมูลทดสอบของทีม ใช้ตรวจระบบเท่านั้น — พบ Leaderboard G13 บันทึกลง DB ไม่สำเร็จ 4 ครั้งบนเครื่อง 202
@@ -51,7 +61,7 @@
 
 - **ส่งออกข้อมูลสถิติภาพรวม (JSON Snapshot) เข้าสู่ `sep19`**:
   ```bash
-  node scripts/analytics/export_all_analytics.cjs
+  node docs/analytics/scripts/export/export_all_analytics.cjs
   ```
 - **ส่งออกไฟล์ CSV แยก 8 มิติ (พร้อมเปิดใน Microsoft Excel)**:
   ```bash
@@ -59,7 +69,7 @@
   ```
 - **สร้างแผนภูมิและกราฟสรุปผล (PNG Charts) ใน `sep19`**:
   ```bash
-  python scripts/analytics/generate_unique_user_charts.py
+  python docs/analytics/scripts/charts/generate_unique_user_charts.py
   ```
 - **ดึง Action Logs ดิบสำหรับการลงพื้นที่เฉพาะกิจ (Field Test)**:
   ```bash

@@ -1,0 +1,20 @@
+{
+  "date": "2026-09-18",
+  "province": "น่าน",
+  "session_new_that_day": 72,
+  "sessions_in_activity_window": 66,
+  "consented": 63,
+  "participants": 54,
+  "finished_all_three_topics": 33,
+  "events_that_day": 11741,
+  "events_by_participants": 10278,
+  "leaderboard_plays": 15,
+  "leaderboard_plays_linked": 0,
+  "self_assessment": {
+    "pre": 0,
+    "post": 0,
+    "paired": 0,
+    "preMean": null,
+    "postMean": null
+  }
+}

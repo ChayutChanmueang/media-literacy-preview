@@ -19,7 +19,7 @@ export function RankBadge({ rank }: { rank: number }) {
   const medal = MEDALS[rank];
   if (medal) {
     return (
-      <span className="flex size-[52px] shrink-0 items-center justify-center text-[40px] leading-none" aria-label={`อันดับ ${rank}`} data-type-exempt="medal emoji">
+      <span className="flex size-[52px] shrink-0 items-center justify-center text-[calc(40px*var(--text-fit,1))] leading-none" aria-label={`อันดับ ${rank}`} data-type-exempt="medal emoji">
         {medal}
       </span>
     );

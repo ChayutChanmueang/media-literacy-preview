@@ -1,0 +1,9 @@
+﻿step_order,step,sessions
+1,landing_page_view,116
+2,consent_page_view,107
+3,consent_submitted,102
+4,enter_video,6
+5,game_start,101
+6,game_complete,101
+7,course_completion_view,86
+8,generate_certificate,0

@@ -99,11 +99,11 @@ flowchart TD
 | **Quiz Visuals** | `generate_quiz_charts.py` | พล็อตชาร์ตคะแนนก่อน-หลังเรียน (Pre vs Post Mean & Donut) และความถูกต้องรายข้อ | `quiz_pre_post_comparison.png`, `quiz_item_difficulty.png` |
 | **Field Visuals** | `generate_field_analytics.py` | พล็อตชาร์ต 8 มิติสำหรับการอบรมภาคสนาม (Timeline, OS, Game Accuracy, ฯลฯ) | `aug19_*.png` |
 | **Master Runner** | `../run_analytics.ps1` | สคริปต์ PowerShell สำหรับสั่งงาน Pipeline ทั้งหมดแบบ Interactive / CLI | สั่งงานครบวงจรผ่าน Terminal |
-| **Aggregated JSON** | `scripts/analytics/export_all_analytics.cjs` | รัน Aggregate Query สรุปสถิติผู้ใช้, Demographics, Timeline, Funnel | `docs/analytics/reports-by-date/sep19/unique_users_data.json` |
+| **Aggregated JSON** | `docs/analytics/scripts/export/export_all_analytics.cjs` | รัน Aggregate Query สรุปสถิติผู้ใช้, Demographics, Timeline, Funnel | `docs/analytics/reports-by-date/sep19/unique_users_data.json` |
 | **Field Stats JSON** | `scripts/analytics/compute_aug19_stats.py` | กรอง Log เฉพาะช่วงเวลาอบรมและสกัดตัวเลขสถิติเชิงลึก | `docs/analytics/reports-by-date/<folder>/summary_stats.json` |
-| **Visualization** | `scripts/analytics/generate_unique_user_charts.py` | อ่าน JSON แล้วพล็อตชาร์ต Demographics, Timeline, Funnel (PNG) | `sep19_unique_user_*.png` (3 ชาร์ต) |
+| **Visualization** | `docs/analytics/scripts/charts/generate_unique_user_charts.py` | อ่าน JSON แล้วพล็อตชาร์ต Demographics, Timeline, Funnel (PNG) | `sep19_unique_user_*.png` (3 ชาร์ต) |
 | **Field Visuals** | `scripts/analytics/generate_aug19_analytics.py` | พล็อตชาร์ต 8 มิติสำหรับการอบรมภาคสนาม (Timeline, OS, Game Accuracy, ฯลฯ) | `aug19_*.png` (8 ชาร์ต) |
-| **Ad-hoc SQL** | `scripts/analytics/analytics-queries.sql` | รวบรวมชุดคำสั่ง SQL สำหรับรันใน Supabase SQL Editor | สถิติตรวจสอบแบบทันที (Interactive Queries) |
+| **Ad-hoc SQL** | `docs/analytics/scripts/sql/analytics-queries.sql` | รวบรวมชุดคำสั่ง SQL สำหรับรันใน Supabase SQL Editor | สถิติตรวจสอบแบบทันที (Interactive Queries) |
 
 ---
 
@@ -144,13 +144,13 @@ flowchart TD
 cd projects/media-literacy
 
 # 2. ดึงข้อมูลสรุปสถิติระดับภาพรวมออกมาเป็น JSON
-node scripts/analytics/export_all_analytics.cjs
+node docs/analytics/scripts/export/export_all_analytics.cjs
 
 # 3. ส่งออกข้อมูลจำแนกตามโดเมนเป็นไฟล์ CSV แยก 8 มิติ (พร้อมเปิดใน Microsoft Excel)
 node scripts/analytics/export_sep19_csvs.cjs
 
 # 4. สร้างแผนภูมิและชาร์ตกราฟิกความละเอียดสูง (Demographics, Timeline, Funnel)
-python scripts/analytics/generate_unique_user_charts.py
+python docs/analytics/scripts/charts/generate_unique_user_charts.py
 ```
 
 > **ผลลัพธ์ที่ได้**:

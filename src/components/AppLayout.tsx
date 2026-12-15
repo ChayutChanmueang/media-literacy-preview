@@ -11,7 +11,9 @@ import { selfAssessmentService } from "@/services/selfAssessmentService";
 import { FLOW_POST_TEST_PATH } from "@/lib/flow";
 import LeaderboardGamePicker from "@/components/LeaderboardGamePicker";
 import { AudioSettingsPanel } from "@/components/AudioToggle";
+import TextSizePanel from "@/components/TextSizePanel";
 import { clearAudioSettings } from "@/lib/audio/audioSettings";
+import { DEFAULT_TEXT_SIZE, setTextSize } from "@/lib/textFit";
 import { DEV_SKIP_ENABLED, useDevSkipHandler } from "@/lib/devSkip";
 import pkg from "../../package.json";
 
@@ -78,6 +80,11 @@ export default function AppLayout({
   const [skipMode, setSkipMode] = useState<"skip" | "back">("skip");
 
   // Sync state and run client-side reconciliation
+  // Tells the inline notice script (src/lib/clientSupport.ts) that the app loaded and hydrated.
+  useEffect(() => {
+    (window as unknown as { __naplabReady?: boolean }).__naplabReady = true;
+  }, []);
+
   useEffect(() => {
     // The dev game hub (US-03-R4) must not create a session — testing a game should
     // leave no trace in the data the research team reads
@@ -147,6 +154,7 @@ export default function AppLayout({
     if (window.confirm("คุณต้องการรีเซ็ตข้อมูลและความคืบหน้าทั้งหมดใช่หรือไม่?")) {
       progressService.resetAll();
       clearAudioSettings();
+      setTextSize(DEFAULT_TEXT_SIZE); // the next person on this phone starts at the normal size
       loggingService.logEvent("reset_application_state");
 
       // Clear cookie size, session, and progress; preserve APP_MODE_COOKIE / COHORT_CODE_COOKIE
@@ -175,6 +183,7 @@ export default function AppLayout({
 
     if (window.confirm(confirmMessage)) {
       progressService.resetAll();
+      setTextSize(DEFAULT_TEXT_SIZE);
       loggingService.logEvent("dev_switch_app_mode", { to: nextMode });
 
       document.cookie = `${APP_MODE_COOKIE}=${nextMode}; path=/; max-age=86400; samesite=lax`;
@@ -486,6 +495,9 @@ export default function AppLayout({
               <span>รีเซ็ตข้อมูล</span>
             </button>
           </nav>
+
+          {/* โหมดวิจัยเท่านั้น: ปรับขนาดตัวอักษรของแอป (src/lib/textFit.ts) */}
+          {appMode === "research" && <TextSizePanel />}
 
           {/* โหมดวิจัย: ปุ่มสำหรับเจ้าหน้าที่ (ดู showStaffSkip) — แยกกลุ่มชัดเจน และกดแล้วต้องยืนยันอีกครั้ง */}
           {showStaffSkip && (

@@ -1,0 +1,20 @@
+{
+  "date": "2026-08-19",
+  "province": "แพร่",
+  "session_new_that_day": 60,
+  "sessions_in_activity_window": 47,
+  "consented": 43,
+  "participants": 41,
+  "finished_all_three_topics": 29,
+  "events_that_day": 17184,
+  "events_by_participants": 15079,
+  "leaderboard_plays": 27,
+  "leaderboard_plays_linked": 0,
+  "self_assessment": {
+    "pre": 0,
+    "post": 0,
+    "paired": 0,
+    "preMean": null,
+    "postMean": null
+  }
+}

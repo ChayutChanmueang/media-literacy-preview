@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic";
 
 export default function AdminIndexPage() {
   if (!isDataExportEnabled()) notFound();
-  redirect("/admin/data-export");
+  redirect("/admin/data");
 }

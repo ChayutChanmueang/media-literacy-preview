@@ -1,0 +1,20 @@
+{
+  "date": "2026-08-10",
+  "province": "เชียงใหม่",
+  "session_new_that_day": 55,
+  "sessions_in_activity_window": 40,
+  "consented": 32,
+  "participants": 28,
+  "finished_all_three_topics": 22,
+  "events_that_day": 10405,
+  "events_by_participants": 9462,
+  "leaderboard_plays": 0,
+  "leaderboard_plays_linked": 0,
+  "self_assessment": {
+    "pre": 0,
+    "post": 0,
+    "paired": 0,
+    "preMean": null,
+    "postMean": null
+  }
+}

@@ -17,12 +17,12 @@
 - 🟢 **[Feature / System Name 1]**:
   - **Details**: [สรุปสิ่งที่พัฒนา]
   - **Impact**: [ประโยชน์หรือผลกระทบเชิงบวก]
-  - **User Story**: [US-XXX](file:///path/to/US-XXX.md)
+  - **User Story**: [US-XXX](file:/path/to/US-XXX.md)
 
 - 🟢 **[Feature / System Name 2]**:
   - **Details**: [สรุปสิ่งที่พัฒนา]
   - **Impact**: [ประโยชน์หรือผลกระทบเชิงบวก]
-  - **User Story**: [US-YYY](file:///path/to/US-YYY.md)
+  - **User Story**: [US-YYY](file:/path/to/US-YYY.md)
 
 ---
 

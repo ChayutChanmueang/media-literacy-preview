@@ -5,7 +5,7 @@
 services:
   db:
     container_name: ageconnect-ml-db
-    image: ${SUPABASE_DB_IMAGE:-naplabstudio/media-literacy-supabase-db:0.1.0}
+    image: ${SUPABASE_DB_IMAGE:-naplabstudio/media-literacy-supabase-db:0.32.2}
     restart: unless-stopped
     volumes:
       - ageconnect_ml_db_data:/var/lib/postgresql/data
@@ -97,7 +97,7 @@ services:
 
   api-gw:
     container_name: ageconnect-ml-envoy
-    image: ${SUPABASE_ENVOY_IMAGE:-naplabstudio/media-literacy-supabase-envoy:0.1.0}
+    image: ${SUPABASE_ENVOY_IMAGE:-naplabstudio/media-literacy-supabase-envoy:0.32.2}
     restart: unless-stopped
     depends_on:
       auth:

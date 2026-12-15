@@ -69,6 +69,8 @@ SITE_URL=https://ageconnect.camt.cmu.ac.th
 
 ## Build custom images
 
+> ⚠️ 2026-12-10: เลิกใช้ Docker Hub แล้ว คำสั่ง `docker push` ด้านล่างใช้ไม่ได้ ส่ง image เข้าเซิร์ฟเวอร์ผ่าน Portainer (Images > Import) แทน
+
 DB image รวม SQL init และ Envoy image รวม config ไว้แล้ว จึงไม่ใช้ bind mount จาก Git checkout
 
 1. Build
@@ -96,7 +98,7 @@ DB image รวม SQL init และ Envoy image รวม config ไว้แ�
    - **Reference:** `refs/heads/main` (หรือ `refs/heads/feat/supabase-selfhost` ช่วงทดสอบ)
    - **Compose path:** `docker/supabase-selfhost/docker-compose.yml`
    - **Additional paths:** ไม่ต้องใส่ เพราะ init scripts และ Envoy config ถูกบรรจุใน custom images แล้ว
-2. **Environment variables:** อัปโหลดค่าจาก `.env.camt-supa-stack` (ไฟล์กำหนด `networks.default.name: supabase_default` ไว้แล้ว ตั้งชื่อ stack ได้ตามต้องการ)
+2. **Environment variables:** อัปโหลดค่าจาก `.env.camt-supa-stack` ชื่อ stack คือ `ageconnect-supabase-318` (`scripts/db/camt-portainer.cjs` หา container ฐานข้อมูลจากชื่อนี้) ส่วน network `supabase_default` ไฟล์กำหนดไว้แล้ว
 3. **Deploy** แล้วตรวจ logs ของ `ageconnect-ml-db` จนกว่า initdb + schema เสร็จ และทุก container (`db`, `rest`, `auth`, `api-gw`, `meta`, `studio`) ขึ้น `healthy`
    - healthcheck ของ `db` มี `start_period: 120s`, service อื่นมี `start_period` 30–60 วินาที และทุก service retry 30 ครั้ง
    - `depends_on` ใช้ `service_started` เพื่อไม่ให้ Portainer rollback ทั้ง stack ก่อนเปิด log ได้ ส่วน `restart: unless-stopped` และ healthcheck ทำหน้าที่รอ service เพื่อนกัน

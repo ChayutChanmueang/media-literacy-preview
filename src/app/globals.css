@@ -4,35 +4,36 @@
  * Text styles from Figma (docs/wiki/design/07-typography.md). Each gives text-<name> with its size,
  * line height and weight together — don't add font-bold, leading-… etc. next to it. Colors are not part of it.
  * In games that shrink on small screens use gp-type-<name> instead (defined with the gp-* utilities below).
+ * --text-fit (src/lib/textFit.ts, research mode only) cancels the phone's font-size setting; unset = 1.
  */
 @theme {
-  --text-display: 40px;
-  --text-display--line-height: 48px;
+  --text-display: calc(40px * var(--text-fit, 1));
+  --text-display--line-height: calc(48px * var(--text-fit, 1));
   --text-display--font-weight: 700;
-  --text-h1: 32px;
-  --text-h1--line-height: 40px;
+  --text-h1: calc(32px * var(--text-fit, 1));
+  --text-h1--line-height: calc(40px * var(--text-fit, 1));
   --text-h1--font-weight: 700;
-  --text-h2: 28px;
-  --text-h2--line-height: 36px;
+  --text-h2: calc(28px * var(--text-fit, 1));
+  --text-h2--line-height: calc(36px * var(--text-fit, 1));
   --text-h2--font-weight: 700;
-  --text-h3: 24px;
-  --text-h3--line-height: 32px;
+  --text-h3: calc(24px * var(--text-fit, 1));
+  --text-h3--line-height: calc(32px * var(--text-fit, 1));
   --text-h3--font-weight: 600;
-  --text-body-lg: 22px;
-  --text-body-lg--line-height: 32px;
+  --text-body-lg: calc(22px * var(--text-fit, 1));
+  --text-body-lg--line-height: calc(32px * var(--text-fit, 1));
   --text-body-lg--font-weight: 400;
-  --text-body: 20px;
-  --text-body--line-height: 30px;
+  --text-body: calc(20px * var(--text-fit, 1));
+  --text-body--line-height: calc(30px * var(--text-fit, 1));
   --text-body--font-weight: 400;
-  --text-button: 20px;
-  --text-button--line-height: 30px;
+  --text-button: calc(20px * var(--text-fit, 1));
+  --text-button--line-height: calc(30px * var(--text-fit, 1));
   --text-button--font-weight: 600;
-  --text-caption: 18px;
-  --text-caption--line-height: 26px;
+  --text-caption: calc(18px * var(--text-fit, 1));
+  --text-caption--line-height: calc(26px * var(--text-fit, 1));
   --text-caption--font-weight: 400;
   /* only for text nobody needs to read (credits, version number) */
-  --text-small: 12px;
-  --text-small--line-height: 16px;
+  --text-small: calc(12px * var(--text-fit, 1));
+  --text-small--line-height: calc(16px * var(--text-fit, 1));
   --text-small--font-weight: 400;
 }
 
@@ -72,8 +73,9 @@
   --radius-pill: 9999px;
   
   font-family: var(--font-content);
-  /* Body (20px) — also the rem base for Tailwind spacing */
-  font-size: var(--text-body);
+  /* Rem base for Tailwind spacing (= Body 20px). Not --text-body: that one follows --text-fit, and boxes must not.
+     <body> sets --text-body again for inherited text. */
+  font-size: 20px;
   color: var(--text-primary);
   background-color: var(--bg-app);
   line-height: 1.6;
@@ -1053,6 +1055,19 @@ h2 {
  * that use them (GameIntro, Button3D, …) render exactly as before anywhere outside .gp-compact.
  * Tap targets keep their own min-h-[48px] floor at the call site.
  */
+/* Labels in fixed-size buttons (GameAnswerButton, Button3D; they use H2, H3 and Button): follow the player's text size when it is smaller, never past the designed size */
+.text-fit-cap {
+  --text-fit-capped: min(var(--text-fit, 1), var(--text-fit-base, 1));
+}
+.text-fit-cap > * {
+  --text-fit: var(--text-fit-capped);
+  --text-h2: calc(28px * var(--text-fit-capped));
+  --text-h2--line-height: calc(36px * var(--text-fit-capped));
+  --text-button: calc(20px * var(--text-fit-capped));
+  --text-button--line-height: calc(30px * var(--text-fit-capped));
+  --text-h3: calc(24px * var(--text-fit-capped));
+  --text-h3--line-height: calc(32px * var(--text-fit-capped));
+}
 .gp-compact {
   --gp-s: 1;
   --gp-t: 1;
@@ -1137,14 +1152,15 @@ h2 {
 }
 /* min(base, …) keeps text that is already under 18px at its own size instead of enlarging it */
 @utility gp-text-* {
-  font-size: min(--value(integer) * 1px, max(18px, calc(--value(integer) * 1px * var(--gp-t, 1))));
+  font-size: calc(min(--value(integer) * 1px, max(18px, --value(integer) * 1px * var(--gp-t, 1))) * var(--text-fit, 1));
 }
 @utility gp-leading-* {
-  line-height: calc(--value(integer) * 1px * var(--gp-t, 1));
+  line-height: calc(--value(integer) * 1px * var(--gp-t, 1) * var(--text-fit, 1));
 }
 /* text styles (text-h1, text-body, …) that shrink with --gp-t like gp-text-*, never below 18px (Small stays 12px) */
 @utility gp-type-* {
-  font-size: min(--value(--text-*), max(18px, calc(--value(--text-*) * var(--gp-t, 1))));
+  /* the tokens already include --text-fit, so only the 18px floor needs it */
+  font-size: min(--value(--text-*), max(18px * var(--text-fit, 1), calc(--value(--text-*) * var(--gp-t, 1))));
   line-height: calc(--value(--text-*--line-height) * var(--gp-t, 1));
   font-weight: --value(--text-*--font-weight);
 }

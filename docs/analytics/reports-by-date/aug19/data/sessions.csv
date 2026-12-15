@@ -1,0 +1,74 @@
+﻿session_id,started_at_thai,cohort_code,app_mode,age_range,province,district,sub_district,os,browser,screen,in_activity_window,is_participant,events_that_day
+baec9ac2-9fe3-476c-8279-7d7521fe7e20,2026-08-13 09:40:28,,normal,70-79,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,,,,false,false,56
+9f26d3a4-046d-441c-9355-7cea595658ba,2026-08-14 12:38:15,,normal,50-59,แพร่,สอง,สะเอียบ,Android,Line,384x832,false,false,9
+f414555a-366b-4f3e-bf66-c0a1c0c46c4a,2026-08-17 14:06:22,,normal,70-79,เชียงใหม่,ดอยสะเก็ด,แม่คือ,Android,Line,358x790,false,false,1
+a203a422-7fe0-4212-a1a3-7240a0e37c0d,2026-08-17 14:27:17,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Windows,Edge,1536x864,false,false,116
+13797df9-32f8-47fe-9390-d32107b13664,2026-08-18 09:44:21,,normal,other,เชียงใหม่,เมืองเชียงใหม่,ศรีภูมิ,Android,Line,384x832,false,false,18
+dc768681-c26f-478b-b276-76dc5685ad24,2026-08-18 11:01:55,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,,,,false,false,25
+200faae7-6889-4385-8b0a-e9a222f25727,2026-08-18 12:55:29,,normal,,,,,,,,false,false,161
+8a227193-1b48-4ef3-8e7a-1ed125697b17,2026-08-18 12:55:50,,normal,other,เชียงใหม่,หางดง,หนองควาย,iOS,Facebook,402x874,false,false,1
+20b4c3af-e7ed-414a-9a47-6654cf273049,2026-08-18 12:58:07,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Android,Mobile Chrome,384x832,false,false,256
+cf20e8b6-cadc-469c-8bf0-5b6d97477e82,2026-08-18 12:58:08,,normal,70-79,แพร่,วังชิ้น,วังชิ้น,iOS,Mobile Safari,393x852,false,false,2
+3bc25b5d-589d-4f2a-9c35-29a5931f019d,2026-08-18 13:48:39,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Linux,Edge,3440x1440,false,false,78
+92cf4c36-f8f8-4a29-ae8e-eac9e61312cf,2026-08-18 14:11:23,,normal,other,อื่น ๆ,อื่น ๆ,อื่น ๆ,Linux,Edge,3440x1440,false,false,5
+83f0740d-d057-44f9-bace-5c1ac66156c2,2026-08-18 15:51:58,,normal,,,,,,,,false,false,2
+c2f90efb-55ea-4043-8064-28d378f2c89f,2026-08-19 09:07:37,,normal,other,เชียงใหม่,หางดง,หนองควาย,iOS,Mobile Safari,402x874,false,false,213
+38ee6198-b1ba-438f-abba-7ae34a8853a3,2026-08-19 10:14:56,,normal,60-69,แพร่,สูงเม่น,สูงเม่น,Android,Mobile Chrome,320x715,false,false,12
+08b6c0cd-02ba-4c4a-835b-52f7389995e5,2026-08-19 11:20:49,,normal,,,,,,,,false,false,1
+5bf77a8c-0462-4496-a11f-af37452d6000,2026-08-19 11:30:36,,normal,,,,,,,,false,false,1
+8b95ef5c-ef25-46ff-bc17-ae5f3f75e587,2026-08-19 12:03:00,,normal,,,,,,,,false,false,1
+ba2d351d-0b24-4690-96f9-3338c8a375dc,2026-08-19 12:04:44,,normal,60-69,แพร่,สูงเม่น,บ้านกวาง,Android,Line,385x854,false,false,9
+75a88625-c6c9-41cf-a7c0-c4d37ad7e958,2026-08-19 12:43:53,,normal,,,,,,,,false,false,1
+7552bef8-b668-498f-b14c-65f91f8ac536,2026-08-19 13:00:33,,normal,60-69,แพร่,ร้องกวาง,ร้องเข็ม,Android,Line,393x873,false,false,759
+284a1550-950c-406b-b72f-e2d56d539c61,2026-08-19 13:24:51,,normal,,,,,,,,false,false,2
+d1663cd6-7ea2-455d-8510-685a6b1acbae,2026-08-19 13:53:03,,normal,50-59,แพร่,เมืองแพร่,ในเวียง,iOS,Line,393x852,true,true,162
+7f6bd205-2e25-4c29-82f5-b6cb621369b3,2026-08-19 13:53:04,,normal,,,,,,,,true,false,3
+77ff2fe7-b7f1-46d6-bb54-aecc1c63232a,2026-08-19 13:53:08,,normal,other,แพร่,สอง,เตาปูน,Android,Mobile Chrome,360x802,true,true,171
+d826d9f5-66dc-4534-87e1-0a4c97b4d959,2026-08-19 13:53:16,,normal,other,แพร่,สูงเม่น,สูงเม่น,Android,Line,350x782,true,true,199
+5e557828-4cdc-49fe-a2e0-ca48e5a8e65a,2026-08-19 13:53:16,,normal,50-59,แพร่,ร้องกวาง,แม่ยางร้อง,Android,Line,358x791,true,true,209
+525ff1cf-fd27-4cc4-a9a8-c846c10f8daf,2026-08-19 13:53:17,,normal,50-59,แพร่,ร้องกวาง,บ้านเวียง,Android,Line,360x791,true,true,147
+0512faad-9a3f-43a7-8609-dd7179ae8044,2026-08-19 13:53:22,,normal,60-69,แพร่,ลอง,ปากกาง,Android,Line,393x870,true,true,369
+1847686c-a61a-4b93-a6f1-509058e11319,2026-08-19 13:53:22,,normal,other,แพร่,เมืองแพร่,แม่หล่าย,iOS,Line,390x844,true,true,369
+853bc507-0257-4963-ad8b-f62de299e050,2026-08-19 13:53:24,,normal,70-79,แพร่,เมืองแพร่,แม่หล่าย,Android,Line,412x915,true,true,465
+68b3eb17-572f-4119-bf97-946c28c9f39e,2026-08-19 13:53:29,,normal,other,แพร่,สอง,บ้านหนุน,Android,Line,394x853,true,true,164
+534ff5e5-43a1-461a-af58-19c5992ad95e,2026-08-19 13:53:30,,normal,other,แพร่,สูงเม่น,สูงเม่น,iOS,Mobile Safari,440x956,true,true,216
+fd4d4417-f62b-4764-8dc5-35c2823e2e87,2026-08-19 13:53:32,,normal,50-59,แพร่,ลอง,ห้วยอ้อ,iOS,Line,414x896,true,true,160
+f762b984-5abc-4186-8746-9ec2bde48dee,2026-08-19 13:53:34,,normal,50-59,แพร่,เมืองแพร่,ทุ่งโฮ้ง,Android,Line,384x832,true,true,162
+1d845bb4-63ab-45f0-a52c-8371a96ff48f,2026-08-19 13:53:37,,normal,50-59,แพร่,ลอง,ปากกาง,Android,Line,412x915,true,true,145
+36ade83c-84ad-4bc9-95f6-4405a22670a5,2026-08-19 13:53:38,,normal,50-59,แพร่,หนองม่วงไข่,น้ำรัด,Android,Line,385x838,true,true,182
+baec4104-dcd1-4043-b42e-e8da8ae4ddf0,2026-08-19 13:53:39,,normal,60-69,แพร่,หนองม่วงไข่,แม่คำมี,Android,Line,385x858,true,true,261
+78fad93b-03d1-4e49-bf78-11b84f6c58e9,2026-08-19 13:53:40,,normal,50-59,แพร่,ร้องกวาง,ร้องกวาง,iOS,Line,375x812,true,true,197
+1b721712-b588-4811-8197-912cf0e48318,2026-08-19 13:53:44,,normal,50-59,แพร่,ร้องกวาง,ร้องเข็ม,Android,Line,393x873,true,true,167
+2feb2bfc-10fd-43b6-8569-75fcb9a7d754,2026-08-19 13:53:44,,normal,50-59,แพร่,ลอง,ปากกาง,iOS,Line,414x896,true,true,7034
+379e2bed-f050-4ea7-91ec-a77d0630b068,2026-08-19 13:53:45,,normal,other,แพร่,สูงเม่น,สูงเม่น,iOS,Mobile Safari,428x926,true,true,146
+442a0e16-b5ad-495b-850d-5c4feacf0be5,2026-08-19 13:53:47,,normal,50-59,แพร่,ร้องกวาง,ร้องกวาง,Android,Line,320x712,true,true,51
+61bd06c0-0f41-4de9-a670-b6f3618f63c3,2026-08-19 13:53:48,,normal,50-59,แพร่,หนองม่วงไข่,น้ำรัด,Android,Line,385x860,true,true,166
+34dd22b7-1e77-4e57-91ea-766ebc293766,2026-08-19 13:53:48,,normal,50-59,แพร่,หนองม่วงไข่,วังหลวง,Android,Line,393x858,true,true,167
+942cd60b-b187-40d4-94d0-d4174459564f,2026-08-19 13:53:50,,normal,other,แพร่,สูงเม่น,ดอนมูล,Android,Line,360x800,true,true,416
+e92e0359-375f-4c03-b114-073f0841e0b0,2026-08-19 13:53:52,,normal,50-59,แพร่,หนองม่วงไข่,แม่คำมี,Android,Line,360x800,true,true,239
+de49204a-9006-40f7-a96f-894fa06373f6,2026-08-19 13:53:56,,normal,50-59,แพร่,หนองม่วงไข่,ตำหนักธรรม,Android,Line,360x800,true,true,239
+bacd6c51-a582-4dec-9b1a-5640d3cbb9a1,2026-08-19 13:53:57,,normal,60-69,แพร่,หนองม่วงไข่,ตำหนักธรรม,Android,Line,360x820,true,true,307
+af33225f-589d-41b7-b42d-b0b11e6c0102,2026-08-19 13:54:00,,normal,50-59,เชียงใหม่,เมืองเชียงใหม่,ช้างเผือก,macOS,Safari,820x1180,true,false,12
+a7f7668d-461b-41a2-8070-ac44ed589e16,2026-08-19 13:54:02,,normal,other,แพร่,เมืองแพร่,ทุ่งโฮ้ง,iOS,Line,428x926,true,true,211
+1d300008-2576-4fd3-adbe-4cc5b5d2ba83,2026-08-19 13:54:03,,normal,50-59,แพร่,เมืองแพร่,ป่าแมต,Android,Mobile Chrome,360x785,true,true,170
+26906e8a-618e-4f17-be19-2b2feacc816d,2026-08-19 13:54:05,,normal,50-59,แพร่,เมืองแพร่,แม่หล่าย,Android,Line,420x934,true,true,246
+e00f8db8-89f1-4fed-8edf-05cc5c8670e2,2026-08-19 13:54:07,,normal,other,แพร่,ลอง,หัวทุ่ง,iOS,Line,414x896,true,true,295
+027f3b25-f1bb-441f-a60f-7b2c665ddb76,2026-08-19 13:54:21,,normal,60-69,แพร่,ร้องกวาง,ร้องกวาง,Android,Line,350x780,true,true,82
+e2ddbcd9-9850-4051-b257-fd5aefacdc14,2026-08-19 13:54:22,,normal,50-59,แพร่,หนองม่วงไข่,ตำหนักธรรม,iOS,Line,375x667,true,true,195
+9f44ca73-8339-437e-97f7-aab754217b45,2026-08-19 13:54:30,,normal,60-69,แพร่,หนองม่วงไข่,น้ำรัด,Android,Line,412x869,true,true,83
+b98e699d-c40a-432a-98fa-a7eee586584f,2026-08-19 13:54:36,,normal,,,,,,,,true,false,9
+38fc6fe1-8b5f-4ff5-9c33-843828202b0f,2026-08-19 13:54:39,,normal,60-69,แพร่,หนองม่วงไข่,วังหลวง,iOS,Line,414x896,true,true,153
+67f75cbf-f16d-427f-8b78-7e31c54c1737,2026-08-19 13:54:42,,normal,50-59,แพร่,หนองม่วงไข่,แม่คำมี,Android,Line,360x806,true,true,238
+31732025-2995-4aee-ad87-0d7dfaf90a45,2026-08-19 13:54:44,,normal,60-69,แพร่,เมืองแพร่,ในเวียง,Android,Line,384x832,true,true,157
+e9769d2d-32e7-42af-8520-0bd650bb7270,2026-08-19 13:54:44,,normal,60-69,แพร่,หนองม่วงไข่,แม่คำมี,iOS,Line,375x812,true,true,33
+ca1f7f96-85ad-4779-b1f4-69e85027329c,2026-08-19 13:55:39,,normal,,,,,,,,true,false,1
+496ff2cb-af0f-4fd4-b65f-b0c89cef3244,2026-08-19 13:56:16,,normal,other,แพร่,เมืองแพร่,ในเวียง,iOS,Line,390x844,true,true,248
+04f395c5-b208-4040-ab17-7a4135067234,2026-08-19 13:56:29,,normal,50-59,แพร่,หนองม่วงไข่,ตำหนักธรรม,iOS,Line,390x844,true,true,202
+614126b0-9b7f-4ebc-97cd-f83141e0f29d,2026-08-19 13:56:31,,normal,50-59,แพร่,หนองม่วงไข่,หนองม่วงไข่,iOS,Line,402x874,true,true,164
+8a8e34e2-5323-49a6-b9f4-449300274d8b,2026-08-19 13:57:31,,normal,,,,,,,,true,false,1
+4151db30-608f-4c34-85eb-9fdc6f105a21,2026-08-19 13:58:12,,normal,70-79,แพร่,เมืองแพร่,แม่หล่าย,Android,Mobile Chrome,375x854,true,true,92
+95896819-d758-4c8e-99fe-238d744fb11a,2026-08-19 13:59:12,,normal,50-59,เชียงใหม่,สะเมิง,สะเมิงใต้,,,,true,false,190
+a5519fcf-ee8e-4a13-a05c-3076630e40de,2026-08-19 14:29:21,,normal,,,,,,,,false,false,1
+fa356f2f-52b6-4ffd-a475-6f579d083b52,2026-08-19 14:46:42,,normal,,,,,,,,false,false,1
+01467227-17b0-401b-8279-ee0b21005dee,2026-08-19 18:30:06,,normal,,,,,,,,false,false,2
+457cf31b-1213-4052-b672-5a8ebab115a3,2026-08-19 22:23:10,,normal,50-59,แพร่,เมืองแพร่,นาจักร,Windows,Edge,1536x864,false,false,156

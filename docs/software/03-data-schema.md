@@ -1,10 +1,10 @@
 # รู้ทันสื่อ Interactive — Data Schema
 
-**Version:** 1.9 | **Last Updated:** 2026-10-28
-**สถานะ:** 🟢 Stack ยืนยันแล้ว — Next.js (TypeScript) + Supabase (PostgreSQL) / เลือกพื้นที่แมนนวลผ่าน UI / เชื่อมต่อฐานข้อมูลผ่าน `pg` Pool ทั้งบน Cloud Supabase และ Docker Container Environments (`DATABASE_URL`)
+**Version:** 2.0 | **Last Updated:** 2026-12-09 (ตรวจกับ `docs/supabase-schema.sql` และโค้ด `0.31.2`)
+**สถานะ:** 🟢 ใช้งานจริง — Next.js (TypeScript) + Supabase (PostgreSQL) / เลือกพื้นที่แมนนวลผ่าน UI / route ของผู้เล่นเขียน-อ่านผ่าน **Supabase API (PostgREST + RPC) ด้วย service role** (`src/lib/dataApi.ts`, ดู [13](./13-supabase-api-instead-of-pooler.md)) — `pg` Pool + `DATABASE_URL` เหลือเฉพาะ API เจ้าหน้าที่และสคริปต์ผู้ดูแล
 
 > ℹ️ **การติดตั้ง Schema บน Docker Container:**
-> - **Production (Portainer Stack):** แอปพลิเคชันเชื่อมต่อไปยัง Supabase Cloud PostgreSQL โดยตรงผ่านตัวแปร `DATABASE_URL`
+> - **Production (Portainer Stack):** แอปเรียก Supabase API ผ่าน `SUPABASE_URL` / `SUPABASE_INTERNAL_URL` + `SUPABASE_SERVICE_ROLE_KEY` (`DATABASE_URL` ใช้เฉพาะหน้าเจ้าหน้าที่บางส่วน) — schema และฟังก์ชัน RPC ติดตั้งด้วย `node scripts/db/migrate-db.cjs` / `node scripts/db/migrate-supabase-api.cjs`
 > - **Local Testing (`docker/docker-compose.yml`):** มีตัวเลือกเปิดคอนเทนเนอร์ Postgres 15 local (`media-literacy-db`) ซึ่งจะ mount สคริปต์ [docs/supabase-schema.sql](../supabase-schema.sql) ในโฟลเดอร์ `/docker-entrypoint-initdb.d/` เพื่อรันสร้าง Schema ตารางและคีย์เริ่มต้นให้อัตโนมัติ
 
 ## หลักการ (Data Minimization & Privacy-First)
@@ -25,6 +25,7 @@ Requirement ระบุให้เก็บ **อายุ** และ **ต�
 |---|---|---|---|
 | ช่วงอายุ | `sessions.age_range` | `naplab_ml_session` → `ageGroup` | เป็นช่วง ไม่ใช่วันเกิด; แถวที่ log สร้างไว้ก่อน consent เป็น `'unknown'` |
 | พื้นที่ (จังหวัด/อำเภอ/ตำบล) | `sessions.selected_district`, `selected_sub_district` | `naplab_ml_session` → `location` | ผู้ใช้เลือกเอง; **จังหวัดไม่ถูกส่งขึ้น DB** (อยู่แค่ในเครื่อง) |
+| โหมดแอป / รหัสกลุ่ม (cohort) | `sessions.app_mode`, `sessions.cohort_code` (เพิ่ม 2026-12-06) | คุกกี้ `naplab_ml_app_mode`, `naplab_ml_cohort_code` | ได้จากลิงก์ `/?code=…` หรือ env `APP_MODE` — รหัสกลุ่มกิจกรรม ไม่ใช่ข้อมูลระบุตัวบุคคล |
 | สถานะยินยอม | `sessions.location_consent` | `naplab_ml_session` → `consentGiven` | |
 | พิกัด GPS | `sessions.gps_latitude`, `gps_longitude` | — | คอลัมน์ยังอยู่แต่ **ไม่มีโค้ดเติมค่า** — ทั้ง 2 DB มี 0 แถวที่ไม่ว่าง |
 | ข้อมูลอุปกรณ์ | `sessions.user_agent`, `sessions.device_metadata` (ยี่ห้อ/รุ่นเครื่อง, OS, browser, ความละเอียดจอ); `action_logs.payload.userAgent` / `screenSize` **ทุก event** | `naplab_ml_session` → `deviceMetadata` | ใช้วิเคราะห์ปัญหาบนมือถือ / LINE in-app browser |
@@ -36,7 +37,7 @@ Requirement ระบุให้เก็บ **อายุ** และ **ต�
 
 **ไม่เก็บเลย:** ชื่อจริง-นามสกุล, เบอร์โทร, LINE ID, อีเมล, เลขบัตรประชาชน
 
-**การเข้าถึง:** ทุกตารางเปิด RLS โดยไม่มี policy (anon/authenticated ผ่าน PostgREST อ่าน/เขียนแถวไม่ได้) — แอปเข้าถึงผ่าน Route Handler ฝั่ง server ด้วย `DATABASE_URL` เท่านั้น; ตาราง/view `self_assessment_*` REVOKE สิทธิ์ anon/authenticated เพิ่มอีกชั้น
+**การเข้าถึง:** ทุกตารางเปิด RLS โดยไม่มี policy (anon/authenticated ผ่าน PostgREST อ่าน/เขียนแถวไม่ได้) — แอปเข้าถึงผ่าน Route Handler ฝั่ง server ด้วย **service role key** (Supabase API, `src/lib/dataApi.ts`) และฟังก์ชัน RPC `SECURITY DEFINER` (`save_self_assessment_submission`, `upsert_lesson_progress`, `get_leaderboard`, `get_action_log_analytics`, `get_self_assessment_status`, `export_page_meta`) — API เจ้าหน้าที่บางตัวยังใช้ `DATABASE_URL`; ตาราง/view `self_assessment_*` REVOKE สิทธิ์ anon/authenticated เพิ่มอีกชั้น
 
 ## Entities
 
@@ -67,6 +68,11 @@ erDiagram
 | gps_longitude | numeric (nullable) | คอลัมน์เดิม เก็บลองจิจูด — **UI ปัจจุบันไม่เติมค่านี้แล้ว** |
 | user_agent | text | ข้อมูล Browser/Device เพื่อวิเคราะห์ประสิทธิภาพบน Mobile browser / LINE In-App browser |
 | created_at | timestamptz | |
+| device_metadata | jsonb | ยี่ห้อ/รุ่นเครื่อง, OS, browser, ความละเอียดจอ (ค่าเริ่ม `{}`) |
+| app_mode | text, not null, default `'normal'` | `'normal'` / `'research'` — `POST /api/sessions` ใช้ค่าที่ client ส่งมา ถ้าไม่มีใช้คุกกี้โหมด (`getSessionModeFromCookies`) (เพิ่ม 2026-12-06) |
+| cohort_code | text (nullable) | รหัสกลุ่ม/รุ่นกิจกรรมจากลิงก์ `/?code=…` (คุกกี้ `naplab_ml_cohort_code`) ใช้แยกข้อมูลแต่ละรอบอบรม (เพิ่ม 2026-12-06) |
+
+> ฐานข้อมูลที่สร้างก่อน 2026-12-06 ต้องรัน `node scripts/db/migrate-db.cjs` เพื่อเพิ่ม `app_mode` / `cohort_code`
 
 ### `page_views` (ตารางบันทึกการเข้าถึงหน้าจอและระยะเวลาการเข้าชม)
 | Field | Type | Notes |
@@ -99,7 +105,7 @@ erDiagram
 ### `game_id` (ทะเบียนเกมที่เปิดใช้บน Leaderboard)
 | Field | Type | Notes |
 |-------|------|-------|
-| gid | varchar (PK) | รหัสเกม เช่น `G1`, `G3`, `G6`, `G13` |
+| gid | varchar (PK) | รหัสเกม เช่น `G13`, `G18`, `G19`, `G20` (G20K ใช้ `G20` ร่วมกัน) |
 | name | varchar | ชื่อเกมที่แสดงบนหัวหน้า Leaderboard |
 | created_at | timestamptz | วันที่เพิ่มเกมเข้าสู่ registry |
 
@@ -120,10 +126,10 @@ erDiagram
 - หนึ่งรอบที่เล่นจบ = หนึ่งแถวใหม่ ไม่ upsert และไม่ deduplicate ด้วยชื่อหรือ `player_uuid`
 - ชื่อซ้ำและคะแนนซ้ำเป็นข้อมูล history ที่ยอมรับได้
 - หน้า Leaderboard แสดง Top 10 แยกตาม `gid` เท่านั้น ห้ามนำคะแนนต่างเกมมาเรียงรวมกัน
-- Browser ห้ามอ่านหรือเขียนตารางโดยตรง; Next.js Route Handler เชื่อม Supabase PostgreSQL ผ่าน `DATABASE_URL`
+- Browser ห้ามอ่านหรือเขียนตารางโดยตรง; Next.js Route Handler (`POST /api/game-results`, `GET /api/leaderboard` → RPC `get_leaderboard`) เรียก Supabase API ด้วย service role
 - เปิด RLS โดยไม่ให้ policy แก่ `anon`/`authenticated`; API ฝั่ง server เป็นผู้ตรวจและบันทึกข้อมูล
 
-**ข้อมูลตั้งต้นที่ต้องมีใน `game_id`:**
+**ข้อมูลตั้งต้นใน `game_id`** (ตรงกับ seed ใน `docs/supabase-schema.sql`, 2026-12-09 — กระดานคะแนนที่ใช้งานจริงตอนนี้คือ G13, G18, G19, G20; แถวอื่นเป็น registry สำหรับอนาคต):
 ```sql
 insert into public.game_id (gid, name)
 values
@@ -132,7 +138,13 @@ values
   ('G3', 'AI หรือ คน?'),
   ('G5', 'กางโล่กู้ชีพ'),
   ('G6', 'จำลองแชท LINE'),
-  ('G13', 'ต่อไอติมฝึกสมอง')
+  ('G13', 'ต่อไอติมฝึกสมอง'),
+  ('G15', 'ลองถามเอไอ'),
+  ('G16', 'คิดก่อนโพสต์'),
+  ('G17', 'โล่กันโกง'),
+  ('G18', 'จำให้ขึ้นใจ'),
+  ('G19', 'เรียงผลไม้'),
+  ('G20', 'ผักบุ้งลอยฟ้า')
 on conflict (gid) do update set name = excluded.name;
 ```
 
@@ -177,14 +189,14 @@ on conflict (gid) do update set name = excluded.name;
 | created_at | timestamptz | วันเวลาที่กดส่งคำตอบ |
 
 ### `self_assessment_*` (แบบประเมินตนเองก่อน/หลังเรียน โหมดวิจัย)
-ออกแบบและเหตุผลอยู่ที่ [09 — สเปกการเก็บข้อมูลแบบทดสอบก่อน/หลังเรียน ข้อ 5](./09-research-pre-post-data-collection.md#5-ฐานข้อมูล) — DDL ท้าย [`docs/supabase-schema.sql`](../supabase-schema.sql); มีบน DB `100.75.146.233` เท่านั้น (2026-10-28)
+ออกแบบและเหตุผลอยู่ที่ [09 — สเปกการเก็บข้อมูลแบบทดสอบก่อน/หลังเรียน ข้อ 5](./09-research-pre-post-data-collection.md#5-ฐานข้อมูล) — DDL ท้าย [`docs/supabase-schema.sql`](../supabase-schema.sql); เขียนผ่าน RPC `save_self_assessment_submission` (`POST /api/self-assessment`)
 
 | ตาราง / view | 1 แถว = |
 |---|---|
-| `self_assessment_item_sets` | ชุดคำถาม 1 เวอร์ชัน (`sa-v1`) + `item_count` |
+| `self_assessment_item_sets` | ชุดคำถาม 1 เวอร์ชัน + `item_count` — ชุดปัจจุบัน `sa-v2` (ก่อนเรียน 13 ข้อ `sa2-01`…`sa2-13`) / `sa-v2-post` (หลังเรียน 17 ข้อ เพิ่ม `sa2-14`…`sa2-17`) จาก `src/data/self-assessment-items.json`; ชุดเดิม `sa-v1` / `sa-v1-post` เก็บไว้สำหรับข้อมูลเก่า (`self-assessment-items-v1.json`) |
 | `self_assessment_items` | ข้อความคำถาม 1 ข้อในชุด (`item_set`, `item_id`) |
 | `self_assessment_submissions` | การกดส่ง 1 ครั้ง (`submission_uuid`, `session_id` → `sessions`, `phase` pre/post, เวลา client/server, dev skip, ที่มา client/backfill) |
-| `self_assessment_answers` | คำตอบ 1 ข้อ (`value` 1–5, `shown_position`) |
+| `self_assessment_answers` | คำตอบ 1 ข้อ (`value` 1–5, `shown_position`) — ตั้งแต่ 2026-12-08 หน้าแบบประเมินแสดงข้อเรียงตามไฟล์ (ไม่สุ่ม) แต่ยังบันทึก `item_order` / `shown_position` เหมือนเดิม |
 | view `self_assessment_primary` / `_scores` / `_pairs` | ชุดแรกต่อ phase / คะแนนรวมต่อชุด / คู่ pre↔post ต่อคน |
 
 ### Game content files (JSON, ไม่อยู่ใน DB)
@@ -239,7 +251,8 @@ on conflict (gid) do update set name = excluded.name;
 - **ข้อมูลผู้เล่นแยกตามพื้นที่และช่วงอายุ:** รายงานจำนวนผู้เข้าเรียน (Sessions) แยกตาม จังหวัด/อำเภอ/ตำบล และช่วงอายุของผู้เล่น เพื่อรายงานให้โครงการทราบความครอบคลุม
 - **เวลาและจำนวนการกดใช้งานฟังก์ชัน (Event Engagement):** รายงานความถี่และช่วงเวลาเฉลยของเกม, อัตราการกดข้ามวิดีโอ, การเปิดปิดเสียงอ่านโจทย์, หรือดาวน์โหลดใบประกาศ เพื่อระบุปัญหาจุดที่ผู้ใช้ติดขัดหรือหน้าจอที่ไม่มีผู้ใช้งาน
 - **อัตราการเรียนจบต่อบท (Funnel Analysis):** สัดส่วนการไหลของกลุ่มผู้ใช้ตั้งแต่เริ่มเข้าหน้าแรก -> ดูวิดีโอจบ -> ทำเกมตอบคำถามสำเร็จในแต่ละบทเรียน
-- **โจทย์ที่ตอบผิดมากที่สุด (Error Rate per Question):** สัดส่วนและจำนวนการตอบผิดแยกตามข้อคำถามของเกม G1-G5 เพื่อประเมินว่าเรื่องใดที่ผู้สูงอายุยังขาดความเข้าใจ
+- **โจทย์ที่ตอบผิดมากที่สุด (Error Rate per Question):** สัดส่วนและจำนวนการตอบผิดแยกตามข้อคำถามของเกมเพื่อการเรียนรู้ (G1, G3, G6, G16 …) จาก `action_logs` เพื่อประเมินว่าเรื่องใดที่ผู้สูงอายุยังขาดความเข้าใจ
+- **เปรียบเทียบก่อน/หลังเรียน (โหมดวิจัย):** view `self_assessment_pairs` / `_scores` แยกตาม `sessions.cohort_code`
 
 ### Analytics API: `GET /api/action-logs`
 
@@ -271,7 +284,7 @@ curl "https://<domain>/api/action-logs?event_name=tap_hotspot&from=2026-07-01&to
 }
 ```
 
-**เรียกจากโค้ดฝั่ง server โดยตรง** (ไม่ผ่าน HTTP) ได้ผ่านฟังก์ชัน `getActionLogAnalytics()` ใน `src/lib/analytics.ts` — ใช้ได้เฉพาะไฟล์ที่รันฝั่ง server (Server Component, Route Handler) เท่านั้น เพราะต่อ DB pool ตรงผ่าน `src/lib/database.ts`:
+**เรียกจากโค้ดฝั่ง server โดยตรง** (ไม่ผ่าน HTTP) ได้ผ่านฟังก์ชัน `getActionLogAnalytics()` ใน `src/lib/analytics.ts` — ใช้ได้เฉพาะไฟล์ที่รันฝั่ง server (Server Component, Route Handler) เท่านั้น เพราะเรียก RPC `get_action_log_analytics` ด้วย service role ผ่าน `src/lib/dataApi.ts`:
 ```ts
 import { getActionLogAnalytics } from "@/lib/analytics";
 

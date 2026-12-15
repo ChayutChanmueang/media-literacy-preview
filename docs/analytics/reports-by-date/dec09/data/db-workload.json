@@ -1,0 +1,183 @@
+{
+    "generatedAt": "2026-12-09T15:29:33.694Z",
+    "pool": {
+        "totalCount": 1,
+        "idleCount": 0,
+        "waitingCount": 0
+    },
+    "connections": {
+        "maxConnections": 60,
+        "total": 8,
+        "active": 1,
+        "idle": 6,
+        "idleInTransaction": 0,
+        "waiting": 0
+    },
+    "stats": {
+        "databaseSizeBytes": 71814291,
+        "xactCommit": 6428370,
+        "xactRollback": 374,
+        "blksRead": 1647,
+        "blksHit": 102563293,
+        "cacheHitRatio": 100,
+        "tupReturned": 846330485,
+        "tupFetched": 36350875,
+        "tupInserted": 180898,
+        "tupUpdated": 7895,
+        "tupDeleted": 18840,
+        "deadlocks": 0
+    },
+    "tables": [
+        {
+            "tableName": "action_logs",
+            "liveRows": 134095,
+            "seqScan": 7378,
+            "idxScan": 50800,
+            "inserts": 146840,
+            "updates": 0,
+            "deletes": 12740,
+            "totalBytes": 55164928
+        },
+        {
+            "tableName": "self_assessment_answers",
+            "liveRows": 17246,
+            "seqScan": 23,
+            "idxScan": 2236,
+            "inserts": 17246,
+            "updates": 0,
+            "deletes": 0,
+            "totalBytes": 2162688
+        },
+        {
+            "tableName": "self_assessment_submissions",
+            "liveRows": 1160,
+            "seqScan": 243,
+            "idxScan": 22579,
+            "inserts": 1195,
+            "updates": 0,
+            "deletes": 0,
+            "totalBytes": 917504
+        },
+        {
+            "tableName": "sessions",
+            "liveRows": 1745,
+            "seqScan": 3003,
+            "idxScan": 549874,
+            "inserts": 2117,
+            "updates": 1165,
+            "deletes": 372,
+            "totalBytes": 581632
+        },
+        {
+            "tableName": "lesson_progress",
+            "liveRows": 1353,
+            "seqScan": 69,
+            "idxScan": 6779,
+            "inserts": 2620,
+            "updates": 3697,
+            "deletes": 1265,
+            "totalBytes": 229376
+        },
+        {
+            "tableName": "users",
+            "liveRows": 2,
+            "seqScan": 367,
+            "idxScan": 181,
+            "inserts": 2,
+            "updates": 36,
+            "deletes": 0,
+            "totalBytes": 221184
+        },
+        {
+            "tableName": "page_views",
+            "liveRows": 0,
+            "seqScan": 31,
+            "idxScan": 436,
+            "inserts": 1264,
+            "updates": 0,
+            "deletes": 1264,
+            "totalBytes": 172032
+        },
+        {
+            "tableName": "one_time_tokens",
+            "liveRows": 1,
+            "seqScan": 21,
+            "idxScan": 3,
+            "inserts": 1,
+            "updates": 0,
+            "deletes": 0,
+            "totalBytes": 147456
+        },
+        {
+            "tableName": "player_info",
+            "liveRows": 99,
+            "seqScan": 536,
+            "idxScan": 933,
+            "inserts": 133,
+            "updates": 24,
+            "deletes": 34,
+            "totalBytes": 147456
+        },
+        {
+            "tableName": "refresh_tokens",
+            "liveRows": 14,
+            "seqScan": 26,
+            "idxScan": 52,
+            "inserts": 29,
+            "updates": 10,
+            "deletes": 15,
+            "totalBytes": 131072
+        },
+        {
+            "tableName": "sessions",
+            "liveRows": 8,
+            "seqScan": 23,
+            "idxScan": 172,
+            "inserts": 19,
+            "updates": 11,
+            "deletes": 11,
+            "totalBytes": 98304
+        },
+        {
+            "tableName": "objects",
+            "liveRows": 0,
+            "seqScan": 22,
+            "idxScan": 0,
+            "inserts": 0,
+            "updates": 0,
+            "deletes": 0,
+            "totalBytes": 90112
+        },
+        {
+            "tableName": "scim_users",
+            "liveRows": 0,
+            "seqScan": 26,
+            "idxScan": 0,
+            "inserts": 0,
+            "updates": 0,
+            "deletes": 0,
+            "totalBytes": 90112
+        },
+        {
+            "tableName": "identities",
+            "liveRows": 2,
+            "seqScan": 28,
+            "idxScan": 111,
+            "inserts": 2,
+            "updates": 0,
+            "deletes": 0,
+            "totalBytes": 81920
+        },
+        {
+            "tableName": "migrations",
+            "liveRows": 82,
+            "seqScan": 7,
+            "idxScan": 14,
+            "inserts": 82,
+            "updates": 3,
+            "deletes": 0,
+            "totalBytes": 73728
+        }
+    ],
+    "activeQueries": []
+}

@@ -11,23 +11,23 @@
 #### Topic 1: General Media and Information Literacy (MIL)
 | หัวข้อย่อย | สารหลัก (Key Message) | เกมที่รองรับ |
 |-----------|----------------------|--------------|
-| Understanding Media Messages | ใครๆ ก็ทำสื่อได้ — สื่อออนไลน์ ≠ ทีวี/หนังสือพิมพ์ | [G1 จริงหรือมั่ว?](./01-mechanics.md#g1--จริงหรือมั่ว-fact-check-quiz-must--topic-1-mil) |
+| Understanding Media Messages | ใครๆ ก็ทำสื่อได้ — สื่อออนไลน์ ≠ ทีวี/หนังสือพิมพ์ | [G1 จริงหรือมั่ว?](./01-mechanics.md#g1) |
 | Fact-Checking and Critical Analysis | ข้อมูลออนไลน์ทุกอย่างไม่เท่ากับข้อเท็จจริง | G1 |
 | Emotional Manipulation | กลัว ดีใจ โกรธ = เชื่อง่าย — ทำไมคนเชื่อข่าวปลอม | G1 |
-| Online Safety and Privacy | ข้อมูลส่วนตัวในเน็ต — แชร์แล้วเอาคืนไม่ได้ | [G5 แชร์ดีไหม?](./01-mechanics.md#g5--แชร์ดีไหม-privacy-game-nice--topic-1-online-safety) |
+| Online Safety and Privacy | ข้อมูลส่วนตัวในเน็ต — แชร์แล้วเอาคืนไม่ได้ | [G4 แชร์ดีไหม?](./01-mechanics.md#g4) |
 
 #### Topic 2: Recognizing and Handling Scams
 | หัวข้อย่อย | สารหลัก | เกมที่รองรับ |
 |-----------|---------|--------------|
-| Digital fraud & modern scams targeting seniors | รู้จักมิจฉาชีพออนไลน์ (และออฟไลน์) มีกี่แบบ | [G2 จับสัญญาณมิจ](./01-mechanics.md#g2--จับสัญญาณมิจ-spot-the-scam-must--topic-2-scams) |
+| Digital fraud & modern scams targeting seniors | รู้จักมิจฉาชีพออนไลน์ (และออฟไลน์) มีกี่แบบ | [G2 จับสัญญาณมิจ](./01-mechanics.md#g2) |
 | Behavioral warning signs | เร่งรัดผิดปกติ ขู่ให้กลัว clickbait หลอกล่อ | G2 |
-| Strategic action protocols | เจอแบบนี้ทำยังไง — **หยุด คิด ถาม ทำ** | G2, [G4](./01-mechanics.md#g4--หยุด-คิด-ถาม-ทำ-scenario-game-should--ชุดที่-2-ทัศนคติ) |
+| Strategic action protocols | เจอแบบนี้ทำยังไง — **หยุด คิด ถาม ทำ** | G2, [G5](./01-mechanics.md#g5) |
 | Reporting procedures | โดนหลอกแล้วอย่าอาย — บอกใคร แจ้งที่ไหน | G2 |
 
 #### Topic 3: Artificial Intelligence and New Technologies
 | หัวข้อย่อย | สารหลัก | เกมที่รองรับ |
 |-----------|---------|--------------|
-| Fundamental understanding of AI | AI คืออะไร — รู้จักไว้ไม่ต้องกลัว | [G3 AI หรือ คน?](./01-mechanics.md#g3--ai-หรือ-คน-ai-or-not-must--topic-3-ai) |
+| Fundamental understanding of AI | AI คืออะไร — รู้จักไว้ไม่ต้องกลัว | [G3 เอไอ หรือ ของจริง](./01-mechanics.md#g3) |
 | Spotting deepfakes & synthetic media | หมอปลอม เสียงปลอม — AI สร้างได้หมด สังเกตยังไง | G3 |
 | AIGC Ethics and Privacy | สิทธิ์ภาพตัวเอง + ไม่เอาภาพคนอื่นมา Gen AI | G3 (ส่วนเฉลย/สรุป) |
 

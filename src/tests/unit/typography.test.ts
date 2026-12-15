@@ -44,8 +44,8 @@ describe("text style utilities", () => {
   }, 30_000);
 
   it.each(Object.entries(STYLES))("theme tokens for %s match Figma", (name, [size, lineHeight, weight]) => {
-    expect(css).toContain(`--text-${name}: ${size}px;`);
-    expect(css).toContain(`--text-${name}--line-height: ${lineHeight}px;`);
+    expect(css).toContain(`--text-${name}: calc(${size}px * var(--text-fit, 1));`);
+    expect(css).toContain(`--text-${name}--line-height: calc(${lineHeight}px * var(--text-fit, 1));`);
     expect(css).toContain(`--text-${name}--font-weight: ${weight};`);
   });
 
@@ -58,7 +58,7 @@ describe("text style utilities", () => {
 
   it.each(Object.keys(STYLES))("gp-type-%s scales with --gp-t, floored at 18px", (name) => {
     const body = rule(css, `.gp-type-${name}`);
-    expect(body).toContain(`font-size: min(var(--text-${name}), max(18px, calc(var(--text-${name}) * var(--gp-t, 1))))`);
+    expect(body).toContain(`font-size: min(var(--text-${name}), max(18px * var(--text-fit, 1), calc(var(--text-${name}) * var(--gp-t, 1))))`);
     expect(body).toContain(`line-height: calc(var(--text-${name}--line-height) * var(--gp-t, 1))`);
     expect(body).toContain(`font-weight: var(--text-${name}--font-weight)`);
   });

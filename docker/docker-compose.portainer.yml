@@ -26,7 +26,7 @@ services:
 
   media-literacy:
     container_name: ageconnect-ml-318
-    image: ${DOCKERHUB_IMAGE:-naplabstudio/media-literacy:latest}
+    image: ${DOCKERHUB_IMAGE:-naplabstudio/media-literacy:0.32.2}
     restart: unless-stopped
     ports:
       - 10980:8080
@@ -45,6 +45,9 @@ services:
       # เขียนข้อมูลและหน้า /admin เรียก Supabase API — ห้ามใส่คีย์นี้ในตัวแปรที่เบราว์เซอร์อ่านได้
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
       - ANALYTICS_EXPORT_KEY=${ANALYTICS_EXPORT_KEY:-}
+      - MONITOR_API_TOKEN=${MONITOR_API_TOKEN:-}
+      # อีเมลบัญชี /admin ที่แก้และนำเข้าข้อมูลได้ คั่นด้วย , (ว่าง = ทุกบัญชีดูได้อย่างเดียว)
+      - ADMIN_EDITOR_EMAILS=${ADMIN_EDITOR_EMAILS:-}
       - ENABLE_DEV_HUB=${ENABLE_DEV_HUB:-false}
       - NEXT_PUBLIC_ENABLE_DEV_HUB=${NEXT_PUBLIC_ENABLE_DEV_HUB:-false}
     networks:

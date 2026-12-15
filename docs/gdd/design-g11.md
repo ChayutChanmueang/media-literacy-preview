@@ -1,6 +1,7 @@
 # Detailed Design Document: G11 — หยุดนิ้ว! คิดก่อนกด (Stop the Finger)
 
 **สถานะ:** 🏗️ Draft  
+**การใช้งานจริง (ตรวจกับโค้ด 2026-12-09):** 🔨 สร้างแล้วเป็น prototype (`src/components/G11StopTheFinger.tsx`) เล่นได้ใน Dev Game Hub (`/dev/games`) เท่านั้น — ไม่อยู่ในโหมดใด  
 **หมวดหมู่:** 3. Motivation & Empowerment Action Game  
 **ความสำคัญ:** Should Have  
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)  

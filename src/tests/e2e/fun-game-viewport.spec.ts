@@ -3,7 +3,7 @@ import { stageScale } from "../../lib/gameViewport";
 
 /**
  * Fun games (G13, G18–G20K) at real phone sizes from the field logs (docs/analytics, see
- * docs/implementation_plan/fun-game-viewport-scaling-plan.md) plus the iPhone 12 Pro reference:
+ * docs/agile/implementation_plan/archives/fun-game-viewport-scaling-plan.md) plus the iPhone 12 Pro reference:
  * the game shrinks by the expected factor, fits across the screen, and taps stay ≥ 48px.
  */
 

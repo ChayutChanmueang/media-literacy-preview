@@ -91,7 +91,7 @@ function Run-FullPipeline {
     Write-Host "`n>> Starting Full Analytics Pipeline for: $Folder" -ForegroundColor Cyan
     
     Write-Host "`n[Step 1/4] Exporting aggregated JSON summary..." -ForegroundColor Yellow
-    $exportAllScript = Join-Path $AnalyticsScriptsDir "export_all_analytics.cjs"
+    $exportAllScript = Join-Path $AnalyticsScriptsDir "export\export_all_analytics.cjs"
     & node $exportAllScript $Folder
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[ERROR] Failed to run export_all_analytics.cjs" -ForegroundColor Red
@@ -99,7 +99,7 @@ function Run-FullPipeline {
     }
 
     Write-Host "`n[Step 2/4] Exporting domain CSV files (8 files with UTF-8 BOM)..." -ForegroundColor Yellow
-    $exportCsvScript = Join-Path $AnalyticsScriptsDir "export_domain_csvs.cjs"
+    $exportCsvScript = Join-Path $AnalyticsScriptsDir "export\export_domain_csvs.cjs"
     & node $exportCsvScript $Folder
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[ERROR] Failed to run export_domain_csvs.cjs" -ForegroundColor Red
@@ -107,13 +107,13 @@ function Run-FullPipeline {
     }
 
     Write-Host "`n[Step 3/4] Exporting Pre-test & Post-test evaluation data..." -ForegroundColor Yellow
-    $exportQuizScript = Join-Path $AnalyticsScriptsDir "export_quiz_analytics.cjs"
+    $exportQuizScript = Join-Path $AnalyticsScriptsDir "export\export_quiz_analytics.cjs"
     & node $exportQuizScript $Folder
 
     Write-Host "`n[Step 4/4] Generating summary charts (Unique Users & Quiz Charts)..." -ForegroundColor Yellow
-    $chartScript = Join-Path $AnalyticsScriptsDir "generate_unique_user_charts.py"
+    $chartScript = Join-Path $AnalyticsScriptsDir "charts\generate_unique_user_charts.py"
     & python $chartScript $Folder
-    $quizChartScript = Join-Path $AnalyticsScriptsDir "generate_quiz_charts.py"
+    $quizChartScript = Join-Path $AnalyticsScriptsDir "charts\generate_quiz_charts.py"
     & python $quizChartScript $Folder
 
     Write-Host "`n[SUCCESS] Completed! Output files saved to: docs/analytics/reports-by-date/$Folder" -ForegroundColor Green
@@ -122,25 +122,25 @@ function Run-FullPipeline {
 function Run-ExportCsvs {
     param([string]$Folder)
     Write-Host "`n>> Exporting Domain CSVs for: $Folder" -ForegroundColor Cyan
-    $exportCsvScript = Join-Path $AnalyticsScriptsDir "export_domain_csvs.cjs"
+    $exportCsvScript = Join-Path $AnalyticsScriptsDir "export\export_domain_csvs.cjs"
     & node $exportCsvScript $Folder
 }
 
 function Run-ExportJson {
     param([string]$Folder)
     Write-Host "`n>> Exporting JSON summary for: $Folder" -ForegroundColor Cyan
-    $exportAllScript = Join-Path $AnalyticsScriptsDir "export_all_analytics.cjs"
+    $exportAllScript = Join-Path $AnalyticsScriptsDir "export\export_all_analytics.cjs"
     & node $exportAllScript $Folder
 }
 
 function Run-ExportQuiz {
     param([string]$Folder)
     Write-Host "`n>> Exporting Pre-test & Post-test evaluation for: $Folder" -ForegroundColor Cyan
-    $exportQuizScript = Join-Path $AnalyticsScriptsDir "export_quiz_analytics.cjs"
+    $exportQuizScript = Join-Path $AnalyticsScriptsDir "export\export_quiz_analytics.cjs"
     & node $exportQuizScript $Folder
     
     Write-Host "`n>> Generating Quiz Charts..." -ForegroundColor Yellow
-    $quizChartScript = Join-Path $AnalyticsScriptsDir "generate_quiz_charts.py"
+    $quizChartScript = Join-Path $AnalyticsScriptsDir "charts\generate_quiz_charts.py"
     & python $quizChartScript $Folder
 }
 
@@ -188,16 +188,16 @@ function Run-ExportAssessment {
 function Run-Charts {
     param([string]$Folder)
     Write-Host "`n>> Generating PNG charts for: $Folder" -ForegroundColor Cyan
-    $chartScript = Join-Path $AnalyticsScriptsDir "generate_unique_user_charts.py"
+    $chartScript = Join-Path $AnalyticsScriptsDir "charts\generate_unique_user_charts.py"
     & python $chartScript $Folder
-    $quizChartScript = Join-Path $AnalyticsScriptsDir "generate_quiz_charts.py"
+    $quizChartScript = Join-Path $AnalyticsScriptsDir "charts\generate_quiz_charts.py"
     & python $quizChartScript $Folder
 }
 
 function Run-RawLogs {
     param([string]$Folder)
     Write-Host "`n>> Exporting raw action_logs to: docs/analytics/reports-by-date/$Folder" -ForegroundColor Cyan
-    $rawLogScript = Join-Path $AnalyticsScriptsDir "export_raw_logs.cjs"
+    $rawLogScript = Join-Path $AnalyticsScriptsDir "export\export_raw_logs.cjs"
     & node $rawLogScript $Folder
 }
 
@@ -206,18 +206,18 @@ function Run-FieldTest {
     Write-Host "`n>> Running Field Test Analytics Pipeline for: $Folder" -ForegroundColor Cyan
     
     Write-Host "`n[Step 1/2] Fetching raw action logs..." -ForegroundColor Yellow
-    $rawLogScript = Join-Path $AnalyticsScriptsDir "export_raw_logs.cjs"
+    $rawLogScript = Join-Path $AnalyticsScriptsDir "export\export_raw_logs.cjs"
     & node $rawLogScript $Folder
 
     Write-Host "`n[Step 2/2] Generating field charts..." -ForegroundColor Yellow
-    $fieldScript = Join-Path $AnalyticsScriptsDir "generate_field_analytics.py"
+    $fieldScript = Join-Path $AnalyticsScriptsDir "charts\generate_field_analytics.py"
     & python $fieldScript $Folder
 }
 
 function Test-DatabaseConnection {
     Write-Host "`n>> Testing database / HTTPS analytics connection..." -ForegroundColor Yellow
     $code = @"
-const { loadProjectEnv, shouldUseHttpExport, fetchAnalyticsExport } = require('./docs/analytics/scripts/http_export_client.cjs');
+const { loadProjectEnv, shouldUseHttpExport, fetchAnalyticsExport } = require('./docs/analytics/scripts/lib/http_export_client.cjs');
 loadProjectEnv();
 const { Pool } = require('pg');
 async function check() {
