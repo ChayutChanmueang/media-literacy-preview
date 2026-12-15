@@ -35,7 +35,7 @@ scripts/
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `paired_self_assessment.py` | pre/post แบบจับคู่: Wilcoxon, Cohen's dz, bootstrap CI, รายข้อ + Holm, ตามกลุ่ม, ผู้ออกกลางคัน, straight-line (`python paired_self_assessment.py <โฟลเดอร์ข้อมูล>`) ข้อมูลรายคนเก็บนอก repo |
+| `paired_self_assessment.py` | pre/post แบบจับคู่: Wilcoxon, Cohen's dz, bootstrap CI, รายข้อ + Holm, ตามกลุ่ม, ผู้ออกกลางคัน, straight-line (`python paired_self_assessment.py <โฟลเดอร์ข้อมูล> --item-set sa-v3`; ค่าเริ่มต้น `sa-v2` = 5 ระดับ, `sa-v3` = 3 ตัวเลือก) ข้อมูลรายคนเก็บนอก repo |
 
 ### `charts/` — สร้างแผนภูมิ (Python: matplotlib, seaborn)
 

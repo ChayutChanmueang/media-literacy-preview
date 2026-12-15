@@ -258,6 +258,24 @@ body {
   to { width: 100%; }
 }
 
+/* Pre/post self-assessment: the question number grows and settles once when the question changes */
+@keyframes questionNumberBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  60% { transform: scale(0.94); }
+  80% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.question-number-bounce {
+  display: inline-block; /* transform has no effect on inline text */
+  animation: questionNumberBounce 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .question-number-bounce {
+    animation: none;
+  }
+}
+
 /* Button3D cooldownMs: fade from the disabled grey ("Def-def") to the button's own colours — no "to" frame,
    so each ends on the colour its classes set (primary face #00A3E0 / side #0078A8) */
 @keyframes button3dCooldownFace {

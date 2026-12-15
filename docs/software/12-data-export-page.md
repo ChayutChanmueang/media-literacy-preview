@@ -366,12 +366,12 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 **กลุ่ม `self_assessment` — แบบประเมินตนเองก่อน/หลังเรียน** (โหมดวิจัยเท่านั้น; logic เดียวกับ `scripts/export/export-self-assessment.cjs`: ไม่รวม dev-skip, ใช้ submission แรกต่อ session ต่อ phase — port `longQuery`/`toWide` เป็น TypeScript และ test เทียบผลกับสคริปต์)
 | คอลัมน์ | ความหมาย |
 |---|---|
-| `sa_item_set` | ชุดคำถาม (ปัจจุบัน `sa-v2` / `sa-v2-post`; ข้อมูลเก่าเป็น `sa-v1` / `sa-v1-post`) |
+| `sa_item_set` | ชุดคำถาม (ปัจจุบัน `sa-v3` / `sa-v3-post` 3 ตัวเลือก; ข้อมูลเก่าเป็น `sa-v2` / `sa-v2-post` หรือ `sa-v1` / `sa-v1-post`) |
 | `sa_pre_submitted_at`, `sa_pre_duration_sec`, `sa_pre_total`, `sa_pre_straight_line` | ก่อนเรียน: เวลาส่ง, เวลาที่ใช้, คะแนนรวม, ตอบค่าเดียวกันทุกข้อหรือไม่ |
 | `sa_post_submitted_at`, `sa_post_duration_sec`, `sa_post_total`, `sa_post_straight_line` | หลังเรียน |
 | `sa_diff` | `sa_post_total − sa_pre_total` (ว่างถ้าไม่ครบคู่) |
 | `sa_has_pair` | มีทั้งก่อนและหลังครบทุกข้อ |
-| `sa_pre_01` … `sa_pre_12`, `sa_post_01` … `sa_post_12` | คำตอบรายข้อ 1–5 (เมื่อ `self_assessment_items = true`) — ข้อความคำถามอยู่ในพจนานุกรมคอลัมน์ |
+| `sa_pre_01` … `sa_pre_12`, `sa_post_01` … `sa_post_12` | คำตอบรายข้อ 1–5 (ชุด `sa-v3*` มีเฉพาะ 5 / 3 / 1; จำนวนข้อตามชุด) (เมื่อ `self_assessment_items = true`) — ข้อความคำถามอยู่ในพจนานุกรมคอลัมน์ |
 
 ถ้าข้อมูลมีมากกว่า 1 `item_set` → คอลัมน์รายข้อใช้ชื่อ `sa_<item_set>_pre_<nn>` แยกชุด (ไม่ error แบบสคริปต์เดิม)
 

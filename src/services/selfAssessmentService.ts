@@ -6,6 +6,7 @@
  */
 import pkg from "../../package.json";
 import {
+  isSelfAssessmentChoice,
   SELF_ASSESSMENT_ITEM_SET_BY_PHASE,
   selfAssessmentItemsFor,
   type SelfAssessmentPhase,
@@ -255,7 +256,7 @@ export const selfAssessmentService = {
     const answers: Record<string, number> = {};
     for (const { id } of selfAssessmentItemsFor(phase)) {
       const value = draft.answers[id];
-      if (Number.isInteger(value) && value >= 1 && value <= 5) answers[id] = value;
+      if (isSelfAssessmentChoice(value)) answers[id] = value;
     }
     return { answers, startedAt: draft.started_at };
   },

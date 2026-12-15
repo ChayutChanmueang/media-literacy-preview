@@ -6,6 +6,8 @@ import FullscreenImageViewer from "@/components/FullscreenImageViewer";
 import GameSolutionCard from "@/components/GameSolutionCard";
 import GameIntro from "@/components/GameIntro";
 import ITEMS from "@/data/g15-chat-items.json";
+import OpeningTapGuard from "@/components/OpeningTapGuard";
+import { pickItemsById, type GameRoundProps } from "@/lib/researchGames";
 
 /**
  * G15 — ลองถาม AI (Generative AI chat simulator)
@@ -36,7 +38,9 @@ type ChatItem = {
   takeaway_text: string;
 };
 
-type Props = {
+type Props = GameRoundProps & {
+  /** How many questions the player asks before the game ends (default QUESTIONS_TO_ASK). */
+  questionsToAsk?: number;
   onFinish: (stars: number) => void;
   logEvent: (event: string, payload?: Record<string, unknown>) => void;
   onExit?: () => void;
@@ -88,7 +92,7 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function G15AIChatSimulator(props: Props) {
-  const [showHowTo, setShowHowTo] = useState(true);
+  const [showHowTo, setShowHowTo] = useState(!props.skipIntro);
 
   // Intro panel like G16 — the chat mounts only after start so its scroll observers attach to the real DOM
   if (showHowTo) {
@@ -110,7 +114,7 @@ export default function G15AIChatSimulator(props: Props) {
   return <G15Chat {...props} />;
 }
 
-function G15Chat({ onFinish, logEvent, onExit }: Props) {
+function G15Chat({ onFinish, logEvent, onExit, itemIds, skipIntro, gameNumber, questionsToAsk = QUESTIONS_TO_ASK }: Props) {
   const parsed = useMemo(
     () =>
       Object.fromEntries(
@@ -124,8 +128,8 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
   );
 
   // Whole pool shuffled once; the first CHOICE_COUNT fill the chips, the rest
-  // wait in line to replace whichever chip the player taps.
-  const [queue] = useState<ChatItem[]>(() => shuffle(POOL));
+  // wait in line to replace whichever chip the player taps. Research mode: only the topics in `itemIds`, unshuffled.
+  const [queue] = useState<ChatItem[]>(() => (itemIds ? pickItemsById(POOL, itemIds) : shuffle(POOL)));
   const [choices, setChoices] = useState<ChatItem[]>(() => queue.slice(0, CHOICE_COUNT));
   const [asked, setAsked] = useState<string[]>([]);
   const [stage, setStage] = useState<Stage>("idle");
@@ -182,7 +186,7 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
     const t = setTimeout(() => {
       if (revealed >= flat.length) {
         logEvent("answer_complete", { game_id: "G15", topic_id: currentId, order: asked.length });
-        if (asked.length >= QUESTIONS_TO_ASK) {
+        if (asked.length >= questionsToAsk) {
           logEvent("reading_start", { game_id: "G15", reading_ms: READING_MS });
           setStage("reading");
         } else {
@@ -210,7 +214,7 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
       setRevealed(next);
     }, STREAM_TICK_MS);
     return () => clearTimeout(t);
-  }, [stage, revealed, currentId, parsed, asked.length, logEvent, queue]);
+  }, [stage, revealed, currentId, parsed, asked.length, logEvent, queue, questionsToAsk]);
 
   // The continue button's auto-advance (Button3D) does the actual countdown; this only tracks the
   // time left for the pause/resume log — each pause banks the time already spent in readingLeft.
@@ -340,6 +344,7 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
   const gradientBg = showChoices || stage === "reading";
   return (
     <div className={`gp-compact relative isolate flex flex-col flex-1 min-h-0 bg-[#E8EAF3]`}>
+      {skipIntro && <OpeningTapGuard />}
       {/* gradient as its own layer so it fades with the panel (a background-image can't transition) */}
       <div
         aria-hidden="true"
@@ -347,8 +352,11 @@ function G15Chat({ onFinish, logEvent, onExit }: Props) {
           gradientBg ? "opacity-100" : "opacity-0"
         }`}
       />
+      {/* Research mode (US-CF-55): same spot and style as G16 */}
+      {gameNumber && <p className="shrink-0 gp-pt-20 text-center gp-type-button text-[#4B4B4B]">เกมที่ {gameNumber}</p>}
+
       {/* Header — generic chatbot name, no real brand. Figma caption is 18px; 20px here per the AGENT.md minimum. */}
-      <p className="shrink-0 gp-pt-40 gp-pb-12 px-[24px] text-center gp-type-body">
+      <p className={`shrink-0 ${gameNumber ? "gp-pt-12" : "gp-pt-40"} gp-pb-12 px-[24px] text-center gp-type-body`}>
         <span className="text-[#4B4B4B]">เอไอ ผู้ช่วยแอป</span> <span className="text-[#A5A5A5]">เอไอ (จำลอง)</span>
       </p>
 

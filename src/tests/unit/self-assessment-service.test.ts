@@ -53,7 +53,7 @@ describe("selfAssessmentService queue", () => {
     expect(sent).toMatchObject({
       session_id: progressService.getOrCreateSession()!.sessionId,
       phase: "pre",
-      item_set: "sa-v2",
+      item_set: "sa-v3",
       item_order: [...ids].reverse(),
       started_at: "2026-10-28T03:00:00.000Z",
       is_dev_skip: false,
@@ -146,7 +146,7 @@ describe("selfAssessmentService queue", () => {
 
 describe("selfAssessmentService draft", () => {
   const started = "2026-12-10T03:00:00.000Z";
-  const partial = { [ids[0]]: 4, [ids[1]]: 2 };
+  const partial = { [ids[0]]: 5, [ids[1]]: 1 };
 
   beforeEach(() => {
     localStorage.clear();
@@ -176,8 +176,8 @@ describe("selfAssessmentService draft", () => {
     expect(selfAssessmentService.loadDraft("pre")).toBeNull();
   });
 
-  it("drops unknown items and out-of-range values", () => {
-    selfAssessmentService.saveDraft("pre", { ...partial, [ids[2]]: 9, "sa-old-01": 3 }, started);
+  it("drops unknown items and values that are not a choice", () => {
+    selfAssessmentService.saveDraft("pre", { ...partial, [ids[2]]: 9, [ids[3]]: 4, "sa-old-01": 3 }, started);
 
     expect(selfAssessmentService.loadDraft("pre")?.answers).toEqual(partial);
   });

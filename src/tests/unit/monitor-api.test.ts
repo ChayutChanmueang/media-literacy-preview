@@ -5,7 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { NextRequest } from "next/server";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { authorizeMonitorRequest, bearerToken, resetMonitorAuthState, tokenMatches } from "@/lib/monitorAuth";
-import { readSelfAssessmentAggregate, readUsageAggregate, summarizeSelfAssessment, type AnswerRow } from "@/lib/monitorAggregates";
+import { readSelfAssessmentAggregate, readUsageAggregate, summarizeSelfAssessment, summarizeSelfAssessmentBySet, type AnswerRow } from "@/lib/monitorAggregates";
 import { parseRange } from "@/lib/monitorRoute";
 
 const TOKEN = "t".repeat(40);
@@ -105,6 +105,22 @@ describe("summarizeSelfAssessment", () => {
     expect(young.preMean).toBeNull();
     expect(young.pairedDelta).toBeNull();
     expect(JSON.stringify(r)).not.toMatch(/"s\d"/); // no session ids leak
+  });
+
+  it("summarizes each question set on its own, newest first", () => {
+    const row = (session_id: string, phase: "pre" | "post", item_set: string, item_id: string, value: number): AnswerRow => ({ session_id, phase, item_set, item_id, value });
+    const mixed = [
+      row("old", "pre", "sa-v2", "sa2-01", 4), row("old", "post", "sa-v2-post", "sa2-01", 5),
+      row("new", "pre", "sa-v3", "sa3-01", 1), row("new", "post", "sa-v3-post", "sa3-01", 5),
+      row("crossed", "pre", "sa-v2", "sa2-01", 2), row("crossed", "post", "sa-v3-post", "sa3-01", 3),
+    ];
+    const r = summarizeSelfAssessmentBySet(mixed, new Map(), [], 1);
+    expect(r.itemSet).toBe("sa-v3");
+    expect(r.paired).toMatchObject({ n: 1, preMean: 1, postMean: 5 });
+    expect([r.pre.sessions, r.post.sessions]).toEqual([1, 2]);
+    expect(r.otherSets.map((o) => o.itemSet)).toEqual(["sa-v2"]);
+    expect(r.otherSets[0].paired).toMatchObject({ n: 1, preMean: 4, postMean: 5 });
+    expect(summarizeSelfAssessmentBySet([], new Map(), [])).toMatchObject({ itemSet: null, otherSets: [] });
   });
 
   it("is empty-safe", () => {

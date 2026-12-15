@@ -46,14 +46,14 @@ for (let i = 0; i < Math.round(116004 * scale); i++) {
   });
 }
 for (let i = 0; i < Math.round(128 * scale); i++) {
-  for (const [phase, set] of [["pre", "sa-v2"], ["post", "sa-v2-post"]]) {
+  for (const [phase, set] of [["pre", "sa-v3"], ["post", "sa-v3-post"]]) {
     const submission_uuid = randomUUID();
     rows.self_assessment_submissions.push({
       submission_uuid, session_id: sid(i), phase, item_set: set, started_at: null, submitted_at: at(i), received_at: at(i),
       app_mode: "research", app_version: "0.32.0", is_dev_skip: false, source: "client", source_log_id: null, client_meta: {},
     });
     items(set).forEach((item_id, n) =>
-      rows.self_assessment_answers.push({ submission_uuid, item_set: set, item_id, value: 4, shown_position: n + 1 }),
+      rows.self_assessment_answers.push({ submission_uuid, item_set: set, item_id, value: 5, shown_position: n + 1 }),
     );
   }
 }

@@ -2,7 +2,7 @@
 """วิเคราะห์ pre/post แบบจับคู่จาก self_assessment รายคน (Wilcoxon, Cohen's dz, bootstrap CI, รายข้อ+Holm,
 ตามกลุ่ม, ผู้ออกกลางคัน, straight-line)
 
-ใช้: python paired_self_assessment.py <โฟลเดอร์ข้อมูล> [--cohort-exclude CODE] [--from ISO]
+ใช้: python paired_self_assessment.py <โฟลเดอร์ข้อมูล> [--cohort-exclude CODE] [--from ISO] [--item-set sa-v3]
 โฟลเดอร์ข้อมูลต้องมี wide.csv, items.csv (จาก scripts/export/export-self-assessment.cjs) และ sessions.json
 (จาก scripts/export/export_sessions_cohort.cjs) ข้อมูลรายคนต้องเก็บนอก repo เขียน items_paired.csv ลงโฟลเดอร์นั้น
 """
@@ -11,7 +11,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("datadir")
 ap.add_argument("--cohort-exclude", default="zz-test-20261209")
 ap.add_argument("--from", dest="start", default="2026-12-09T04:00:00Z", help="ตัด submission ก่อนเวลานี้ (เริ่มกิจกรรม)")
+ap.add_argument("--item-set", choices=["sa-v2", "sa-v3"], default="sa-v2",
+                help="ชุดก่อนเรียนที่จะวิเคราะห์ (ชุดหลังเรียนคือชื่อเดียวกัน + -post): sa-v2 = 5 ระดับ, sa-v3 = 3 ตัวเลือก (5/3/1) วิเคราะห์ทีละชุด ไม่รวมสเกล")
 args = ap.parse_args()
+PREFIX = args.item_set.replace("sa-v", "sa") + "-"  # sa-v3 → sa3-
 os.chdir(args.datadir)
 import pandas as pd, numpy as np, json, sys
 from scipy import stats
@@ -25,7 +28,12 @@ m['t_pre']=pd.to_datetime(m.pre_submitted_at)
 early=m[m.t_pre<pd.Timestamp(args.start)]
 print('excluded before --from:',len(early),early[['pre_submitted_at','post_submitted_at','cohort_code']].to_dict('records'))
 m=m[~m.index.isin(early.index)]
-C=[f'sa2-{i:02d}' for i in range(1,14)]
+# เก็บเฉพาะคนที่ทุก phase ที่ทำใช้ชุดที่เลือก (ก่อนเรียน sa-v2 + หลังเรียน sa-v3-post จะถูกตัดออก)
+ok=m.pre_item_set.isna()|(m.pre_item_set==args.item_set)
+ok&=m.post_item_set.isna()|m.post_item_set.isin([args.item_set,args.item_set+'-post'])
+print('item set',args.item_set,'| excluded (other set):',(~ok).sum())
+m=m[ok].copy()
+C=[f'{PREFIX}{i:02d}' for i in range(1,14)]
 pre=m[['pre_'+c for c in C]].astype(float); post=m[['post_'+c for c in C]].astype(float)
 m['pre_mean']=pre.mean(axis=1); m['post_mean']=post.mean(axis=1)
 P=m[m.has_pair==True].copy(); n=len(P)
@@ -54,7 +62,7 @@ for c in C:
     rows.append(dict(item=c,pre=x.mean(),post=y.mean(),delta=dd.mean(),dz=dd.mean()/dd.std(ddof=1) if dd.std(ddof=1)>0 else np.nan,up=(dd>0).sum(),same=(dd==0).sum(),down=(dd<0).sum(),p=p))
 R=pd.DataFrame(rows); o=np.argsort(R.p.values); adj=np.empty(len(R)); run=0
 for rank,i in enumerate(o): run=max(run,(len(R)-rank)*R.p.values[i]); adj[i]=min(1,run)
-R['p_holm']=adj; R=R.merge(items[items.item_set=='sa-v2'][['item_id','text']].rename(columns={'item_id':'item'}),on='item',how='left')
+R['p_holm']=adj; R=R.merge(items[items.item_set==args.item_set][['item_id','text']].rename(columns={'item_id':'item'}),on='item',how='left')
 pd.set_option('display.width',250); pd.set_option('display.max_colwidth',40)
 print(R.drop(columns='text').round(3).to_string(index=False)); R.to_csv('items_paired.csv',index=False,encoding='utf-8-sig')
 # groups
@@ -77,6 +85,6 @@ print('duration sec pre median %.0f post median %.0f; post <30s: %d, pre <30s: %
 nsl=~(sl(P,'pre_')|sl(P,'post_')); dd=(P.post_mean-P.pre_mean)[nsl]
 print('excluding any straight-liner: n=%d delta %.3f dz %.2f wilcoxon p=%.1e up/same/down %d/%d/%d'%(nsl.sum(),dd.mean(),dd.mean()/dd.std(ddof=1),stats.wilcoxon(dd[dd!=0]).pvalue,(dd>0).sum(),(dd==0).sum(),(dd<0).sum()))
 # lesson items
-for c in ['sa2-14','sa2-15','sa2-16','sa2-17']: 
-    v=m['post_'+c].dropna().astype(float); print(c,len(v),round(v.mean(),3),round(v.std(),3),'4-5: %.0f%%'%(100*(v>=4).mean()))
+for c in [f'{PREFIX}{i}' for i in range(14,18)]: 
+    v=m['post_'+c].dropna().astype(float); print(c,len(v),round(v.mean(),3),round(v.std(),3),('ใช่' if args.item_set=='sa-v3' else '4-5')+': %.0f%%'%(100*(v>=4).mean()))
 json.dump(dict(n=int(n)),open('done.json','w'))

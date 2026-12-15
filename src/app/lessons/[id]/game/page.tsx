@@ -17,6 +17,7 @@ import {
   isStepTrack,
   nextFlowLessonAfterGame,
   nextFlowStep,
+  researchGameNumber,
 } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 import { TEMP_AWARDED_STARS } from "@/lib/gameScore";
@@ -26,6 +27,7 @@ import NameEntryPopup from "@/components/NameEntryPopup";
 import LeaderboardPopup from "@/components/LeaderboardPopup";
 import LearningScorePopup from "@/components/LearningScorePopup";
 import { finishFunGame } from "@/lib/funGameFinish";
+import { RESEARCH_GAME_ROUNDS } from "@/lib/researchGames";
 
 // Dynamic imports with SSR disabled to prevent window/speechSynthesis undefined crashes
 const G1FactCheck = dynamic(() => import("@/components/G1FactCheck"), { ssr: false });
@@ -192,12 +194,16 @@ export default function GameShellPage() {
     }
 
     // สายแบบลำดับสเตป ("รู้ทันภัยหลอกลวงออนไลน์" / โหมดวิจัย ใน src/lib/flow.ts): ไปสเตปถัดไป (คลิป/การ์ดหัวข้อ/เกม) —
-    // ด่านสุดท้ายของทั้งสองสาย (G19 / G13) เข้าบล็อกกระดานคะแนนด้านบนไปแล้ว แล้วจบผ่าน finishFunGame
+    // ด่านสุดท้ายของสายแรก (G19) เข้าบล็อกกระดานคะแนนด้านบนไปแล้ว แล้วจบผ่าน finishFunGame
     const stepTrack = learningMode === "flow" && isStepTrack(progress?.flowTrack) ? progress.flowTrack : null;
     const stepNext = stepTrack ? nextFlowStep(stepTrack, "game", lessonId) : null;
     if (stepNext) {
       progressService.saveProgress({ ...withStars, currentStep: stepNext.kind, currentLessonId: stepNext.id });
       goToScore(flowStepPath(stepNext));
+    } else if (stepTrack === "research" && !selfAssessmentService.hasCompleted("post")) {
+      // เกมสุดท้ายของสายวิจัย (G6) → แบบประเมินหลังเรียนก่อนหน้าจบ (ทำได้ครั้งเดียว)
+      progressService.saveProgress({ ...withStars, currentStep: "post-test", currentLessonId: undefined });
+      goToScore(FLOW_POST_TEST_PATH);
     } else if (stepTrack) {
       // เกมสุดท้ายที่ไม่ได้ส่ง score (กันไว้) → หน้าจบคอร์ส
       progressService.saveProgress({ ...withStars, currentStep: "complete", currentLessonId: undefined });
@@ -279,17 +285,20 @@ export default function GameShellPage() {
 
   const renderGameContent = () => {
     const logEventBound = loggingService.logEvent.bind(loggingService);
+    // โหมดวิจัย: โจทย์คงที่และเข้าโจทย์แรกเลย; โหมดปกติไม่ส่งอะไร เกมสุ่มโจทย์และมีหน้าเริ่มเกมตามเดิม
+    const rounds = progressService.getAppMode() === "research" ? RESEARCH_GAME_ROUNDS : null;
+    const gameNumber = rounds ? researchGameNumber(lessonId) : undefined;
     switch (lessonId) {
       case "topic-1":
-        return <G1FactCheck onFinish={handleFinishGame} logEvent={logEventBound} />;
+        return <G1FactCheck onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.["topic-1"]} gameNumber={gameNumber} />;
       case "topic-2":
         return <G2ScamSpotter onFinish={handleFinishGame} logEvent={logEventBound} />;
       case "topic-3":
-        return <G3AIOrNot onFinish={handleFinishGame} logEvent={logEventBound} />;
+        return <G3AIOrNot onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.["topic-3"]} gameNumber={gameNumber} />;
       case "topic-5":
         return <G5DigitalShield onFinish={handleFinishGame} logEvent={logEventBound} />;
       case "topic-6":
-        return <G6LineSimulation onFinish={handleFinishGame} logEvent={logEventBound} />;
+        return <G6LineSimulation onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.["topic-6"]} gameNumber={gameNumber} />;
       case FLOW_G13_ID:
         return (
           <G13ScoopStacker
@@ -300,9 +309,9 @@ export default function GameShellPage() {
           />
         );
       case "g15":
-        return <G15AIChatSimulator onFinish={handleFinishGame} logEvent={logEventBound} />;
+        return <G15AIChatSimulator onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.g15} gameNumber={gameNumber} />;
       case "g16":
-        return <G16ThinkBeforePost onFinish={handleFinishGame} logEvent={logEventBound} />;
+        return <G16ThinkBeforePost onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.g16} gameNumber={gameNumber} />;
       case "g17":
         return <G17ScamBreaker onFinish={handleFinishGame} logEvent={logEventBound} />;
       case "g18":

@@ -31,7 +31,7 @@ Requirement ระบุให้เก็บ **อายุ** และ **ต�
 | ข้อมูลอุปกรณ์ | `sessions.user_agent`, `sessions.device_metadata` (ยี่ห้อ/รุ่นเครื่อง, OS, browser, ความละเอียดจอ); `action_logs.payload.userAgent` / `screenSize` **ทุก event** | `naplab_ml_session` → `deviceMetadata` | ใช้วิเคราะห์ปัญหาบนมือถือ / LINE in-app browser |
 | ชื่อเล่นบนกระดานคะแนน | `player_info.name` (เฉพาะเมื่อผู้เล่นกดบันทึกคะแนน) | `naplab_ml_leaderboard_player`, `naplab_ml_local_leaderboard` | ไม่ผูกกับ `session_id`; ผูกกับ `player_uuid` ในเครื่อง |
 | ชื่อบนใบประกาศ | `action_logs.payload.name` ของ event `generate_certificate`, `share_certificate_line` | — (อยู่แค่ใน state ของหน้า) | ส่งไปพร้อม log; ทั้ง 2 DB ยังไม่มีแถว ณ 2026-10-28 |
-| คำตอบแบบประเมินตนเอง (ทัศนคติ, Likert 1–5) | `self_assessment_submissions` / `self_assessment_answers` (เฉพาะ DB โหมดวิจัย `100.75.146.233`); `action_logs` event `self_assessment_*` | `naplab_ml_progress` → `selfAssessment` | ไม่มีถูก/ผิด; ใช้วิเคราะห์ก่อน/หลังเรียน |
+| คำตอบแบบประเมินตนเอง (ทัศนคติ; 3 ตัวเลือก 5/3/1 ตั้งแต่ `sa-v3`, ก่อนหน้านั้น Likert 1–5) | `self_assessment_submissions` / `self_assessment_answers` (เฉพาะ DB โหมดวิจัย `100.75.146.233`); `action_logs` event `self_assessment_*` | `naplab_ml_progress` → `selfAssessment` | ไม่มีถูก/ผิด; ใช้วิเคราะห์ก่อน/หลังเรียน |
 | ประวัติการเรียน/การเล่น | `lesson_progress`, `action_logs` | `naplab_ml_progress`, `naplab_ml_offline_logs` (คิว log ที่ยังส่งไม่ได้) | |
 | IP address | **ไม่เก็บลง DB** | — | `POST /api/game-results` อ่าน `x-forwarded-for` เป็น key ของ rate limit ในหน่วยความจำ server ชั่วคราวเท่านั้น; log ของ Kong/Supabase ฝั่ง infra อยู่นอกขอบเขตแอป |
 
@@ -193,10 +193,10 @@ on conflict (gid) do update set name = excluded.name;
 
 | ตาราง / view | 1 แถว = |
 |---|---|
-| `self_assessment_item_sets` | ชุดคำถาม 1 เวอร์ชัน + `item_count` — ชุดปัจจุบัน `sa-v2` (ก่อนเรียน 13 ข้อ `sa2-01`…`sa2-13`) / `sa-v2-post` (หลังเรียน 17 ข้อ เพิ่ม `sa2-14`…`sa2-17`) จาก `src/data/self-assessment-items.json`; ชุดเดิม `sa-v1` / `sa-v1-post` เก็บไว้สำหรับข้อมูลเก่า (`self-assessment-items-v1.json`) |
+| `self_assessment_item_sets` | ชุดคำถาม 1 เวอร์ชัน + `item_count` — ชุดปัจจุบัน `sa-v3` (ก่อนเรียน 13 ข้อ `sa3-01`…`sa3-13`) / `sa-v3-post` (หลังเรียน 17 ข้อ เพิ่ม `sa3-14`…`sa3-17`) จาก `src/data/self-assessment-items.json` ตอบ 3 ตัวเลือก; ชุดเดิม `sa-v2` / `sa-v2-post` (5 ระดับ, `self-assessment-items-v2.json`) และ `sa-v1` / `sa-v1-post` เก็บไว้สำหรับข้อมูลเก่า (`self-assessment-items-v1.json`) |
 | `self_assessment_items` | ข้อความคำถาม 1 ข้อในชุด (`item_set`, `item_id`) |
 | `self_assessment_submissions` | การกดส่ง 1 ครั้ง (`submission_uuid`, `session_id` → `sessions`, `phase` pre/post, เวลา client/server, dev skip, ที่มา client/backfill) |
-| `self_assessment_answers` | คำตอบ 1 ข้อ (`value` 1–5, `shown_position`) — ตั้งแต่ 2026-12-08 หน้าแบบประเมินแสดงข้อเรียงตามไฟล์ (ไม่สุ่ม) แต่ยังบันทึก `item_order` / `shown_position` เหมือนเดิม |
+| `self_assessment_answers` | คำตอบ 1 ข้อ (`value` 1–5; ชุด `sa-v3*` มีเฉพาะ 5 ใช่ / 3 ไม่แน่ใจ / 1 ไม่ใช่, `shown_position`) — ตั้งแต่ 2026-12-08 หน้าแบบประเมินแสดงข้อเรียงตามไฟล์ (ไม่สุ่ม) แต่ยังบันทึก `item_order` / `shown_position` เหมือนเดิม |
 | view `self_assessment_primary` / `_scores` / `_pairs` | ชุดแรกต่อ phase / คะแนนรวมต่อชุด / คู่ pre↔post ต่อคน |
 
 ### Game content files (JSON, ไม่อยู่ใน DB)

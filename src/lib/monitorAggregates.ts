@@ -253,10 +253,37 @@ export function summarizeSelfAssessment(
   };
 }
 
+/** "sa-v3-post" → "sa-v3": a pre set and its post set belong together. */
+const setFamily = (itemSet: string) => itemSet.replace(/-post$/, "");
+
+/** One aggregate per question set; the newest set found is the main result, older ones are under `otherSets`. */
+export interface SelfAssessmentBySet extends SelfAssessmentAggregate {
+  itemSet: string | null;
+  otherSets: (SelfAssessmentAggregate & { itemSet: string })[];
+}
+
+/**
+ * Summarizes each set on its own. Sets differ in wording or answer scale (sa-v3 has 3 choices, sa-v2 had 5) and share
+ * no item ids, so mixing them would average two scales and leave nobody with all the common items.
+ */
+export function summarizeSelfAssessmentBySet(
+  rows: AnswerRow[],
+  registration: Map<string, Registration>,
+  itemText: ItemText[],
+  minGroup?: number,
+): SelfAssessmentBySet {
+  const families = [...new Set(rows.map((r) => setFamily(r.item_set)))].sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
+  const [main, ...others] = families.map((itemSet) => ({
+    itemSet,
+    ...summarizeSelfAssessment(rows.filter((r) => setFamily(r.item_set) === itemSet), registration, itemText, minGroup),
+  }));
+  return { ...(main ?? { itemSet: null, ...summarizeSelfAssessment([], registration, itemText, minGroup) }), otherSets: others };
+}
+
 export async function readSelfAssessmentAggregate(
   db: Queryable,
   opts: { from: Date; excludeCohort: string | null; minGroup?: number },
-): Promise<SelfAssessmentAggregate> {
+): Promise<SelfAssessmentBySet> {
   const rows = (await db.query(
     `WITH picked AS (
        SELECT DISTINCT ON (sub.session_id, sub.phase) sub.submission_uuid, sub.session_id, sub.phase, sub.item_set
@@ -274,5 +301,5 @@ export async function readSelfAssessmentAggregate(
   const ids = [...new Set(rows.map((r) => r.session_id))];
   const registration = ids.length ? await readRegistration(db, ids) : new Map();
   const itemText = (await readSelfAssessmentItems(db)).map((i) => ({ item_id: i.item_id, text: i.text }));
-  return summarizeSelfAssessment(rows, registration as Map<string, Registration>, itemText, opts.minGroup);
+  return summarizeSelfAssessmentBySet(rows, registration as Map<string, Registration>, itemText, opts.minGroup);
 }

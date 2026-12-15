@@ -6,6 +6,8 @@ import GameAnswerButton from './GameAnswerButton';
 import GameChoiceButton from './GameChoiceButton';
 import GameIntro from './GameIntro';
 import GameSolutionCard from './GameSolutionCard';
+import OpeningTapGuard from './OpeningTapGuard';
+import { pickItemsById } from '@/lib/researchGames';
 
 // ข้อมูลสถานการณ์หลอกลวงจำลอง 10 สถานการณ์ ตาม US-GAME-06 / design-g6.md (v2.0 — กลไกเลือกตอบกลับ)
 // US-CF-26 (feedback #9): ปิดหน้า "สถานการณ์" คั่นก่อนเข้าแชทชั่วคราว — ไม่ลบโค้ด เผื่อเปิดใช้ภายหลัง
@@ -34,7 +36,7 @@ const CYBER_POLICE = { hotlineNumber: '1441', hotlineLabel: 'ตำรวจไ�
 const FDA_HOTLINE = { hotlineNumber: '1556', hotlineLabel: 'อย.', hotlineUrl: 'https://www.fda.moph.go.th/' };
 
 // ชุดเนื้อหาใหม่ 10 สถานการณ์ — reasons = "ทำไมแชทนี้ถึงอันตราย", summary = "เกราะป้องกันภัย"
-const SCENARIOS = [
+export const SCENARIOS = [
   {
     id: 'g6-v2-s1',
     title: 'สถานการณ์ที่ 1: แจ้งเตือนค้างชำระใบสั่งจราจร',
@@ -211,15 +213,19 @@ const shuffle = (arr) => {
 
 const pickRoundScenarios = () => shuffle(SCENARIOS).slice(0, SCENARIOS_PER_ROUND);
 
-export default function G6LineSimulation({ onFinish, logEvent }) {
+/**
+ * itemIds / skipIntro / gameNumber: โหมดวิจัยเท่านั้น (src/lib/researchGames.ts)
+ * @param {{ onFinish: (stars: number) => void, logEvent: (event: string, payload?: Record<string, unknown>) => void } & import('@/lib/researchGames').GameRoundProps} props
+ */
+export default function G6LineSimulation({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }) {
   // สุ่มชุดสถานการณ์ครั้งเดียวตอนเริ่มเกม (mount) — เล่นซ้ำ = ชุด/ลำดับใหม่
-  const [scenarios] = useState(pickRoundScenarios);
+  const [scenarios] = useState(() => (itemIds ? pickItemsById(SCENARIOS, itemIds) : pickRoundScenarios()));
   const [currentIdx, setCurrentIdx] = useState(0);
   const [revealedCount, setRevealedCount] = useState(0);
   const [responseChosen, setResponseChosen] = useState(null); // null | 'reply_now' | 'stop_and_think'
   const [expandedIds, setExpandedIds] = useState({});
   const [introDone, setIntroDone] = useState(!SHOW_SCENARIO_INTRO); // เฟส intro (แสดงสถานการณ์) → chat
-  const [showHowTo, setShowHowTo] = useState(true); // US-CF-03: หน้าแนะนำวิธีเล่นระดับเกม (แสดงครั้งเดียวก่อนเริ่ม)
+  const [showHowTo, setShowHowTo] = useState(!skipIntro); // US-CF-03: หน้าแนะนำวิธีเล่นระดับเกม (แสดงครั้งเดียวก่อนเริ่ม)
   const [scamWarning, setScamWarning] = useState(null); // US-CF-11: คำเตือนเมื่อกด scam element
   const [autoPaused, setAutoPaused] = useState(false); // US-UX-07: หยุดตัวนับ auto-advance ระหว่างผู้ใช้อ่าน/เลื่อนเฉลย (เหมือน G1/G3)
   const scoreRef = useRef({ safe: 0, total: 0 });
@@ -487,6 +493,13 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
           </div>
         )}
       </div>
+
+      {/* โหมดวิจัย (US-CF-55): เลขแชทล่างสุดของพื้นที่แชท มีแถวของตัวเอง ไม่ทับข้อความ (แบบเดียวกับ G1); สีดำเพราะ #4B4B4B บนพื้นฟ้าได้ contrast ไม่ถึง 4.5:1 */}
+      {gameNumber && (
+        <p className="shrink-0 pb-[8px] pt-[4px] text-center gp-type-button text-black">
+          แชทที่ {currentIdx + 1}/{scenarios.length}
+        </p>
+      )}
     </div>
   );
 
@@ -512,6 +525,7 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
 
   return (
     <div className={`gp-compact flex flex-col flex-1 min-h-0 ${responseChosen ? 'bg-white' : 'bg-[#E8EAF3]'}`}>
+      {skipIntro && <OpeningTapGuard />}
 
 
 
@@ -541,7 +555,8 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
       ) : !responseChosen ? (
         /* READING เฟสสอง: จอจำลองเต็มพื้นที่ที่เหลือ, แชท scroll ตามความสูงจริง (flex);
            คำสั่ง "ตอบกลับยังไง" แสดงเป็นข้อความระบบในแชทแทน (ดู renderPhoneFrame) */
-        <div className="flex-1 min-h-0 flex flex-col pt-[24px]">
+        <div className={`flex-1 min-h-0 flex flex-col ${gameNumber ? '' : 'pt-[24px]'}`}>
+          {gameNumber && <p className="shrink-0 gp-pt-20 gp-pb-12 text-center gp-type-button text-[#4B4B4B]">เกมที่ {gameNumber}</p>}
           {renderPhoneFrame('flex-1 min-h-0', 'flex-1 min-h-0')}
         </div>
       ) : (
@@ -597,7 +612,7 @@ export default function G6LineSimulation({ onFinish, logEvent }) {
           </AutoAdvanceButton>
         ) : !responseChosen ? (
           /* US-CF-12: 2 ตัวเลือก ตอบกลับ(เขียว) / ไม่ตอบกลับ(เหลือง) — ขยายกว้างเต็มจอ */
-          <div className="flex gap-[8px] px-[24px] pb-action-bar pt-[36px]">
+          <div className={`flex gap-[8px] px-[24px] pb-action-bar ${gameNumber ? 'pt-[16px]' : 'pt-[36px]'}`}>
             <GameAnswerButton
               tone="green"
               iconSrc="/images/games/answer-true.svg"

@@ -4,6 +4,7 @@ import {
   SCAM_FLOW_STEPS,
   SECTION_CARDS,
   firstIncompleteResearchStep,
+  researchGameNumber,
   researchResumeTarget,
   flowStepPath,
   isStepTrack,
@@ -82,7 +83,7 @@ describe("research flow track", () => {
     return paths;
   };
 
-  it("runs section → G16 → G3 → G15 → section → G1 → G6 → G13, with no videos", () => {
+  it("runs section → G16 → G3 → G15 → section → G1 → G6, with no videos or G13", () => {
     expect(walk()).toEqual([
       "/lessons/section-media-ai/section",
       "/lessons/g16/game",
@@ -91,7 +92,6 @@ describe("research flow track", () => {
       "/lessons/section-online-scam/section",
       "/lessons/topic-1/game",
       "/lessons/topic-6/game",
-      "/lessons/flow-g13/game",
     ]);
     expect(RESEARCH_FLOW_STEPS.some((s) => s.kind === "video")).toBe(false);
   });
@@ -102,6 +102,12 @@ describe("research flow track", () => {
     expect(SECTION_CARDS["section-online-scam"].title).toBe("รู้ทันภัยหลอกลวงออนไลน์");
   });
 
+  it("numbers the games in play order, without counting the section cards (US-CF-55)", () => {
+    expect(["g16", "topic-3", "g15", "topic-1", "topic-6"].map(researchGameNumber)).toEqual([1, 2, 3, 4, 5]);
+    expect(researchGameNumber("flow-g13")).toBeUndefined();
+    expect(researchGameNumber("section-media-ai")).toBeUndefined();
+  });
+
   it("only the step tracks use the step engine", () => {
     expect(isStepTrack("research")).toBe(true);
     expect(isStepTrack("online-scam")).toBe(true);
@@ -110,16 +116,13 @@ describe("research flow track", () => {
   });
 
   it("resumes at the first unplayed game, or at its section card when it opens a section", () => {
-    const id = (stars: Record<string, number>, lastDone = false) => firstIncompleteResearchStep(stars, lastDone).id;
+    const id = (stars: Record<string, number>) => firstIncompleteResearchStep(stars)?.id;
     expect(id({})).toBe("section-media-ai");
     expect(id({ g16: 3 })).toBe("topic-3");
     expect(id({ g16: 3, "topic-3": 3 })).toBe("g15");
     expect(id({ g16: 3, "topic-3": 3, g15: 3 })).toBe("section-online-scam");
     expect(id({ g16: 3, "topic-3": 3, g15: 3, "topic-1": 3 })).toBe("topic-6");
-    const allGames = { g16: 3, "topic-3": 3, g15: 3, "topic-1": 3, "topic-6": 3 };
-    expect(id(allGames)).toBe("flow-g13");
-    // G13 has no stars: done once the post-test is done → replay from the start
-    expect(id(allGames, true)).toBe("section-media-ai");
+    expect(firstIncompleteResearchStep({ g16: 3, "topic-3": 3, g15: 3, "topic-1": 3, "topic-6": 3 })).toBeNull();
   });
 });
 
@@ -134,7 +137,7 @@ describe("researchResumeTarget (returning to /lessons in research mode)", () => 
     expect(researchResumeTarget({ stars: allGames }, { pre: false, post: false }).path).toBe("/self-assessment/pre");
   });
 
-  it("sends a player who left during the post-test back to it instead of replaying G13", () => {
+  it("sends a player who left during the post-test back to it instead of replaying the last game", () => {
     const target = researchResumeTarget({ stars: allGames, currentStep: "post-test" }, { pre: true, post: false });
     expect(target).toEqual({ path: "/self-assessment/post", step: null });
   });
@@ -142,6 +145,16 @@ describe("researchResumeTarget (returning to /lessons in research mode)", () => 
   it("sends a player who left on G13's leaderboard to the post-test", () => {
     const progress = { stars: allGames, currentStep: "leaderboard", currentLessonId: "flow-g13" };
     expect(researchResumeTarget(progress, { pre: true, post: false }).path).toBe("/self-assessment/post");
+  });
+
+  it("sends a player who was in the middle of G13 when it left the track to the post-test", () => {
+    const progress = { stars: allGames, currentStep: "game", currentLessonId: "flow-g13" };
+    expect(researchResumeTarget(progress, { pre: true, post: false })).toEqual({ path: "/self-assessment/post", step: null });
+  });
+
+  it("starts over from the first card when everything is done and the player comes back", () => {
+    const target = researchResumeTarget({ stars: allGames, currentStep: "landing" }, { pre: true, post: true });
+    expect(target.path).toBe("/lessons/section-media-ai/section");
   });
 
   it("goes to the course-complete page once the post-test is submitted", () => {

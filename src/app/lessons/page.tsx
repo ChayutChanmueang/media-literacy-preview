@@ -304,7 +304,7 @@ export default function LessonSelectorPage() {
     const currentProgress = progressService.getProgress();
 
     // โหมดวิจัย: ไม่มีหน้าเลือกโหมด/โหมดอิสระ/เกมสนุก — เข้าสายโหมดวิจัย (RESEARCH_FLOW_STEPS: การ์ดหัวข้อ + เกม ไม่มีคลิป)
-    // อัตโนมัติเสมอ resume จากสเตปที่ค้าง; ด่านสุดท้าย G13 ไม่บันทึกดาว จึงนับว่าผ่านเมื่อทำแบบประเมินหลังเรียนแล้ว
+    // อัตโนมัติเสมอ resume จากสเตปที่ค้าง; มีดาวครบทุกเกมแล้ว → แบบประเมินหลังเรียน
     // ออกกลางแบบประเมินก่อน/หลังเรียนแล้วกลับเข้ามา → พากลับไปทำแบบประเมินให้เสร็จก่อน (researchResumeTarget)
     if (progressService.getAppMode() === "research") {
       const { path, step } = researchResumeTarget(currentProgress, {

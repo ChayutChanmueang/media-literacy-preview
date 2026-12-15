@@ -64,17 +64,37 @@ async function mockApi(page: Page, onSubmit?: (route: Route, body: SubmissionBod
   return submissions;
 }
 
-/** Answers every statement with 4 and returns the item ids in on-screen order.
- *  Pre shows 13 statements (sa-v2); post shows 17 (sa-v2-post adds sa2-14…sa2-17). */
-async function answerAll(page: Page, count = 13) {
-  const groups = page.getByRole("radiogroup");
-  await expect(groups).toHaveCount(count);
-  const order = await groups.evaluateAll((els) => els.map((el) => el.getAttribute("aria-labelledby")!.replace(/-text$/, "")));
-  for (let i = 0; i < order.length; i++) await groups.nth(i).getByRole("radio", { name: /^4 / }).click();
-  return order;
+const counter = (page: Page, n: number, total = 13) => page.getByText(`ข้อที่ ${n} จาก ${total}`, { exact: true });
+const choice = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
+
+/** Taps a choice until it registers: taps in the first moments of a question are ignored on purpose. */
+async function tapChoice(page: Page, name: string) {
+  await expect(async () => {
+    await choice(page, name).click();
+    await expect(choice(page, name)).toBeChecked({ timeout: 200 });
+  }).toPass();
 }
 
+const CHOICES = ["ใช่", "ไม่ใช่", "ไม่แน่ใจ"];
+const VALUES = [5, 1, 3];
+
+/** Answers questions `from`…`to` (ใช่, ไม่ใช่, ไม่แน่ใจ in turn), each confirmed by its 2-second countdown.
+ *  Pre has 13 questions (sa-v3), post 17 (sa-v3-post adds sa3-14…sa3-17). The last one submits by itself. */
+async function answer(page: Page, total = 13, from = 1, to = total) {
+  for (let n = from; n <= to; n++) {
+    await expect(counter(page, n, total)).toBeVisible();
+    await expect(page.getByRole("radiogroup")).toHaveCount(1);
+    await tapChoice(page, CHOICES[(n - 1) % 3]);
+  }
+}
+
+const idsOf = (total: number) => Array.from({ length: total }, (_, i) => `sa3-${String(i + 1).padStart(2, "0")}`);
+const expectedAnswers = (total: number) => Object.fromEntries(idsOf(total).map((id, i) => [id, VALUES[i % 3]]));
+const isSubmit = (r: { url(): string; method(): string }) => r.url().includes("/api/self-assessment") && r.method() === "POST";
+
 test.describe("Research pre/post self-assessment", () => {
+  test.describe.configure({ timeout: 120_000 }); // 13–17 questions with a 2-second countdown each
+
   test.beforeEach(async ({ browser }) => {
     test.skip(!(await isResearchMode(browser)), "needs a server with APP_MODE=research");
   });
@@ -83,32 +103,92 @@ test.describe("Research pre/post self-assessment", () => {
     await addSession(context);
     const submissions = await mockApi(page);
     await page.goto("/self-assessment/pre/questions");
-    const order = await answerAll(page);
-
-    const request = page.waitForRequest((r) => r.url().includes("/api/self-assessment") && r.method() === "POST");
-    await page.getByRole("button", { name: "ต่อไป" }).click();
+    const request = page.waitForRequest(isSubmit, { timeout: 100_000 });
+    await answer(page);
     const body = (await request).postDataJSON() as SubmissionBody;
 
     expect(body.phase).toBe("pre");
-    expect(Object.keys(body.answers).sort()).toEqual([...order].sort());
-    expect(Object.keys(body.answers).every((id) => /^sa2-\d{2}$/.test(id))).toBe(true);
-    expect(Object.values(body.answers).every((v) => v === 4)).toBe(true);
-    expect(body.item_order).toEqual(order);
-    expect(order).toEqual(Array.from({ length: 13 }, (_, i) => `sa2-${String(i + 1).padStart(2, "0")}`));
+    expect(body.answers).toEqual(expectedAnswers(13));
+    expect(body.item_order).toEqual(idsOf(13));
     expect(body.is_dev_skip).toBe(false);
     await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
     await expect.poll(() => submissions.length).toBe(1);
+  });
+
+  test("changing the choice restarts the countdown; back keeps answers and drops an unconfirmed choice", async ({ page, context }) => {
+    await addSession(context);
+    await mockApi(page);
+    const draft = () => page.evaluate(() => JSON.parse(localStorage.getItem("naplab_ml_sa_draft_pre") ?? "{}").answers ?? {});
+    const back = page.getByRole("button", { name: "ย้อนกลับ" });
+    const next = page.getByRole("button", { name: "ไปต่อ" });
+    await page.goto("/self-assessment/pre/questions");
+    await expect(counter(page, 1)).toBeVisible();
+    await expect(page.getByRole("radio")).toHaveText(CHOICES);
+    await expect(back).toHaveCount(0);
+
+    // changed after 1.2 s: 1.2 s later (2.4 s after the first tap) the page must still wait
+    await tapChoice(page, "ใช่");
+    await page.waitForTimeout(1200);
+    await tapChoice(page, "ไม่ใช่");
+    await page.waitForTimeout(1200);
+    await expect(counter(page, 1)).toBeVisible();
+    expect(await draft()).toEqual({});
+    await expect(counter(page, 2)).toBeVisible();
+    expect(await draft()).toEqual({ "sa3-01": 1 });
+
+    // the furthest question has no next button; back drops the waiting choice
+    await expect(next).toHaveCount(0);
+    await tapChoice(page, "ไม่แน่ใจ");
+    await back.click();
+    await expect(counter(page, 1)).toBeVisible();
+    await expect(choice(page, "ไม่ใช่")).toBeChecked();
+    await page.waitForTimeout(2300);
+    await expect(counter(page, 1)).toBeVisible();
+    expect(await draft()).toEqual({ "sa3-01": 1 });
+
+    // next moves on without changing anything
+    await next.click();
+    await expect(counter(page, 2)).toBeVisible();
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+
+    // an answer changed on the way back is saved, also when next is tapped before the countdown ends
+    await back.click();
+    await tapChoice(page, "ใช่");
+    await next.click();
+    await expect(counter(page, 2)).toBeVisible();
+    expect(await draft()).toEqual({ "sa3-01": 5 });
+
+    // a reload continues at the first unanswered question
+    await page.reload();
+    await expect(counter(page, 2)).toBeVisible();
+  });
+
+  test("the last question is submitted once, with the latest answers", async ({ page, context }) => {
+    await addSession(context);
+    const submissions = await mockApi(page);
+    await page.goto("/self-assessment/pre/questions");
+    await answer(page, 13, 1, 12);
+    await expect(counter(page, 13)).toBeVisible();
+    await page.getByRole("button", { name: "ย้อนกลับ" }).click();
+    await tapChoice(page, "ไม่ใช่"); // question 12 was ไม่แน่ใจ
+    await expect(counter(page, 13)).toBeVisible();
+    await tapChoice(page, "ใช่");
+    await choice(page, "ใช่").click();
+    await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
+    await page.waitForTimeout(2500);
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0].answers).toEqual({ ...expectedAnswers(13), "sa3-12": 1 });
   });
 
   test("offline submit moves on, then sends once the network is back", async ({ page, context }) => {
     await addSession(context);
     const submissions = await mockApi(page);
     await page.goto("/self-assessment/pre/questions");
-    await answerAll(page); // the questions page prefetches the complete page meanwhile
+    await answer(page, 13, 1, 12); // the questions page prefetches the complete page meanwhile
     await page.waitForLoadState("networkidle");
 
     await context.setOffline(true);
-    await page.getByRole("button", { name: "ต่อไป" }).click();
+    await answer(page, 13, 13);
     await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
     const pending = await page.evaluate(() => JSON.parse(localStorage.getItem("naplab_ml_sa_pending") ?? "[]").length);
     expect(pending).toBe(1);
@@ -130,8 +210,7 @@ test.describe("Research pre/post self-assessment", () => {
     await addSession(context);
     await mockApi(page);
     await page.goto("/self-assessment/pre/questions");
-    await answerAll(page);
-    await page.getByRole("button", { name: "ต่อไป" }).click();
+    await answer(page);
     await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
 
     for (const path of ["/self-assessment/pre", "/self-assessment/pre/questions"]) {
@@ -145,12 +224,15 @@ test.describe("Research pre/post self-assessment", () => {
     await addSession(context);
     await mockApi(page);
     await page.goto("/self-assessment/post/questions");
-    const order = await answerAll(page, 17);
-    // Fixed order: the 13 shared items, then the postOnly items sa2-14…sa2-17 at the end.
-    expect(order).toEqual(Array.from({ length: 17 }, (_, i) => `sa2-${String(i + 1).padStart(2, "0")}`));
-    const request = page.waitForRequest((r) => r.url().includes("/api/self-assessment") && r.method() === "POST");
-    await page.getByRole("button", { name: "ต่อไป" }).click();
-    expect((await request).postDataJSON()).toMatchObject({ phase: "post", item_set: "sa-v2-post", item_order: order });
+    const request = page.waitForRequest(isSubmit, { timeout: 100_000 });
+    await answer(page, 17);
+    // Fixed order: the 13 shared items, then the postOnly items sa3-14…sa3-17 at the end.
+    expect((await request).postDataJSON()).toMatchObject({
+      phase: "post",
+      item_set: "sa-v3-post",
+      item_order: idsOf(17),
+      answers: expectedAnswers(17),
+    });
     await expect(page).toHaveURL(/\/self-assessment\/post\/complete$/);
 
     await page.goto("/self-assessment/post");
@@ -162,8 +244,7 @@ test.describe("Research pre/post self-assessment", () => {
     await addSession(context);
     await mockApi(page, (route) => route.fulfill({ status: 500, json: { error: "db down" } }));
     await page.goto("/self-assessment/pre/questions");
-    await answerAll(page);
-    await page.getByRole("button", { name: "ต่อไป" }).click();
+    await answer(page);
     await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
 
     // Progress cleared (e.g. storage wiped) but the queue cookie survives → still counts as done.

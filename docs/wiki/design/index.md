@@ -31,7 +31,8 @@
 4. **[design-tokens.json](design-tokens.json)** — ไฟล์รวบรวมค่าดีไซน์โทเค็นดิบในรูปแบบ JSON
 5. **[ui-visualization.html](ui-visualization.html)** — หน้าเครื่องมือจำลองและการใช้งาน UI Design (Interactive Visualizer & Component Playground) [NEW]
 6. **[07-typography.md](07-typography.md)** — **ระบบตัวอักษรหลักของโครงการ** (Noto Looped Thai, text styles Display–Small Text จาก Figma) — ใช้แทนส่วนฟอนต์/ขนาดในข้อ 2 และ 4 [NEW]
-7. **[05-screen-design.md](../../software/05-screen-design.md)** — แนวทางการจัดวางองค์ประกอบหน้าจอผู้สูงอายุแบบไม่เลื่อนหน้าจอ (No-Scroll Viewport Spec) และตารางเลือกตัดเนื้อหา [NEW]
+7. **[08-android-text-and-screen-zoom.md](08-android-text-and-screen-zoom.md)** — วิธีหักล้างขนาดฟอนต์ของ Android ใน LINE และแนวทางรับมือการซูมหน้าจอ (ใช้กับโปรเจกต์อื่นได้) [NEW]
+8. **[05-screen-design.md](../../software/05-screen-design.md)** — แนวทางการจัดวางองค์ประกอบหน้าจอผู้สูงอายุแบบไม่เลื่อนหน้าจอ (No-Scroll Viewport Spec) และตารางเลือกตัดเนื้อหา [NEW]
 
 ---
 

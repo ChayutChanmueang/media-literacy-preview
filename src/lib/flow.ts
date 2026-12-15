@@ -77,10 +77,11 @@ export const SCAM_FLOW_STEPS: readonly FlowStep[] = [
  * ผู้นำกิจกรรมเปิดคลิป/เนื้อหาบนจอใหญ่ให้ดูพร้อมกัน การ์ดหัวข้อ (section) จึงแค่บอกว่าเข้าหัวข้อใหม่ แล้วรอให้กด "ต่อไป" เอง
  *
  *   การ์ด "รู้ทันสื่อ รู้ทันเอไอ" → G16 คิดก่อนโพสต์ → G3 เอไอหรือของจริง → G15 ลองถาม AI
- *   → การ์ด "รู้ทันภัยหลอกลวงออนไลน์" → G1 เกมจริงหรือมั่ว → G6 เกมจำลองแชทไลน์ → G13 ต่อไอติม
- *   → (ถามเก็บคะแนน/กระดานคะแนน) → แบบประเมินหลังเรียน → Completion
+ *   → การ์ด "รู้ทันภัยหลอกลวงออนไลน์" → G1 เกมจริงหรือมั่ว → G6 เกมจำลองแชทไลน์
+ *   → แบบประเมินหลังเรียน → Completion
  *
- * หลัง G13 finishFunGame พาไปแบบประเมินหลังเรียน (ถ้ายังไม่เคยทำ) ก่อนหน้าจบ
+ * หลัง G6 (เกมสุดท้าย) หน้าเกมพาไปแบบประเมินหลังเรียน (ถ้ายังไม่เคยทำ) ก่อนหน้าจบ; G13 ถูกถอดออกจากสายนี้ (US-CF-56)
+ * โจทย์ของแต่ละเกมในสายนี้กำหนดไว้ใน researchGames.ts
  */
 export const RESEARCH_FLOW_STEPS: readonly FlowStep[] = [
   { kind: "section", id: "section-media-ai" },
@@ -90,7 +91,6 @@ export const RESEARCH_FLOW_STEPS: readonly FlowStep[] = [
   { kind: "section", id: "section-online-scam" },
   { kind: "game", id: "topic-1" },
   { kind: "game", id: "topic-6" },
-  { kind: "game", id: FLOW_G13_ID },
 ];
 
 /** การ์ดหัวข้อ (หน้า /lessons/<id>/section) — PLACEHOLDER: ข้อความยังไม่ใช่ฉบับจริง */
@@ -124,18 +124,22 @@ export function flowStepPath(step: FlowStep): string {
 
 /**
  * จุด resume ของสายโหมดวิจัย (อิงดาวของเกม): เกมแรกที่ยังไม่มีดาว — ถ้าเกมนั้นเป็นเกมแรกของหัวข้อ เริ่มที่การ์ดหัวข้อแทน
- * G13 ไม่บันทึกดาว จึงให้ผู้เรียกบอกเองว่าด่านสุดท้ายผ่านแล้วหรือยัง (`lastDone`, เช่น ทำแบบประเมินหลังเรียนแล้ว)
- * ผ่านครบแล้ว → เริ่มใหม่ที่สเตปแรก (เล่นทวนได้)
+ * มีดาวครบทุกเกมแล้ว → null
  */
-export function firstIncompleteResearchStep(stars: Record<string, number> = {}, lastDone = false): FlowStep {
+export function firstIncompleteResearchStep(stars: Record<string, number> = {}): FlowStep | null {
   const steps = RESEARCH_FLOW_STEPS;
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     if (step.kind !== "game") continue;
-    const done = i === steps.length - 1 ? lastDone : stars[step.id] !== undefined;
-    if (!done) return steps[i - 1]?.kind === "section" ? steps[i - 1] : step;
+    if (stars[step.id] === undefined) return steps[i - 1]?.kind === "section" ? steps[i - 1] : step;
   }
-  return steps[0];
+  return null;
+}
+
+/** เลขเกมในสายวิจัย เริ่มที่ 1 ไม่นับการ์ดหัวข้อ (US-CF-55) — undefined เมื่อเกมไม่อยู่ในสาย */
+export function researchGameNumber(lessonId: string): number | undefined {
+  const index = RESEARCH_FLOW_STEPS.filter((s) => s.kind === "game").findIndex((s) => s.id === lessonId);
+  return index === -1 ? undefined : index + 1;
 }
 
 /** หน้าแบบประเมินก่อนเรียน (โหมดวิจัย) */
@@ -144,10 +148,10 @@ export const RESEARCH_PRE_TEST_PATH = "/self-assessment/pre";
 /**
  * โหมดวิจัย: กลับเข้ามาที่ /lessons (หน้าแรก/ลิงก์ LINE/รีเฟรช ล้วนพามาที่นี่) แล้วต้องไปไหนต่อ
  * - ยังไม่ส่งแบบประเมินก่อนเรียน → กลับไปทำก่อน (เดิมข้ามไปเกมเลยถ้าออกกลางแบบประเมิน — ข้อมูลวิจัยหาย)
- * - เล่น G13 จบแล้ว (currentStep = "post-test" หรือค้างที่กระดานคะแนนของ G13) แต่ยังไม่ส่งแบบประเมินหลังเรียน
- *   → กลับไปแบบประเมินหลังเรียน (เดิมต้องเล่น G13 ซ้ำ เพราะ G13 ไม่บันทึกดาว)
+ * - เล่นเกมครบแล้ว (currentStep = "post-test" หรือมีดาวครบทุกเกม) แต่ยังไม่ส่งแบบประเมินหลังเรียน → แบบประเมินหลังเรียน
+ *   รวมผู้ที่ค้างอยู่ที่ G13 หรือกระดานคะแนนของ G13 จากตอนที่ยังเป็นเกมสุดท้ายของสายนี้
  * - ส่งแบบประเมินหลังเรียนแล้วแต่ยังไม่ผ่านหน้าจบ → หน้าจบคอร์ส
- * - นอกนั้น → resume สเตปที่ค้างในสาย (firstIncompleteResearchStep)
+ * - นอกนั้น → resume สเตปที่ค้างในสาย (firstIncompleteResearchStep); ผ่านหน้าจบแล้วกลับมา → เริ่มใหม่ที่สเตปแรก (เล่นทวนได้)
  */
 export function researchResumeTarget(
   progress: { stars?: Record<string, number>; currentStep?: string; currentLessonId?: string } | null | undefined,
@@ -158,6 +162,8 @@ export function researchResumeTarget(
     progress?.currentStep === "post-test" ||
     (progress?.currentStep === "leaderboard" && progress?.currentLessonId === FLOW_G13_ID);
   if (finishedLastGame) return { path: done.post ? "/lessons/complete" : FLOW_POST_TEST_PATH, step: null };
-  const step = firstIncompleteResearchStep(progress?.stars || {}, done.post);
+  const incomplete = firstIncompleteResearchStep(progress?.stars || {});
+  if (!incomplete && !done.post) return { path: FLOW_POST_TEST_PATH, step: null };
+  const step = incomplete ?? RESEARCH_FLOW_STEPS[0];
   return { path: flowStepPath(step), step };
 }

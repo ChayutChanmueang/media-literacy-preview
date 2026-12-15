@@ -17,7 +17,7 @@ export function finishFunGame(gid: string | undefined): string {
     progressService.saveProgress({ ...progress, currentStep: "lessons", currentLessonId: undefined });
     return "/lessons";
   }
-  // โหมดวิจัย: G13 เป็นด่านสุดท้ายของสาย (RESEARCH_FLOW_STEPS) → แบบประเมินหลังเรียนก่อนหน้าจบ (ทำได้ครั้งเดียว)
+  // โหมดวิจัย: เกมสนุกไม่อยู่ในสายแล้ว (US-CF-56) แต่ผู้ที่เปิด G13 ค้างไว้ตอน deploy ยังจบเกมแล้วไปแบบประเมินหลังเรียนได้
   if (progressService.getAppMode() === "research" && !selfAssessmentService.hasCompleted("post")) {
     progressService.saveProgress({ ...progress, currentStep: "post-test", currentLessonId: undefined });
     return FLOW_POST_TEST_PATH;

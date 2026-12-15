@@ -8,6 +8,8 @@ import GameAnswerButton from "@/components/GameAnswerButton";
 import GameIntro from "@/components/GameIntro";
 import GameSolutionCard from "@/components/GameSolutionCard";
 import ITEMS from "@/data/g16-post-items.json";
+import OpeningTapGuard from "@/components/OpeningTapGuard";
+import { pickItemsById, type GameRoundProps } from "@/lib/researchGames";
 
 /**
  * G16 — คิดก่อนโพสต์ (Think before you post)
@@ -17,7 +19,7 @@ import ITEMS from "@/data/g16-post-items.json";
  * using the same answer-button pair as G6, then sees which parts of the post
  * leak personal info (real names, children's school, hospital room, trip dates…).
  * Some posts are genuinely safe so "never post" isn't always the answer.
- * Each session draws TOTAL_ROUNDS posts at random from the enabled pool.
+ * Each session draws TOTAL_ROUNDS posts at random from the enabled pool (research mode: the fixed `itemIds`).
  * Dev-hub only, not wired into GameShell/lesson flow.
  */
 
@@ -42,7 +44,7 @@ type PostItem = {
 
 type Choice = "post" | "hold";
 
-type Props = {
+type Props = GameRoundProps & {
   onFinish: (stars: number) => void;
   logEvent: (event: string, payload?: Record<string, unknown>) => void;
 };
@@ -87,9 +89,9 @@ const verdict = (item: PostItem, choice: Choice) => {
     : { tone: "correct" as const, banner: "รอบคอบดี", best: false };
 };
 
-export default function G16ThinkBeforePost({ onFinish, logEvent }: Props) {
-  const [deck] = useState<PostItem[]>(buildDeck);
-  const [showHowTo, setShowHowTo] = useState(true);
+export default function G16ThinkBeforePost({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }: Props) {
+  const [deck] = useState<PostItem[]>(() => (itemIds ? pickItemsById(POOL, itemIds) : buildDeck()));
+  const [showHowTo, setShowHowTo] = useState(!skipIntro);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [autoPaused, setAutoPaused] = useState(false);
@@ -153,13 +155,15 @@ export default function G16ThinkBeforePost({ onFinish, logEvent }: Props) {
 
   const isComment = item.kind === "comment";
   const result = choice ? verdict(item, choice) : null;
+  const itemCounter = `${isComment ? "ความเห็น" : "โพสต์"}ที่ ${currentIdx + 1} จาก ${deck.length}`;
 
   return (
     <div className={`gp-compact flex min-h-0 flex-1 flex-col ${choice ? "bg-white" : "bg-[#E8EAF3]"}`}>
+      {skipIntro && <OpeningTapGuard />}
       {!choice || !result ? (
         <div className="flex min-h-0 flex-1 flex-col gp-px-24 gp-pt-20">
           <p className="gp-mb-12 shrink-0 text-center gp-type-button text-[#4B4B4B]">
-            {isComment ? "ความเห็น" : "โพสต์"}ที่ {currentIdx + 1} จาก {deck.length} — ควรโพสต์ไหม?
+            {gameNumber ? `เกมที่ ${gameNumber}` : `${itemCounter} — ควรโพสต์ไหม?`}
           </p>
 
           {/* กรอบหน้าสร้างโพสต์จำลอง — ไม่มีปุ่มปิด/ย้อนกลับ/ปุ่มโพสต์ กันผู้สูงอายุเข้าใจผิดว่ากดได้จริง
@@ -169,7 +173,8 @@ export default function G16ThinkBeforePost({ onFinish, logEvent }: Props) {
           >
             <div className="flex gp-h-58 shrink-0 items-center justify-center border-b-2 border-solid border-[#D9D9D9] gp-px-16 text-center">
               <span className="gp-type-button text-[#4B4B4B]">
-                {isComment ? "แสดงความคิดเห็น" : "สร้างโพสต์"}
+                {/* โหมดวิจัย (US-CF-55): เลขเกมอยู่ด้านบน เลขโพสต์อยู่ในหัวกรอบ */}
+                {gameNumber ? itemCounter : isComment ? "แสดงความคิดเห็น" : "สร้างโพสต์"}
               </span>
             </div>
 

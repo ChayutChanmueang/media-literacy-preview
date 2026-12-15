@@ -5,6 +5,8 @@ import GameAnswerButton from './GameAnswerButton';
 import GameIntro from './GameIntro';
 import GameSolutionCard from './GameSolutionCard';
 import QUESTION_POOL from '@/data/g3-questions.json';
+import OpeningTapGuard from './OpeningTapGuard';
+import { pickItemsById } from '@/lib/researchGames';
 
 // US-GAME-03-R2: สุ่มโจทย์จากคลัง (pool) — คุมสัดส่วนภาพปลอม (AI/ตัดต่อ) กับภาพจริงให้สมดุลต่อรอบ
 const shuffle = (arr) => {
@@ -32,15 +34,22 @@ const pickRoundQuestions = () => {
   return shuffle(picked);
 };
 
-export default function G3AIOrNot({ onFinish, logEvent }) {
-  const [showIntro, setShowIntro] = useState(true); // US-CF-03: หน้าแนะนำก่อนเริ่มเกม
+// ป้ายบนพื้นดำ (โหมดวิจัย, US-CF-55) — มีพื้นหลังของตัวเอง และมีแถวของตัวเอง ไม่ทับภาพ เพราะจุดสังเกตมักอยู่ริมภาพ
+const BLACK_AREA_LABEL = 'shrink-0 self-center rounded-full bg-white px-[16px] py-[4px] text-button text-[#4B4B4B]';
+
+/**
+ * itemIds / skipIntro / gameNumber: โหมดวิจัยเท่านั้น (src/lib/researchGames.ts)
+ * @param {{ onFinish: (stars: number) => void, logEvent: (event: string, payload?: Record<string, unknown>) => void } & import('@/lib/researchGames').GameRoundProps} props
+ */
+export default function G3AIOrNot({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }) {
+  const [showIntro, setShowIntro] = useState(!skipIntro); // US-CF-03: หน้าแนะนำก่อนเริ่มเกม
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selected, setSelected] = useState(null); // 'ai' or 'real'
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false); // US-UX-07: หยุดตัวนับ auto-advance ระหว่างผู้ใช้อ่าน/เลื่อนเฉลย
   // US-GAME-03-R2: สุ่มชุดโจทย์ครั้งเดียวตอนเริ่มเกม (mount) — เล่นซ้ำ = ชุด/ลำดับใหม่
-  const [questions] = useState(pickRoundQuestions);
+  const [questions] = useState(() => (itemIds ? pickItemsById(QUESTION_POOL.pool, itemIds) : pickRoundQuestions()));
 
   const currentQuestion = questions[currentIdx];
 
@@ -109,6 +118,7 @@ export default function G3AIOrNot({ onFinish, logEvent }) {
   // Figma node 2065:7190 (โจทย์: ภาพเต็มความกว้างบนพื้นดำ) / 2065:7021, 2065:7033 (เฉลย)
   return (
     <div className={`flex flex-col flex-1 min-h-0 ${isAnswered ? 'bg-white' : 'bg-[#D9D9D9]'}`}>
+      {skipIntro && <OpeningTapGuard />}
       {fullscreen && (
         <FullscreenImageViewer
           src={currentQuestion.media}
@@ -121,17 +131,19 @@ export default function G3AIOrNot({ onFinish, logEvent }) {
         <>
           {/* object-contain: เห็นภาพเต็มใบเสมอ (จุดสังเกตว่าเป็นภาพ AI มักอยู่ริมภาพ); แตะเพื่อดูเต็มจอ */}
           <div
-            className="flex-1 min-h-0 overflow-hidden bg-black cursor-zoom-in"
+            className={`flex-1 min-h-0 overflow-hidden bg-black cursor-zoom-in ${gameNumber ? 'flex flex-col gap-[12px] py-[12px]' : ''}`}
             onClick={() => {
               setFullscreen(true);
               logEvent('open_fullscreen_image', { question_id: currentQuestion.id });
             }}
           >
+            {gameNumber && <p className={BLACK_AREA_LABEL}>เกมที่ {gameNumber}</p>}
             <img
               src={currentQuestion.media}
               alt="Question media"
-              className="w-full h-full object-contain"
+              className={`w-full object-contain ${gameNumber ? 'min-h-0 flex-1' : 'h-full'}`}
             />
+            {gameNumber && <p className={BLACK_AREA_LABEL}>รูปที่ {currentIdx + 1}/{questions.length}</p>}
           </div>
 
           <div className="shrink-0 flex gap-[8px] px-[24px] pb-action-bar pt-[48px]">

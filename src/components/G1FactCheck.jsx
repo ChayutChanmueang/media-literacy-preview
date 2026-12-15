@@ -5,8 +5,10 @@ import GameIntro from './GameIntro';
 import GameSolutionCard from './GameSolutionCard';
 import NewsMessageView from './NewsMessageView';
 import RichText from './RichText';
+import OpeningTapGuard from './OpeningTapGuard';
+import { pickItemsById } from '@/lib/researchGames';
 
-const QUESTIONS = [
+export const QUESTIONS = [
   {
     id: 'g1-v2-q1',
     type: 'text',
@@ -120,15 +122,19 @@ const pickRoundQuestions = () => {
   return shuffle(picked);
 };
 
-export default function G1FactCheck({ onFinish, logEvent }) {
-  const [showIntro, setShowIntro] = useState(true); // US-CF-03: หน้าแนะนำก่อนเริ่มเกม
+/**
+ * itemIds / skipIntro / gameNumber: โหมดวิจัยเท่านั้น (src/lib/researchGames.ts)
+ * @param {{ onFinish: (stars: number) => void, logEvent: (event: string, payload?: Record<string, unknown>) => void } & import('@/lib/researchGames').GameRoundProps} props
+ */
+export default function G1FactCheck({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }) {
+  const [showIntro, setShowIntro] = useState(!skipIntro); // US-CF-03: หน้าแนะนำก่อนเริ่มเกม
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selected, setSelected] = useState(null); // 'real' or 'fake'
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [autoPaused, setAutoPaused] = useState(false); // US-UX-07: หยุดตัวนับ auto-advance ระหว่างผู้ใช้อ่าน/เลื่อนเฉลย
 
   // สุ่มชุดโจทย์ครั้งเดียวตอนเริ่มเกม (mount) — เล่นซ้ำ = ชุด/ลำดับใหม่
-  const [questions] = useState(pickRoundQuestions);
+  const [questions] = useState(() => (itemIds ? pickItemsById(QUESTIONS, itemIds) : pickRoundQuestions()));
 
   const currentQuestion = questions[currentIdx];
 
@@ -194,18 +200,22 @@ export default function G1FactCheck({ onFinish, logEvent }) {
   // Figma node 2065:7104 (โจทย์ พื้น #E8EAF3) / 2065:7021, 2065:7033 (เฉลย พื้นขาว)
   return (
     <div className={`flex flex-col flex-1 min-h-0 ${isAnswered ? 'bg-white' : 'bg-[#E8EAF3]'}`}>
+      {skipIntro && <OpeningTapGuard />}
       {!isAnswered ? (
         <>
-          <div className="flex-1 min-h-0 flex flex-col pt-[24px]">
+          {/* โหมดวิจัย (US-CF-55): เลขเกมด้านบน เลขข้อความล่างสุดในกรอบขาว (แบบเดียวกับ G3) */}
+          {gameNumber && <p className="shrink-0 pt-[16px] text-center text-button text-[#4B4B4B]">เกมที่ {gameNumber}</p>}
+          <div className={`flex-1 min-h-0 flex flex-col ${gameNumber ? 'pt-[12px]' : 'pt-[24px]'}`}>
             <NewsMessageView
               claim={currentQuestion.claim}
               sender={currentQuestion.sender}
               seed={currentIdx}
               className="flex-1 min-h-0"
+              footer={gameNumber ? `ข้อความที่ ${currentIdx + 1}/${questions.length}` : null}
             />
           </div>
 
-          <div className="shrink-0 flex gap-[8px] px-[24px] pb-action-bar pt-[36px]">
+          <div className={`shrink-0 flex gap-[8px] px-[24px] pb-action-bar ${gameNumber ? 'pt-[16px]' : 'pt-[36px]'}`}>
             <GameAnswerButton
               tone="green"
               iconSrc="/images/games/answer-true.svg"

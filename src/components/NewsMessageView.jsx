@@ -9,13 +9,14 @@ import RichText from './RichText';
  *
  * ผู้ส่ง/เวลาเลือกแบบ deterministic จาก `seed` (index ของโจทย์)
  * เพื่อให้คงที่ระหว่าง re-render แต่หลากหลายข้ามโจทย์
+ * `footer`: บรรทัดล่างสุดในกรอบขาว ใต้ข้อความ (โหมดวิจัย: เลขข้อความ) ไม่เลื่อนไปกับข้อความ
  * ถ้าโจทย์ระบุ `sender` (เช่น ข่าวจริงจากหน่วยงาน) จะแสดงชื่อนั้นแทนเบอร์สุ่ม
  */
 
 const SENDERS = ['+66 82 471 9083', '099-274-1550', '081-903-6624', '02-118-4420', '+66 12 345 6789'];
 const TIMES = ['9:30', '10:15', '08:47', '11:02', '11:12'];
 
-export default function NewsMessageView({ claim, sender: senderOverride, seed = 0, className = '' }) {
+export default function NewsMessageView({ claim, sender: senderOverride, seed = 0, className = '', footer = null }) {
   const sender = senderOverride || SENDERS[seed % SENDERS.length];
   const time = TIMES[seed % TIMES.length];
 
@@ -40,6 +41,8 @@ export default function NewsMessageView({ claim, sender: senderOverride, seed = 
           <span className="text-small text-black">{time}</span>
         </div>
       </div>
+
+      {footer && <p className="shrink-0 pb-[8px] pt-[4px] text-center text-button text-[#4B4B4B]">{footer}</p>}
     </div>
   );
 }

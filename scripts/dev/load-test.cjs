@@ -43,10 +43,10 @@ async function participant(stage, i, stats, assets) {
   const log = (event_name, page_url, payload = {}) => call('log', 'POST', '/api/action-logs',
     { session_id: id, event_name, page_url, payload: { ...payload, userAgent: 'claude-load-test', screenSize: '393x727' } });
   const submit = (phase, n) => {
-    const ids = Array.from({ length: n }, (_, k) => `sa2-${String(k + 1).padStart(2, '0')}`);
+    const ids = Array.from({ length: n }, (_, k) => `sa3-${String(k + 1).padStart(2, '0')}`);
     return call(`submit-${phase}`, 'POST', '/api/self-assessment', {
-      submission_uuid: crypto.randomUUID(), session_id: id, phase, item_set: phase === 'pre' ? 'sa-v2' : 'sa-v2-post',
-      answers: Object.fromEntries(ids.map(k => [k, 4])), item_order: ids, submitted_at: new Date().toISOString(),
+      submission_uuid: crypto.randomUUID(), session_id: id, phase, item_set: phase === 'pre' ? 'sa-v3' : 'sa-v3-post',
+      answers: Object.fromEntries(ids.map(k => [k, 5])), item_order: ids, submitted_at: new Date().toISOString(),
       app_mode: 'research', app_version: '0.31.2', is_dev_skip: false, client_meta: { test: TAG } });
   };
   try {
@@ -76,7 +76,7 @@ async function participant(stage, i, stats, assets) {
       const base = `/self-assessment/${phase}`;
       await call('page', 'GET', base); await log('self_assessment_intro_view', base); await think();
       await call('page', 'GET', `${base}/questions`); await log('self_assessment_page_view', `${base}/questions`);
-      for (let k = 1; k <= n && !abort; k++) { await think(); await log('self_assessment_answer', `${base}/questions`, { phase, statement_id: `sa2-${k}`, value: 4 }); }
+      for (let k = 1; k <= n && !abort; k++) { await think(); await log('self_assessment_answer', `${base}/questions`, { phase, statement_id: `sa3-${String(k).padStart(2, '0')}`, value: 5 }); }
       await submit(phase, n);
       await log('self_assessment_submitted', `${base}/questions`);
       await call('page', 'GET', `${base}/complete`);

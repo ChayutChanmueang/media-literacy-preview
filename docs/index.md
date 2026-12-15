@@ -49,7 +49,7 @@
 
 - [01 — System Design](./software/01-system-design.md) — 🟢 v2.0 (2026-12-09): subsystem ปัจจุบัน (proxy/โหมดแอป, สายบทเรียน, เกม, กระดานคะแนน, เสียง, แบบประเมิน, admin, Supabase API), NFR, decisions
 - [02 — System Architecture](./software/02-architecture.md) — 🟢 v2.0 (2026-12-09): เลเยอร์, รายการ API route ครบ, data flow, security, เทสต์จริง และ PWA/offline เท่าที่ทำจริง
-- [03 — Data Schema](./software/03-data-schema.md) — 🟢 v2.0 (2026-12-09): ข้อมูลอายุ/ตำแหน่ง + PDPA, `sessions.app_mode`/`cohort_code`, `game_id`/`player_info`, `self_assessment_*` (`sa-v2`)
+- [03 — Data Schema](./software/03-data-schema.md) — 🟢 v2.0 (2026-12-09): ข้อมูลอายุ/ตำแหน่ง + PDPA, `sessions.app_mode`/`cohort_code`, `game_id`/`player_info`, `self_assessment_*` (`sa-v3`)
 - [04 — Application Flow &amp; Routing](./software/04-application-flow.md) — 🟢 ผังเส้นทาง Next.js รวม `/lessons/[id]/leaderboard` แบบกรอกชื่อครั้งแรกและแสดงอันดับเฉพาะเกมใน route
 - [05 — Screen Design](./software/05-screen-design.md) — 🟢 การจัดวางหน้าจอผู้สูงอายุ, กระดานคะแนนแบบ popup, การ์ดหัวข้อ, แบบประเมิน, popup ผลเกม (อัปเดต 2026-12-09 — หลัก "ไม่เลื่อนจอ" เดิมถูกแทนด้วยกติกา "ทุกหน้าต้องเลื่อนได้")
 - [06 — Session & Identifier Specification](./software/06-session-specification.md) — Session ID, Hybrid storage, คุกกี้โหมด/cohort, แถว session ก่อน consent, device metadata (อัปเดต 2026-12-09)

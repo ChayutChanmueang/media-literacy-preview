@@ -69,7 +69,7 @@ flowchart LR
 
 ### 3. Lesson Sequence Engine (`src/lib/flow.ts`)
 - 1 สเตป = 1 route: `/lessons/<id>/{video,game,section,score,leaderboard}`
-- สาย 3 แบบ: `FLOW_SEQUENCE` (คลิป → เกม ใช้ id เดียวกัน: topic-1 → topic-6 → topic-3), `SCAM_FLOW_STEPS` (ละครสั้น + G16/G15/G17/G19) และ `RESEARCH_FLOW_STEPS` (การ์ดหัวข้อ + G16/G3/G15/G1/G6/G13) — ลำดับเต็มอยู่ใน [GDD 01-mechanics](../gdd/01-mechanics.md) หัวข้อ "สายการเล่นที่ใช้งานจริง"
+- สาย 3 แบบ: `FLOW_SEQUENCE` (คลิป → เกม ใช้ id เดียวกัน: topic-1 → topic-6 → topic-3), `SCAM_FLOW_STEPS` (ละครสั้น + G16/G15/G17/G19) และ `RESEARCH_FLOW_STEPS` (การ์ดหัวข้อ + G16/G3/G15/G1/G6, โจทย์คงที่ใน `src/lib/researchGames.ts`) — ลำดับเต็มอยู่ใน [GDD 01-mechanics](../gdd/01-mechanics.md) หัวข้อ "สายการเล่นที่ใช้งานจริง"
 - จุด resume คิดจากดาวที่บันทึกไว้ (`firstIncompleteFlowLesson`, `firstIncompleteResearchStep`, `researchResumeTarget`); ความคืบหน้าเก็บในเครื่องและส่ง `POST /api/lesson-progress`
 
 ### 4. Video Player
