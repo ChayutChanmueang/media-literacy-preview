@@ -128,7 +128,7 @@ function G15Chat({ onFinish, logEvent, onExit, itemIds, skipIntro, gameNumber, q
   );
 
   // Whole pool shuffled once; the first CHOICE_COUNT fill the chips, the rest
-  // wait in line to replace whichever chip the player taps. Research mode: only the topics in `itemIds`, unshuffled.
+  // wait in line to replace whichever chip the player taps. elderly_research_v1: only the topics in `itemIds`, unshuffled.
   const [queue] = useState<ChatItem[]>(() => (itemIds ? pickItemsById(POOL, itemIds) : shuffle(POOL)));
   const [choices, setChoices] = useState<ChatItem[]>(() => queue.slice(0, CHOICE_COUNT));
   const [asked, setAsked] = useState<string[]>([]);
@@ -352,7 +352,7 @@ function G15Chat({ onFinish, logEvent, onExit, itemIds, skipIntro, gameNumber, q
           gradientBg ? "opacity-100" : "opacity-0"
         }`}
       />
-      {/* Research mode (US-CF-55): same spot and style as G16 */}
+      {/* elderly_research_v1 (US-CF-55): same spot and style as G16 */}
       {gameNumber && <p className="shrink-0 gp-pt-20 text-center gp-type-button text-[#4B4B4B]">เกมที่ {gameNumber}</p>}
 
       {/* Header — generic chatbot name, no real brand. Figma caption is 18px; 20px here per the AGENT.md minimum. */}

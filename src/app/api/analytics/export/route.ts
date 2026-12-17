@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { PoolClient } from "pg";
 import { getDatabasePool } from "@/lib/database";
 import { toCsv, type CsvRow } from "@/lib/export/csv";
+import { parseTrackFilter, type ResearchTrack } from "@/lib/researchTrack";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ interface AnalyticsExportQuery {
   to?: string;
   appMode?: AnalyticsAppMode;
   cohortCode?: string;
+  track?: ResearchTrack;
   format: AnalyticsFormat;
   eventName?: string;
   sessionId?: string;
@@ -40,6 +42,8 @@ interface DatasetSpec {
   dateColumn: string;
   sessionAlias: string;
   sessionIdColumn: string;
+  /** Column holding the row's own research track; without it the session's track is used. */
+  trackColumn?: string;
   orderBy: string;
   supportsEventFilter?: boolean;
 }
@@ -104,6 +108,7 @@ const DATASET_SPECS: Record<AnalyticsDataset, DatasetSpec> = {
       "submitted_at",
       "received_at",
       "submission_app_mode",
+      "research_track",
       "app_version",
       "is_dev_skip",
       "source",
@@ -128,6 +133,7 @@ const DATASET_SPECS: Record<AnalyticsDataset, DatasetSpec> = {
              sub.submitted_at,
              sub.received_at,
              sub.app_mode AS submission_app_mode,
+             sub.research_track,
              sub.app_version,
              sub.is_dev_skip,
              sub.source,
@@ -142,14 +148,15 @@ const DATASET_SPECS: Record<AnalyticsDataset, DatasetSpec> = {
              s.selected_sub_district,
              s.app_mode,
              s.cohort_code
-      FROM public.self_assessment_submissions sub
-      JOIN public.self_assessment_answers ans ON ans.submission_uuid = sub.submission_uuid
+      FROM public.self_assessment_all_submissions sub
+      JOIN public.self_assessment_all_answers ans ON ans.submission_uuid = sub.submission_uuid
       JOIN public.self_assessment_items itm ON itm.item_set = ans.item_set AND itm.item_id = ans.item_id
       LEFT JOIN public.sessions s ON s.id = sub.session_id
     `,
     dateColumn: "sub.submitted_at",
     sessionAlias: "s",
     sessionIdColumn: "sub.session_id",
+    trackColumn: "sub.research_track",
     orderBy: "sub.submitted_at ASC, sub.session_id ASC, sub.phase DESC, ans.shown_position ASC",
   },
   quiz: {
@@ -271,6 +278,8 @@ function parseAnalyticsQuery(searchParams: URLSearchParams): ParseResult {
   }
 
   const cohortCode = searchParams.get("cohort_code")?.trim() || undefined;
+  const track = parseTrackFilter(searchParams.get("track"));
+  if (track === undefined) return { ok: false, message: "Invalid track parameter" };
   const eventName = (searchParams.get("event_name") ?? searchParams.get("event"))?.trim() || undefined;
   const rawSessionId = (searchParams.get("session_id") ?? searchParams.get("session"))?.trim();
   if (rawSessionId && !UUID_RE.test(rawSessionId)) {
@@ -285,6 +294,7 @@ function parseAnalyticsQuery(searchParams: URLSearchParams): ParseResult {
       to: to.value,
       appMode,
       cohortCode,
+      track: track ?? undefined,
       format: rawFormat,
       eventName,
       sessionId: rawSessionId || undefined,
@@ -311,6 +321,14 @@ function buildDatasetSql(spec: DatasetSpec, query: AnalyticsExportQuery): { text
   if (query.cohortCode) {
     values.push(query.cohortCode);
     conditions.push(`${spec.sessionAlias}.cohort_code = $${values.length}`);
+  }
+  if (query.track) {
+    values.push(query.track);
+    conditions.push(
+      spec.trackColumn
+        ? `${spec.trackColumn} = $${values.length}`
+        : `EXISTS (SELECT 1 FROM public.research_session_tracks t WHERE t.session_id = ${spec.sessionIdColumn} AND t.research_track = $${values.length})`,
+    );
   }
   if (query.eventName && spec.supportsEventFilter) {
     values.push(query.eventName);

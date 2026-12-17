@@ -1,8 +1,8 @@
 /**
- * Research mode only: the fixed rounds every participant plays (US-CF-56), in play order, and how the games open
+ * elderly_research_v1 only: the fixed rounds every participant plays (US-CF-56), in play order, and how the games open
  * (US-CF-57: straight on the first item, no GameIntro). Change the items here — the games hold no copy.
  *
- * The game page passes these props in research mode. Without them (normal mode, dev hub, /admin/games) each game
+ * The game page passes these props on that track. Without them (normal mode, ?code=research, dev hub, /admin/games) each game
  * draws its usual random round and shows its intro.
  */
 export type GameRoundProps = {
@@ -10,7 +10,7 @@ export type GameRoundProps = {
   itemIds?: readonly string[];
   /** Open on the first item instead of the GameIntro page. */
   skipIntro?: boolean;
-  /** Position of the game in the research track (researchGameNumber in flow.ts), shown as "เกมที่ N". */
+  /** Position of the game in the research track (elderlyGameNumber in flow.ts), shown as "เกมที่ N". */
   gameNumber?: number;
 };
 
@@ -19,8 +19,8 @@ type ResearchGameRound = Required<Omit<GameRoundProps, "gameNumber">> & {
   questionsToAsk?: number;
 };
 
-/** Keyed by lesson id (same ids as RESEARCH_FLOW_STEPS in flow.ts). */
-export const RESEARCH_GAME_ROUNDS = {
+/** Keyed by lesson id (same ids as ELDERLY_FLOW_STEPS in flow.ts). */
+export const ELDERLY_GAME_ROUNDS = {
   // G16 คิดก่อนโพสต์: ไม่ควรโพสต์, โพสต์ได้
   g16: { skipIntro: true, itemIds: ["chiangmai-trip", "temple-merit"] },
   // G3 เอไอ หรือ ของจริง: ปลอม (ตัดต่อ), จริง, ปลอม (เอไอ)

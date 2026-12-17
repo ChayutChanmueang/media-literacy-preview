@@ -1,6 +1,6 @@
 # รู้ทันสื่อ Interactive — ข้อกำหนดระบบระบุตัวตนและเซสชัน (Session & Identifier Specification)
 
-**Version:** 1.1 | **Last Updated:** 2026-12-09 (ตรวจกับ `src/services/progressService.ts`, `src/lib/appMode.ts`, `src/lib/dataApi.ts`) | **Status:** Active | **Owner:** NAPLAB Dev Team
+**Version:** 1.2 | **Last Updated:** 2026-12-17 (ตรวจกับ `src/services/progressService.ts`, `src/lib/appMode.ts`, `src/lib/dataApi.ts`) | **Status:** Active | **Owner:** NAPLAB Dev Team
 
 > **เปลี่ยนจาก v1.0:** เพิ่มโหมดแอป/รหัสกลุ่ม (cohort) ที่ผูกกับเซสชัน (ข้อ 3.1), สถานะความคืบหน้าที่เก็บในเครื่อง (ข้อ 3.2), แถว session ที่ log สร้างไว้ก่อน consent (ข้อ 4) และข้อมูลอุปกรณ์ด้วย UAParser.js ที่ทำแล้ว (ข้อ 6) — ข้อ 2.2 และ 5 ยังเป็นข้อเสนอ ไม่ได้ทำ
 
@@ -113,17 +113,26 @@ graph TD
 
 | คุกกี้ | ค่า | ตั้งเมื่อ |
 |---|---|---|
-| `naplab_ml_app_mode` | `normal` / `research` | เปิดลิงก์ `/?code=<RESEARCH_ACCESS_CODE>` หรือเจ้าหน้าที่สลับโหมดใน drawer — ถ้าไม่มีคุกกี้ใช้ env `APP_MODE` ของ deployment |
-| `naplab_ml_cohort_code` | ข้อความจาก `?code=…` | ใช้แยกข้อมูลแต่ละรอบอบรม |
+| `naplab_ml_app_mode` | `normal` / `research` | เปิดลิงก์ `/?code=<RESEARCH_ACCESS_CODE>` หรือ `/?code=elderly_research_v1` (อายุ 24 ชั่วโมง) หรือเจ้าหน้าที่สลับโหมดใน drawer — ถ้าไม่มีคุกกี้ใช้ env `APP_MODE` ของ deployment |
+| `naplab_ml_cohort_code` | รหัสของลิงก์ในตัวสะกดเดียว ไม่ขึ้นกับตัวพิมพ์ในลิงก์ | ใช้แยกสายวิจัย (ข้อ 3.1.1) และข้อมูลแต่ละรอบอบรม |
 | `naplab_ml_staff_mode` (HttpOnly) | flag | `?staff=1` หรือ PIN (`POST /api/staff/unlock`) — ปลดสวิตช์โหมดใน drawer |
 | `naplab_ml_dev_app_mode` | `normal` / `research` | สวิตช์ dev (เฉพาะ dev build / `NEXT_PUBLIC_ENABLE_DEV_HUB=true`) |
 
 ค่า `app_mode` และ `cohort_code` ถูกบันทึกลง `sessions` ทุกครั้งที่สร้างแถว (ข้อ 4) — ลำดับการตัดสินโหมดอยู่ที่ `getServerAppMode()` ใน `src/lib/appMode.ts`: คุกกี้ dev → คุกกี้โหมด → env `APP_MODE`
 
+#### 3.1.1 สายวิจัยสองสาย (US-CF-60, US-CF-61)
+
+ทั้งสองสายเป็น `app_mode = research` แยกด้วย `cohort_code`: `elderly_research_v1` คือสายผู้สูงอายุ ค่าอื่นหรือไม่มีค่าคือสาย `research` (เหมือน 0.32.5) อ่านสายได้จาก `progressService.getResearchTrack()` (client) หรือ `getSessionModeFromCookies()` (server)
+
+- **session ผูกกับสายที่เริ่ม:** session ที่สร้างในสายผู้สูงอายุมี `researchTrack: "elderly_research_v1"` ใน `naplab_ml_session`
+- **เปิดอีกลิงก์:** `keepSessionOnItsTrack()` ล้าง session และความคืบหน้าเดิมจากเครื่อง แล้วเริ่มใหม่ ผู้ใช้ต้องลงทะเบียนอีกครั้ง คิวแบบประเมินที่ยังไม่ส่งไม่ถูกล้าง โหมดปกติ → สายผู้สูงอายุก็เริ่มใหม่เช่นกัน ส่วนโหมดปกติ → `research` ใช้ session เดิมต่อเหมือน 0.32.5
+- **คุกกี้โหมดหมดอายุหรือหาย:** server อ่านสายจาก session แทน จึงไม่หลุดไปโหมดของ deployment; ถ้าคุกกี้ session หายด้วยแต่ localStorage ยังอยู่ client เขียนคุกกี้คืนแล้วโหลดหน้าใหม่หนึ่งครั้ง (สาย `research` ไม่มีกลไกนี้ เหมือน 0.32.5)
+- **เปิดสองแท็บคนละลิงก์:** แท็บที่ session ไม่ตรงสายโหลดใหม่เมื่อผู้ใช้กลับมาที่แท็บ
+
 ### 3.2 สถานะความคืบหน้าในเครื่อง (`naplab_ml_progress`)
 - `stars` (ดาวต่อ lesson id — ใช้หา resume point), `currentStep`, `currentLessonId`
 - `learningMode`: `flow` (สายเนื้อเรื่อง/วิจัย) หรือ `manual` (โหมดอิสระ)
-- `flowTrack`: `media-ai` (หรือไม่มีค่า) / `online-scam` / `research` — สายที่กำลังเล่น ([04](./04-application-flow.md), `src/lib/flow.ts`)
+- `flowTrack`: `media-ai` (หรือไม่มีค่า) / `online-scam` / `research` / `elderly_research_v1` — สายที่กำลังเล่น ([04](./04-application-flow.md), `src/lib/flow.ts`)
 - `selfAssessment`: คำตอบแบบประเมินก่อน/หลังเรียนต่อ phase (โหมดวิจัย, `{ pre?: {...}, post?: {...} }`) — สถานะ "ทำแล้ว" ที่ใช้กันทำซ้ำอยู่ใน `selfAssessmentService` ([10](./10-research-pre-post-backend.md))
 
 ---

@@ -2,7 +2,8 @@ import type { SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
 import type { SelfAssessmentSubmissionInput } from "@/lib/validations";
 
 // Server-side reads/writes for the research pre/post self-assessment tables
-// (self_assessment_submissions + self_assessment_answers, DDL in docs/supabase-schema.sql).
+// (self_assessment_submissions + self_assessment_answers, and the elderly_* pair for elderly_research_v1;
+// DDL in docs/supabase-schema.sql). The database function picks the pair from research_track.
 
 export interface DbResult<Row> {
   rows: Row[];
@@ -68,7 +69,7 @@ export async function getSelfAssessmentStatus(
   sessionId: string,
 ): Promise<SelfAssessmentStatus> {
   const result = await pool.query<{ phase: SelfAssessmentPhase }>(
-    `SELECT DISTINCT phase FROM self_assessment_submissions
+    `SELECT DISTINCT phase FROM self_assessment_all_submissions
      WHERE session_id = $1 AND NOT is_dev_skip`,
     [sessionId],
   );

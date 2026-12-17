@@ -14,6 +14,7 @@ import { AudioSettingsPanel } from "@/components/AudioToggle";
 import TextSizePanel from "@/components/TextSizePanel";
 import { clearAudioSettings } from "@/lib/audio/audioSettings";
 import { DEFAULT_TEXT_SIZE, setTextSize } from "@/lib/textFit";
+import { ELDERLY_RESEARCH, researchTrackOf } from "@/lib/researchTrack";
 import { DEV_SKIP_ENABLED, useDevSkipHandler } from "@/lib/devSkip";
 import pkg from "../../package.json";
 
@@ -83,6 +84,19 @@ export default function AppLayout({
   // Tells the inline notice script (src/lib/clientSupport.ts) that the app loaded and hydrated.
   useEffect(() => {
     (window as unknown as { __naplabReady?: boolean }).__naplabReady = true;
+  }, []);
+
+  // The other research link was opened in another tab: the stored session is no longer this page's, so load it again.
+  useEffect(() => {
+    const check = () => {
+      if (!document.hidden && !progressService.isSessionOnTrack()) window.location.reload();
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("pageshow", check);
+    };
   }, []);
 
   useEffect(() => {
@@ -158,7 +172,7 @@ export default function AppLayout({
       loggingService.logEvent("reset_application_state");
 
       // Clear cookie size, session, and progress; preserve APP_MODE_COOKIE / COHORT_CODE_COOKIE
-      // so resetting in ?code=research stays in research mode and restarts from landing -> /consent.
+      // so resetting stays on the same research link and restarts from landing -> /consent.
       document.cookie = "naplab_ml_size=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
       document.cookie = "naplab_ml_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
       document.cookie = "naplab_ml_progress=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
@@ -496,8 +510,8 @@ export default function AppLayout({
             </button>
           </nav>
 
-          {/* โหมดวิจัยเท่านั้น: ปรับขนาดตัวอักษรของแอป (src/lib/textFit.ts) */}
-          {appMode === "research" && <TextSizePanel />}
+          {/* สาย elderly_research_v1 เท่านั้น: ปรับขนาดตัวอักษรของแอป (src/lib/textFit.ts) */}
+          {researchTrackOf(appMode, cohortCode) === ELDERLY_RESEARCH && <TextSizePanel />}
 
           {/* โหมดวิจัย: ปุ่มสำหรับเจ้าหน้าที่ (ดู showStaffSkip) — แยกกลุ่มชัดเจน และกดแล้วต้องยืนยันอีกครั้ง */}
           {showStaffSkip && (

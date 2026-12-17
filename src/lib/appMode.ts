@@ -1,4 +1,5 @@
 import type { AppMode } from "@/services/progressService";
+import { ELDERLY_RESEARCH, researchTrackOf, type ResearchTrack } from "@/lib/researchTrack";
 
 /**
  * Dev-only: cookie set by the mode switch in the drawer (AppLayout) to try the other mode without
@@ -7,7 +8,7 @@ import type { AppMode } from "@/services/progressService";
  */
 export const DEV_APP_MODE_COOKIE = "naplab_ml_dev_app_mode";
 
-/** Runtime mode cookie set by `/?code=research` or the staff mode switch in the drawer. */
+/** Runtime mode cookie set by a research link (`/?code=…`) or the staff mode switch in the drawer. */
 export const APP_MODE_COOKIE = "naplab_ml_app_mode";
 
 /** Optional cohort identifier captured from `/?code=...` and stored on the session row. */
@@ -37,12 +38,15 @@ export function getServerAppMode(devOverride?: string, modeCookie?: string): App
   return process.env.APP_MODE?.trim().toLowerCase() === "research" ? "research" : "normal";
 }
 
-/** Case-insensitive match against `RESEARCH_ACCESS_CODE` (defaults to `"research"`). */
-export function matchesResearchAccessCode(code: string | null | undefined): boolean {
+/**
+ * The research link a `?code=` belongs to, in the one spelling that is stored as the cohort code, or null for an
+ * unknown code. Case-insensitive: `RESEARCH_ACCESS_CODE` (defaults to `"research"`) or `elderly_research_v1`.
+ */
+export function matchResearchCode(code: string | null | undefined): string | null {
   const candidate = code?.trim().toLowerCase();
-  if (!candidate) return false;
-  const expected = (process.env.RESEARCH_ACCESS_CODE?.trim() || "research").toLowerCase();
-  return candidate === expected;
+  if (!candidate) return null;
+  const accessCode = process.env.RESEARCH_ACCESS_CODE?.trim() || "research";
+  return [ELDERLY_RESEARCH, accessCode].find((known) => known.toLowerCase() === candidate) ?? null;
 }
 
 /** Checks a staff unlock PIN against `STAFF_MODE_PIN`. Returns false when unset or empty. */
@@ -55,17 +59,41 @@ export function verifyStaffPin(pin: string): boolean {
 export interface SessionModeMeta {
   appMode: AppMode;
   cohortCode: string | null;
+  /** Which research link's version of the app applies; null in normal mode. */
+  researchTrack: ResearchTrack | null;
 }
 
-/** Resolves the effective `{ appMode, cohortCode }` from any Next.js cookie jar. */
+/** Whether the session cookie was created on the elderly research track (progressService.getOrCreateSession). */
+function isElderlySessionCookie(value: string | undefined): boolean {
+  if (!value) return false;
+  for (const read of [(v: string) => v, decodeURIComponent]) {
+    try {
+      return JSON.parse(read(value))?.researchTrack === ELDERLY_RESEARCH;
+    } catch {}
+  }
+  return false;
+}
+
+/**
+ * Resolves the effective mode from any Next.js cookie jar.
+ *
+ * The mode and cohort cookies last 24 hours but the session lasts a year, so once they are gone a session from the
+ * elderly link keeps its own track instead of falling to the deployment's default mode halfway through.
+ */
 export function getSessionModeFromCookies(cookies: {
   get(name: string): { value: string } | undefined;
 }): SessionModeMeta {
-  return {
-    appMode: getServerAppMode(
-      cookies.get(DEV_APP_MODE_COOKIE)?.value,
-      cookies.get(APP_MODE_COOKIE)?.value,
-    ),
-    cohortCode: cookies.get(COHORT_CODE_COOKIE)?.value?.trim() || null,
-  };
+  const devOverride = cookies.get(DEV_APP_MODE_COOKIE)?.value;
+  const modeCookie = cookies.get(APP_MODE_COOKIE)?.value;
+  const isMode = (value: string | undefined) => value === "research" || value === "normal";
+  const chosen = isMode(modeCookie) || (isDevModeSwitchEnabled() && isMode(devOverride));
+
+  let appMode = getServerAppMode(devOverride, modeCookie);
+  let cohortCode = cookies.get(COHORT_CODE_COOKIE)?.value?.trim() || null;
+  const modeIsOpen = !chosen || (appMode === "research" && !cohortCode);
+  if (modeIsOpen && isElderlySessionCookie(cookies.get("naplab_ml_session")?.value)) {
+    appMode = "research";
+    cohortCode = ELDERLY_RESEARCH;
+  }
+  return { appMode, cohortCode, researchTrack: researchTrackOf(appMode, cohortCode) };
 }

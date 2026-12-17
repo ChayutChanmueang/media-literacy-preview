@@ -4,15 +4,10 @@ import "./globals.css";
 import AppLayout from "@/components/AppLayout";
 import AudioProvider from "@/components/AudioProvider";
 import ThaiWordJoiner from "@/components/ThaiWordJoiner";
-import {
-  APP_MODE_COOKIE,
-  COHORT_CODE_COOKIE,
-  DEV_APP_MODE_COOKIE,
-  getServerAppMode,
-  STAFF_MODE_COOKIE,
-} from "@/lib/appMode";
+import { getSessionModeFromCookies, STAFF_MODE_COOKIE } from "@/lib/appMode";
 import { CLIENT_SUPPORT_SCRIPT } from "@/lib/clientSupport";
 import { notoLoopedThai } from "@/lib/fonts";
+import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 import { TEXT_FIT_SCRIPT } from "@/lib/textFit";
 
 export const metadata: Metadata = {
@@ -73,18 +68,15 @@ export default async function RootLayout({
   //   }
   // }
 
-  const appMode = getServerAppMode(
-    cookieStore.get(DEV_APP_MODE_COOKIE)?.value,
-    cookieStore.get(APP_MODE_COOKIE)?.value,
-  );
+  const { appMode, cohortCode, researchTrack } = getSessionModeFromCookies(cookieStore);
 
   return (
     // suppressHydrationWarning: the inline scripts add data-ios-safari / --text-fit to <html> before React hydrates
     <html lang="th" data-theme={theme} className={notoLoopedThai.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: IOS_SAFARI_SCRIPT }} />
-        {/* US-CF-53: โหมดวิจัยเท่านั้น — หักล้างขนาดตัวอักษรของเครื่อง (LINE บน Android) ก่อนวาดหน้าแรก */}
-        {appMode === "research" && <script dangerouslySetInnerHTML={{ __html: TEXT_FIT_SCRIPT }} />}
+        {/* US-CF-53: สาย elderly_research_v1 เท่านั้น — หักล้างขนาดตัวอักษรของเครื่อง (LINE บน Android) ก่อนวาดหน้าแรก */}
+        {researchTrack === ELDERLY_RESEARCH && <script dangerouslySetInnerHTML={{ __html: TEXT_FIT_SCRIPT }} />}
         {/* แจ้งผู้ใช้เมื่อเครื่อง/เบราว์เซอร์เปิดแอปไม่ได้ แทนการค้างที่ "กำลังโหลด..." — docs/software/15 */}
         <script dangerouslySetInnerHTML={{ __html: CLIENT_SUPPORT_SCRIPT }} />
         {process.env.NODE_ENV === "development" && <script dangerouslySetInnerHTML={{ __html: DEV_UNREGISTER_SW_SCRIPT }} />}
@@ -97,7 +89,7 @@ export default async function RootLayout({
         <AppLayout
           initialTheme={theme}
           appMode={appMode}
-          cohortCode={cookieStore.get(COHORT_CODE_COOKIE)?.value ?? null}
+          cohortCode={cohortCode}
           staffUnlocked={cookieStore.get(STAFF_MODE_COOKIE)?.value === "1"}
         >
           {children}

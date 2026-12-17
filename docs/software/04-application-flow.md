@@ -12,7 +12,7 @@
 
 | Path | Next.js File Path | Component Name | Description | Access Guard (เงื่อนไขการเข้าถึง) |
 |:---|:---|:---|:---|:---|
-| `/` | `app/page.tsx` | `LandingWelcome` | หน้าแรกสุด ทักทายต้อนรับ รองรับ `/?code=research` (เข้าโหมดวิจัย) และ `?staff=1` (เมนูเจ้าหน้าที่) | ไม่มี (สาธารณะ) |
+| `/` | `app/page.tsx` | `LandingWelcome` | หน้าแรกสุด ทักทายต้อนรับ รองรับ `/?code=research` และ `/?code=elderly_research_v1` (เข้าโหมดวิจัยคนละสาย) และ `?staff=1` (เมนูเจ้าหน้าที่) | ไม่มี (สาธารณะ) |
 | `/consent` | `app/consent/page.tsx` | `OnboardingConsent` | หน้าลงทะเบียนขั้นที่ 1: เลือกช่วงอายุ (ถ้ามี session แล้ว redirect ไป `/lessons`) | ต้องยังไม่มี `naplab_ml_session` |
 | `/consent/location` | `app/consent/location/page.tsx` | `ConsentLocationPage` | หน้าลงทะเบียนขั้นที่ 2: เลือกจังหวัด/อำเภอ/ตำบล และกดยินยอมนโยบายข้อมูล (PDPA) | ต้องผ่านขั้นที่ 1 (`/consent`) และยังไม่มี `naplab_ml_session` |
 | `/pretest` | `app/pretest/page.tsx` | `PretestScreen` | หน้าทำแบบทดสอบวัดความรู้ก่อนเรียน (โหมดปกติ; โหมดวิจัย redirect ไป `/self-assessment/pre`) | ต้องผ่าน Onboarding แล้ว |

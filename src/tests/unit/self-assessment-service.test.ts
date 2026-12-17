@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Keep the module's 3-second auto-sync from firing in the middle of a test.
 vi.hoisted(() => vi.useFakeTimers());
@@ -14,6 +14,7 @@ vi.mock("@/services/loggingService", () => ({ loggingService: { logEvent: vi.fn(
 
 import ITEMS from "@/data/self-assessment-items.json";
 import { apiClient, ApiHttpError } from "@/services/apiClient";
+import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 import { loggingService } from "@/services/loggingService";
 import { progressService } from "@/services/progressService";
 import {
@@ -31,6 +32,10 @@ const clearCookies = () => {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
   }
 };
+
+// The cases below use the elderly_research_v1 questions (sa-v4) unless they say otherwise.
+beforeAll(() => progressService.configureAppMode("research", ELDERLY_RESEARCH));
+afterAll(() => progressService.configureAppMode("normal", null));
 
 describe("selfAssessmentService queue", () => {
   beforeEach(() => {
@@ -53,11 +58,12 @@ describe("selfAssessmentService queue", () => {
     expect(sent).toMatchObject({
       session_id: progressService.getOrCreateSession()!.sessionId,
       phase: "pre",
-      item_set: "sa-v3",
+      item_set: "sa-v4",
       item_order: [...ids].reverse(),
       started_at: "2026-10-28T03:00:00.000Z",
       is_dev_skip: false,
-      app_mode: "normal",
+      app_mode: "research",
+      research_track: ELDERLY_RESEARCH,
     });
     expect(selfAssessmentService.getPending()).toHaveLength(1); // queued before any network call finishes
 
@@ -73,6 +79,21 @@ describe("selfAssessmentService queue", () => {
 
     localStorage.removeItem(SELF_ASSESSMENT_PENDING_KEY); // LINE in-app browser clearing storage
     expect(selfAssessmentService.getPending().map((s) => s.submission_uuid)).toEqual([sent.submission_uuid]);
+  });
+
+  it("keeps the track it was submitted on when the queue is sent after switching links", async () => {
+    save.mockRejectedValue(new TypeError("offline"));
+    selfAssessmentService.submit({ phase: "pre", answers, itemOrder: ids });
+    await selfAssessmentService.syncPending();
+    progressService.configureAppMode("research", "research");
+    try {
+      save.mockReset();
+      save.mockResolvedValue({ submission: { submission_uuid: "x", phase: "pre", received_at: "" } });
+      await selfAssessmentService.syncPending();
+      expect(save.mock.calls[0][0]).toMatchObject({ item_set: "sa-v4", research_track: ELDERLY_RESEARCH });
+    } finally {
+      progressService.configureAppMode("research", ELDERLY_RESEARCH);
+    }
   });
 
   it("drops duplicates from the queue and stops at the first server error to keep the order", async () => {
@@ -180,6 +201,19 @@ describe("selfAssessmentService draft", () => {
     selfAssessmentService.saveDraft("pre", { ...partial, [ids[2]]: 9, [ids[3]]: 4, "sa-old-01": 3 }, started);
 
     expect(selfAssessmentService.loadDraft("pre")?.answers).toEqual(partial);
+  });
+
+  it("?code=research uses its own question set and keeps every value from 1 to 5", () => {
+    progressService.configureAppMode("research", "research");
+    try {
+      selfAssessmentService.saveDraft("pre", { "sa2-01": 4, "sa2-02": 2, "sa2-03": 6, [ids[0]]: 5 }, started);
+      expect(selfAssessmentService.loadDraft("pre")?.answers).toEqual({ "sa2-01": 4, "sa2-02": 2 });
+      expect(selfAssessmentService.submit({ phase: "post", answers, itemOrder: ids })).toMatchObject({ item_set: "sa-v2-post", research_track: "research" });
+      progressService.configureAppMode("normal", null);
+      expect(selfAssessmentService.submit({ phase: "post", answers, itemOrder: ids })).not.toHaveProperty("research_track");
+    } finally {
+      progressService.configureAppMode("research", ELDERLY_RESEARCH);
+    }
   });
 
   it("is removed once the answers are submitted", () => {

@@ -1,6 +1,7 @@
 // Creates the SQL functions the web server calls through the Supabase API
 // (docs/software/13). Does not open a table. Every statement is CREATE OR REPLACE,
 // so re-running is safe. Run on the database the site writes to.
+// The functions read the self-assessment tables of both research links, so run migrate-self-assessment.cjs first.
 //
 // Usage:
 //   DATABASE_URL=postgres://... node scripts/db/migrate-supabase-api.cjs [--print]

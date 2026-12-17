@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const GUARD_MS = 1000;
 
 /**
- * For games that open straight on the first item (skipIntro, research mode): swallows taps for the first second.
+ * For games that open straight on the first item (skipIntro, elderly_research_v1): swallows taps for the first second.
  * The button that led here ("ต่อไป") sits where the answer buttons are, so a second tap on it — common when the
  * page takes a moment to change — would answer the first item.
  */

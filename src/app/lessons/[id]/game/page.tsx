@@ -17,7 +17,7 @@ import {
   isStepTrack,
   nextFlowLessonAfterGame,
   nextFlowStep,
-  researchGameNumber,
+  elderlyGameNumber,
 } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 import { TEMP_AWARDED_STARS } from "@/lib/gameScore";
@@ -27,7 +27,8 @@ import NameEntryPopup from "@/components/NameEntryPopup";
 import LeaderboardPopup from "@/components/LeaderboardPopup";
 import LearningScorePopup from "@/components/LearningScorePopup";
 import { finishFunGame } from "@/lib/funGameFinish";
-import { RESEARCH_GAME_ROUNDS } from "@/lib/researchGames";
+import { ELDERLY_GAME_ROUNDS } from "@/lib/researchGames";
+import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 
 // Dynamic imports with SSR disabled to prevent window/speechSynthesis undefined crashes
 const G1FactCheck = dynamic(() => import("@/components/G1FactCheck"), { ssr: false });
@@ -194,14 +195,14 @@ export default function GameShellPage() {
     }
 
     // สายแบบลำดับสเตป ("รู้ทันภัยหลอกลวงออนไลน์" / โหมดวิจัย ใน src/lib/flow.ts): ไปสเตปถัดไป (คลิป/การ์ดหัวข้อ/เกม) —
-    // ด่านสุดท้ายของสายแรก (G19) เข้าบล็อกกระดานคะแนนด้านบนไปแล้ว แล้วจบผ่าน finishFunGame
+    // ด่านสุดท้ายของสองสายแรก (G19 / G13) เข้าบล็อกกระดานคะแนนด้านบนไปแล้ว แล้วจบผ่าน finishFunGame
     const stepTrack = learningMode === "flow" && isStepTrack(progress?.flowTrack) ? progress.flowTrack : null;
     const stepNext = stepTrack ? nextFlowStep(stepTrack, "game", lessonId) : null;
     if (stepNext) {
       progressService.saveProgress({ ...withStars, currentStep: stepNext.kind, currentLessonId: stepNext.id });
       goToScore(flowStepPath(stepNext));
-    } else if (stepTrack === "research" && !selfAssessmentService.hasCompleted("post")) {
-      // เกมสุดท้ายของสายวิจัย (G6) → แบบประเมินหลังเรียนก่อนหน้าจบ (ทำได้ครั้งเดียว)
+    } else if (stepTrack === ELDERLY_RESEARCH && !selfAssessmentService.hasCompleted("post")) {
+      // เกมสุดท้ายของสาย elderly_research_v1 (G6) → แบบประเมินหลังเรียนก่อนหน้าจบ (ทำได้ครั้งเดียว)
       progressService.saveProgress({ ...withStars, currentStep: "post-test", currentLessonId: undefined });
       goToScore(FLOW_POST_TEST_PATH);
     } else if (stepTrack) {
@@ -285,9 +286,9 @@ export default function GameShellPage() {
 
   const renderGameContent = () => {
     const logEventBound = loggingService.logEvent.bind(loggingService);
-    // โหมดวิจัย: โจทย์คงที่และเข้าโจทย์แรกเลย; โหมดปกติไม่ส่งอะไร เกมสุ่มโจทย์และมีหน้าเริ่มเกมตามเดิม
-    const rounds = progressService.getAppMode() === "research" ? RESEARCH_GAME_ROUNDS : null;
-    const gameNumber = rounds ? researchGameNumber(lessonId) : undefined;
+    // สาย elderly_research_v1: โจทย์คงที่และเข้าโจทย์แรกเลย; โหมดปกติและ ?code=research ไม่ส่งอะไร เกมสุ่มโจทย์และมีหน้าเริ่มเกมตามเดิม
+    const rounds = progressService.getResearchTrack() === ELDERLY_RESEARCH ? ELDERLY_GAME_ROUNDS : null;
+    const gameNumber = rounds ? elderlyGameNumber(lessonId) : undefined;
     switch (lessonId) {
       case "topic-1":
         return <G1FactCheck onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.["topic-1"]} gameNumber={gameNumber} />;

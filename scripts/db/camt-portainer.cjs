@@ -173,7 +173,7 @@ function cmdStack() {
 
 async function cmdCheck(c) {
   const { env, conn } = PG();
-  const r = await run(c.id, `${env}; psql ${conn} -X -At -v ON_ERROR_STOP=1 -c "select current_database(), split_part(version(),' ',2)" -c "select 'sessions', count(*), count(*) filter (where cohort_code = 'zz-test-20261209') from public.sessions" -c "select 'action_logs', count(*) from public.action_logs" -c "select 'submissions', count(*) from public.self_assessment_submissions"`, 'check');
+  const r = await run(c.id, `${env}; psql ${conn} -X -At -v ON_ERROR_STOP=1 -c "select current_database(), split_part(version(),' ',2)" -c "select 'sessions', count(*), count(*) filter (where cohort_code = 'zz-test-20261209') from public.sessions" -c "select 'action_logs', count(*) from public.action_logs" -c "select 'submissions', count(*) from public.self_assessment_submissions" -c "select 'elderly submissions', count(*) from public.elderly_self_assessment_submissions"`, 'check');
   log(`container: ${c.name} (${c.image})`);
   log(r.rc === '0' ? r.out.trim() : `psql failed (rc ${r.rc}):\n${tail(r.out, 15)}`);
   await cleanup(c.id);

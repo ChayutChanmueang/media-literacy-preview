@@ -16,7 +16,7 @@
 | `quiz_attempts` | ผลทำแบบทดสอบ | id, session_id, test_type (`pretest`\|`posttest`), score, completed_at | `/api/quiz-attempts` |
 | `quiz_answers` | คำตอบรายข้อ | attempt_id, question_id, selected_option_id, is_correct, created_at | `/api/quiz-answers` |
 | `quiz_questions`, `quiz_options` | Reference ข้อสอบ | — | — |
-| `self_assessment_item_sets` / `self_assessment_items` | Reference แบบประเมิน (ชุดปัจจุบัน `sa-v3` ก่อนเรียน 13 ข้อ / `sa-v3-post` หลังเรียน 17 ข้อ ตอบ 3 ตัวเลือก; ชุดเดิม `sa-v2` / `sa-v2-post` 5 ระดับ, `sa-v1` 12 ข้อ / `sa-v1-post` 15 ข้อ) | item_set, item_id, text, sort_order | — |
+| `self_assessment_item_sets` / `self_assessment_items` | Reference แบบประเมิน (`/?code=research` ใช้ `sa-v2` / `sa-v2-post`; `elderly_research_v1` ใช้ `sa-v4` ก่อนเรียน 9 ข้อ / `sa-v4-post` หลังเรียน 13 ข้อ ตอบ 3 ตัวเลือก; ชุดเดิม `sa-v3` / `sa-v3-post` 3 ตัวเลือก, `sa-v2` / `sa-v2-post` 5 ระดับ, `sa-v1` 12 ข้อ / `sa-v1-post` 15 ข้อ) | item_set, item_id, text, sort_order | — |
 | `self_assessment_submissions` | การส่งแบบประเมิน pre/post | submission_uuid (PK), session_id, phase (`pre`\|`post`), item_set, started_at, submitted_at, received_at, app_mode (`normal`\|`research`), app_version, is_dev_skip, source (`client`\|`backfill`), client_meta | `/api/self-assessment` |
 | `self_assessment_answers` | คำตอบรายข้อ | submission_uuid, item_set, item_id, value (1–5), shown_position | `/api/self-assessment` |
 

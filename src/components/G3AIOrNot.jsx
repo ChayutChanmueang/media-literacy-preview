@@ -34,11 +34,11 @@ const pickRoundQuestions = () => {
   return shuffle(picked);
 };
 
-// ป้ายบนพื้นดำ (โหมดวิจัย, US-CF-55) — มีพื้นหลังของตัวเอง และมีแถวของตัวเอง ไม่ทับภาพ เพราะจุดสังเกตมักอยู่ริมภาพ
+// ป้ายบนพื้นดำ (elderly_research_v1, US-CF-55) — มีพื้นหลังของตัวเอง และมีแถวของตัวเอง ไม่ทับภาพ เพราะจุดสังเกตมักอยู่ริมภาพ
 const BLACK_AREA_LABEL = 'shrink-0 self-center rounded-full bg-white px-[16px] py-[4px] text-button text-[#4B4B4B]';
 
 /**
- * itemIds / skipIntro / gameNumber: โหมดวิจัยเท่านั้น (src/lib/researchGames.ts)
+ * itemIds / skipIntro / gameNumber: สาย elderly_research_v1 เท่านั้น (src/lib/researchGames.ts)
  * @param {{ onFinish: (stars: number) => void, logEvent: (event: string, payload?: Record<string, unknown>) => void } & import('@/lib/researchGames').GameRoundProps} props
  */
 export default function G3AIOrNot({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }) {

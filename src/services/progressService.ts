@@ -4,6 +4,7 @@
  */
 import { apiClient } from "./apiClient";
 import { getMeasuredTextZoom } from "@/lib/textFit";
+import { ELDERLY_RESEARCH, researchTrackOf, type ResearchTrack } from "@/lib/researchTrack";
 import { UAParser } from "ua-parser-js";
 import { LEADERBOARD_PLAYER_KEY } from "./leaderboardPlayerService";
 import { LEADERBOARD_PENDING_SCORE_KEY } from "./leaderboardScoreService";
@@ -34,6 +35,8 @@ export interface UserSession {
   consentGiven: boolean;
   role?: string;
   isTestingGroup?: boolean;
+  /** Set only on sessions started from the elderly research link, so they never mix with another track (US-CF-60). */
+  researchTrack?: typeof ELDERLY_RESEARCH;
   location: SessionLocation;
   deviceMetadata: DeviceMetadata | null;
   createdAt: string;
@@ -49,7 +52,7 @@ export interface UserProgress {
   lastUpdated: string;
   learningMode?: "flow" | "manual";
   /** สาย Flow ที่กำลังเล่น (learningMode "flow") — ไม่มีค่า = สายเดิม "รู้ทันสื่อ รู้ทันเอไอ" (ดู src/lib/flow.ts) */
-  flowTrack?: "media-ai" | "online-scam" | "research";
+  flowTrack?: "media-ai" | "online-scam" | ResearchTrack;
   pretest_completed?: boolean;
   posttest_completed?: boolean;
   selfAssessment?: Partial<Record<"pre" | "post", Record<string, number>>>;
@@ -61,6 +64,18 @@ export interface UserProgress {
 // is ready before any page's effects run).
 let configuredAppMode: AppMode = "normal";
 let configuredCohortCode: string | null = null;
+let sessionTrackChecked = false;
+
+const isElderlyTrack = () => researchTrackOf(configuredAppMode, configuredCohortCode) === ELDERLY_RESEARCH;
+
+/** The stored session, without creating one. */
+function readStoredSession(): UserSession | null {
+  try {
+    const stored = localStorage.getItem(SESSION_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch {}
+  return getCookie(SESSION_KEY);
+}
 
 // Helper to set cookie (also used by selfAssessmentService)
 export function setCookie(name: string, value: unknown, days: number) {
@@ -123,7 +138,7 @@ export const progressService = {
         browser_name: browser.name || "Unknown",
         browser_version: browser.version || "Unknown",
         screen_resolution: `${window.screen.width}x${window.screen.height}`,
-        // research mode only (US-CF-53): the phone's font-size multiplier, 1 = none
+        // elderly_research_v1 only (US-CF-53): the phone's font-size multiplier, 1 = none
         ...(textZoom === null ? {} : { text_zoom: textZoom }),
       };
     } catch (e) {
@@ -176,6 +191,7 @@ export const progressService = {
         },
         deviceMetadata: this.getDeviceMetadata(),
         createdAt: new Date().toISOString(),
+        ...(isElderlyTrack() ? { researchTrack: ELDERLY_RESEARCH } : {}),
       };
       this.saveSession(session);
     } else if (!session.deviceMetadata) {
@@ -281,6 +297,37 @@ export const progressService = {
     if (cohortCode !== undefined) {
       configuredCohortCode = cohortCode;
     }
+    this.keepSessionOnItsTrack();
+  },
+
+  /**
+   * Once per page load: a session belongs to the track it started on (US-CF-60). Opening the other research link
+   * starts a new session with no progress, so one session never holds data from both. Answers still queued by
+   * selfAssessmentService keep their own session id and are not touched.
+   */
+  keepSessionOnItsTrack() {
+    if (typeof window === "undefined" || sessionTrackChecked) return;
+    sessionTrackChecked = true;
+    if (this.isSessionOnTrack()) return;
+
+    // An elderly session the server couldn't see: the cookies were cleared (LINE does this) but localStorage was not.
+    // Nobody chose another mode, so put the session cookie back and load the page again on its own track.
+    if (!isElderlyTrack() && !document.cookie.includes(`${LEGACY_APP_MODE_KEY}=`) && !getCookie(SESSION_KEY)) {
+      setCookie(SESSION_KEY, readStoredSession(), COOKIE_MAX_AGE_DAYS);
+      if (getCookie(SESSION_KEY)) {
+        configuredAppMode = "research";
+        configuredCohortCode = ELDERLY_RESEARCH;
+        window.location.reload();
+        return;
+      }
+    }
+    this.resetAll();
+  },
+
+  /** False when the stored session was started on another track than this page (e.g. the other link opened in a second tab). */
+  isSessionOnTrack(): boolean {
+    const session = readStoredSession();
+    return !session || (session.researchTrack === ELDERLY_RESEARCH) === isElderlyTrack();
   },
 
   /**
@@ -288,6 +335,11 @@ export const progressService = {
    */
   getAppMode(): AppMode {
     return configuredAppMode;
+  },
+
+  /** Which research link's version of the app this is; null in normal mode (src/lib/researchTrack.ts). */
+  getResearchTrack(): ResearchTrack | null {
+    return researchTrackOf(configuredAppMode, configuredCohortCode);
   },
 
   /**

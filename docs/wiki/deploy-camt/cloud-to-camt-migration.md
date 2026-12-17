@@ -10,6 +10,7 @@
 |---|---|
 | `sessions` | กรอง `cohort_code <> 'zz-test-20261209'` (ข้อมูลทดสอบ load test) |
 | `self_assessment_submissions`, `self_assessment_answers` | ตามหลัง `sessions` (`ON DELETE RESTRICT` / `CASCADE`) |
+| `elderly_self_assessment_submissions`, `elderly_self_assessment_answers` | คำตอบของ `elderly_research_v1` (US-CF-63) — รัน `docs/sql/elderly-research-v1.sql` ทั้ง Cloud และ CAMT ก่อน export |
 | `action_logs`, `page_views`, `lesson_progress`, `player_info`, `quiz_attempts`, `quiz_answers` | เฉพาะแถวที่ `session_id` อยู่ใน `sessions` ที่ย้าย |
 | `game_id` | ที่ `player_info.gid` อ้างถึง |
 | ไม่ต้องย้าย | `self_assessment_item_sets/items`, `quiz_questions/options` (ลง seed ด้วย `docs/supabase-schema.sql` อยู่แล้ว ตรวจให้ตรงกับ Cloud) |

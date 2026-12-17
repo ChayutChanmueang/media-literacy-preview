@@ -1,18 +1,18 @@
 /**
- * Research mode only: the text size of the app (US-CF-53), in two parts that share one number.
+ * elderly_research_v1 only: the text size of the app (US-CF-53), in two parts that share one number.
  *
- * 1. Undo the phone's font-size setting so text starts at its designed size.
+ * 1. Undo the phone's font-size setting so every phone starts from the designed size.
  *
  * Android in-app browsers (LINE) multiply every font-size and line-height by the phone's setting
  * (text zoom), but not boxes, so large text overflows. `text-size-adjust: 100%` does not stop it.
  * The multiplier can be read exactly: a 100px font reports 130px when the phone asks for 1.3×.
  *
- * 2. Apply the size the player picked with the ☰ menu buttons (TextSizePanel), saved on this device.
+ * 2. Apply the default size (US-CF-64) or the one the player picked with the ☰ menu buttons (TextSizePanel), saved on this device.
  *
- * TEXT_FIT_SCRIPT sets `--text-fit` = picked size ÷ multiplier on <html>; the text styles in globals.css multiply
+ * TEXT_FIT_SCRIPT sets `--text-fit` = size ÷ multiplier on <html>; the text styles in globals.css multiply
  * by it. It runs inline in <head> before first paint so text never visibly changes size, and again when
- * the page is parsed or shown again. Layout renders it only in research mode: without it `--text-fit` is
- * unset and every size is as before. Any failure or implausible reading also leaves it unset.
+ * the page is parsed or shown again. Layout renders it only on that track: without it `--text-fit` is
+ * unset and every size is as designed. An implausible reading counts as no phone multiplier.
  *
  * `--text-fit-base` is the phone correction alone, for fixed-size buttons that must not grow (.text-fit-cap).
  *
@@ -23,8 +23,9 @@ export const MIN_TEXT_ZOOM = 0.5;
 export const MAX_TEXT_ZOOM = 4;
 
 /** Sizes the ☰ menu steps through, in percent of the designed size. */
-export const TEXT_SIZES = [90, 100, 110, 120, 130] as const;
-export const DEFAULT_TEXT_SIZE = 100;
+export const TEXT_SIZES = [50, 60, 70, 80, 90, 100, 110, 120, 130] as const;
+/** Below the designed size, to make up for phones that enlarge the whole page (Display size), which cannot be measured (US-CF-64). */
+export const DEFAULT_TEXT_SIZE = 90;
 /** Percent as a plain number, in localStorage and as a cookie (LINE clears storage). */
 export const TEXT_SIZE_KEY = "naplab_ml_text_size";
 
@@ -58,7 +59,7 @@ d.addEventListener("DOMContentLoaded",fit);
 d.addEventListener("visibilitychange",function(){if(!d.hidden)fit()});
 })()`;
 
-/** The phone's text multiplier measured by TEXT_FIT_SCRIPT (1 = none); null outside research mode. */
+/** The phone's text multiplier measured by TEXT_FIT_SCRIPT (1 = none); null elsewhere. */
 export function getMeasuredTextZoom(): number | null {
   if (typeof window === "undefined") return null;
   const zoom = (window as unknown as { __naplabTextZoom?: number }).__naplabTextZoom;

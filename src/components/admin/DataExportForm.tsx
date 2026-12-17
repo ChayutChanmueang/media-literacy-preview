@@ -8,6 +8,7 @@ import {
   MODE_SITE_LABEL,
   STATIC_GROUP_COLUMNS,
   TIME_NOTE,
+  TRACK_LABEL,
   unavailableNote,
   type DatasetAvailability,
   type DatasetId,
@@ -16,6 +17,7 @@ import {
   type FileId,
   type GroupId,
 } from "@/lib/export/registry";
+import type { ResearchTrack } from "@/lib/researchTrack";
 import type { AppMode } from "@/services/progressService";
 
 /**
@@ -117,6 +119,7 @@ export default function DataExportForm({ mode, meta }: { mode: AppMode; meta: Ex
   const [scope, setScope] = useState<"all" | "session">("all");
   const [sessionId, setSessionId] = useState("");
   const [registeredOnly, setRegisteredOnly] = useState(false);
+  const [track, setTrack] = useState<"all" | ResearchTrack>("all");
   const [selected, setSelected] = useState<Set<DatasetId>>(new Set());
   const [saItems, setSaItems] = useState(true);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
@@ -186,7 +189,7 @@ export default function DataExportForm({ mode, meta }: { mode: AppMode; meta: Ex
         body: JSON.stringify({
           scope: scope === "all" ? { type: "all" } : { type: "session", session_id: trimmedSession },
           // Pair-only filter is hidden for now (needs the self_assessment_pairs view) — docs/software/12 §14
-          row_filter: { registered_only: registeredOnly, self_assessment_pair_only: false },
+          row_filter: { registered_only: registeredOnly, self_assessment_pair_only: false, research_track: mode === "research" ? track : "all" },
           groups,
           group_options: { self_assessment_items: saItems },
           files: fileIds,
@@ -286,6 +289,17 @@ export default function DataExportForm({ mode, meta }: { mode: AppMode; meta: Ex
             <p className="text-caption text-[#991b1b]">✗ รูปแบบ session id ไม่ถูกต้อง</p>
           )}
         </fieldset>
+        {mode === "research" && (
+          <fieldset className="mt-2 flex flex-col gap-1 border-t border-[#e2e8f0] pt-2">
+            <legend className="sr-only">ลิงก์วิจัย</legend>
+            {(Object.keys(TRACK_LABEL) as (keyof typeof TRACK_LABEL)[]).map((id) => (
+              <label key={id} className="flex min-h-[48px] cursor-pointer items-center gap-3">
+                <input type="radio" name="track" className="h-6 w-6 accent-[#4c1d95]" checked={track === id} onChange={() => setTrack(id)} />
+                <span className="text-body">{TRACK_LABEL[id]}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <div className="mt-2 border-t border-[#e2e8f0] pt-2">
           <label className="flex min-h-[48px] cursor-pointer items-center gap-3">
             <input type="checkbox" className="h-6 w-6 accent-[#4c1d95]" checked={registeredOnly} onChange={(e) => setRegisteredOnly(e.target.checked)} />

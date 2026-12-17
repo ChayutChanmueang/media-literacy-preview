@@ -3,12 +3,14 @@
 //
 // Usage:
 //   node scripts/export/export-self-assessment.cjs [--from=2026-11-01] [--to=2026-11-30] [--shape=long|wide|items]
+//                                           [--track=research|elderly_research_v1]
 //                                           [--include-dev-skip] [--all-attempts] [--format=csv|json] [--out=path]
 //
 //   --shape=long   (default) one row per answered item, with item text and the session's age/area
 //   --shape=wide   one row per session: pre_* and post_* answers side by side, totals, has_pair
 //   --shape=items  the item_id → text table of every item set
 //   --from/--to    filter on submitted_at
+//   --track        one research link only (default: both, told apart by the research_track column)
 //   By default dev-skip runs are left out and only the first submission per session and phase is used.
 const fs = require("fs");
 const path = require("path");
@@ -40,24 +42,27 @@ function toCsv(rows, columns = rows.length ? Object.keys(rows[0]) : []) {
   return [columns.join(","), ...lines].join("\n");
 }
 
-/** SQL for the long shape; $1/$2 are the optional from/to bounds. */
+const TRACKS = ["research", "elderly_research_v1"];
+
+/** SQL for the long shape; $1/$2 are the optional from/to bounds, $3 the optional track. */
 function longQuery({ includeDevSkip = false, allAttempts = false } = {}) {
   return `
     WITH picked AS (
       SELECT ${allAttempts ? "" : "DISTINCT ON (s.session_id, s.phase)"} s.*
-      FROM self_assessment_submissions s
+      FROM self_assessment_all_submissions s
       WHERE ${includeDevSkip ? "TRUE" : "NOT s.is_dev_skip"}
         AND ($1::timestamptz IS NULL OR s.submitted_at >= $1::timestamptz)
         AND ($2::timestamptz IS NULL OR s.submitted_at <= $2::timestamptz)
+        AND ($3::text IS NULL OR s.research_track = $3::text)
       ORDER BY s.session_id, s.phase, s.submitted_at, s.received_at
     )
-    SELECT p.session_id, p.submission_uuid, p.phase, p.item_set, p.source, p.is_dev_skip,
+    SELECT p.session_id, p.submission_uuid, p.research_track, p.phase, p.item_set, p.source, p.is_dev_skip,
            p.started_at, p.submitted_at,
            EXTRACT(EPOCH FROM (p.submitted_at - p.started_at))::int AS duration_sec,
            a.item_id, i.text AS item_text, a.value, a.shown_position,
            ses.age_range, ses.selected_district, ses.selected_sub_district
     FROM picked p
-    JOIN self_assessment_answers a ON a.submission_uuid = p.submission_uuid
+    JOIN self_assessment_all_answers a ON a.submission_uuid = p.submission_uuid
     JOIN self_assessment_items i ON i.item_set = a.item_set AND i.item_id = a.item_id
     LEFT JOIN sessions ses ON ses.id = p.session_id
     ORDER BY p.session_id, p.phase DESC, a.shown_position`;
@@ -80,6 +85,7 @@ function toWide(longRows, itemIdsBySet) {
     if (!sessions.has(row.session_id)) {
       sessions.set(row.session_id, {
         session_id: row.session_id,
+        research_track: row.research_track ?? null,
         age_range: row.age_range ?? null,
         selected_district: row.selected_district ?? null,
         selected_sub_district: row.selected_sub_district ?? null,
@@ -100,7 +106,7 @@ function toWide(longRows, itemIdsBySet) {
     const sets = setsByPhase[p].size ? [...setsByPhase[p]] : Array.isArray(itemIdsBySet) ? [null] : Object.keys(itemIdsBySet);
     return [...new Set(sets.flatMap((set) => idsOf(set)))];
   };
-  const columns = ["session_id", "age_range", "selected_district", "selected_sub_district", "demographics_unknown"];
+  const columns = ["session_id", "research_track", "age_range", "selected_district", "selected_sub_district", "demographics_unknown"];
   for (const p of ["pre", "post"]) {
     columns.push(`${p}_item_set`, `${p}_source`, `${p}_submitted_at`, `${p}_duration_sec`);
     columns.push(...phaseIds(p).map((id) => `${p}_${id}`), `${p}_total`);
@@ -136,6 +142,10 @@ async function run() {
     console.error("Error: --shape must be long, wide or items");
     process.exit(1);
   }
+  if (args.track !== undefined && !TRACKS.includes(args.track)) {
+    console.error(`Error: --track must be ${TRACKS.join(" or ")}`);
+    process.exit(1);
+  }
   if (shape === "wide" && args["all-attempts"]) {
     console.error("Error: --shape=wide uses one submission per phase; drop --all-attempts");
     process.exit(1);
@@ -162,7 +172,7 @@ async function run() {
     } else {
       const { rows: longRows } = await pool.query(
         longQuery({ includeDevSkip: !!args["include-dev-skip"], allAttempts: !!args["all-attempts"] }),
-        [args.from || null, args.to || null],
+        [args.from || null, args.to || null, args.track || null],
       );
       if (shape === "long") {
         rows = longRows.map((row) => ({ ...row, started_at: iso(row.started_at), submitted_at: iso(row.submitted_at) }));

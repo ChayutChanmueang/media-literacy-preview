@@ -1,6 +1,6 @@
 # Detailed Design Document: G13 — ต่อไอติมฝึกสมอง (Stack Smart Scoops)
 
-**สถานะ:** 🔍 In QA — Canvas Remake v2 + กระดานคะแนน G13 ใช้งานจริงแล้ว: ถอดออกจากโหมดวิจัยแล้ว (US-CF-56, 2026-12-15), โหมดอิสระ (lesson id `flow-g13`) › "เกมสนุก ฝึกสมอง" ชื่อ "ต่อไอติมฝึกสมอง" และ Dev Game Hub (`/dev/games`) — ไม่อยู่ในสายเนื้อเรื่องเดิม (FLOW_SEQUENCE) แล้ว
+**สถานะ:** 🔍 In QA — Canvas Remake v2 + กระดานคะแนน G13 ใช้งานจริงแล้ว: ด่านสุดท้ายของ `/?code=research` (ไม่อยู่ในสาย `elderly_research_v1`, US-CF-56), โหมดอิสระ (lesson id `flow-g13`) › "เกมสนุก ฝึกสมอง" ชื่อ "ต่อไอติมฝึกสมอง" และ Dev Game Hub (`/dev/games`) — ไม่อยู่ในสายเนื้อเรื่องเดิม (FLOW_SEQUENCE) แล้ว
 **หมวดหมู่:** 3. Motivation & Empowerment Action Game  
 **ความสำคัญ:** Nice to Have  
 **กลุ่มเป้าหมาย:** ผู้สูงอายุ (อายุ 60 ปีขึ้นไป)  

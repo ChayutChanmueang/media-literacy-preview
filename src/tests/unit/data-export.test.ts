@@ -174,7 +174,7 @@ describe("request validation", () => {
   it("accepts a minimal request and fills defaults", () => {
     expect(base({ scope: { type: "all" }, groups: ["age"] })).toEqual({
       scope: { type: "all" },
-      row_filter: { registered_only: false, self_assessment_pair_only: false },
+      row_filter: { registered_only: false, self_assessment_pair_only: false, research_track: "all" },
       groups: ["age"],
       group_options: { self_assessment_items: true },
       files: [],
@@ -316,6 +316,7 @@ describe("export on a research DB (PGlite)", () => {
       "province",
       "district",
       "sub_district",
+      "sa_research_track",
       "sa_item_set",
       "sa_pre_submitted_at",
       "sa_pre_duration_sec",
@@ -352,7 +353,7 @@ describe("export on a research DB (PGlite)", () => {
   });
 
   it("matches scripts/export/export-self-assessment.cjs totals", async () => {
-    const long = (await db.query<Record<string, unknown>>(longQuery(), [null, null])).rows;
+    const long = (await db.query<Record<string, unknown>>(longQuery(), [null, null, null])).rows;
     const script = Object.fromEntries(
       toWide(long, { "sa-v1": ids, "sa-v1-post": postIds }).rows.map((r: Record<string, unknown>) => [r.session_id, [r.pre_total, r.post_total]]),
     );

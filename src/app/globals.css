@@ -4,7 +4,7 @@
  * Text styles from Figma (docs/wiki/design/07-typography.md). Each gives text-<name> with its size,
  * line height and weight together — don't add font-bold, leading-… etc. next to it. Colors are not part of it.
  * In games that shrink on small screens use gp-type-<name> instead (defined with the gp-* utilities below).
- * --text-fit (src/lib/textFit.ts, research mode only) cancels the phone's font-size setting; unset = 1.
+ * --text-fit (src/lib/textFit.ts, elderly_research_v1 only) cancels the phone's font-size setting; unset = 1.
  */
 @theme {
   --text-display: calc(40px * var(--text-fit, 1));

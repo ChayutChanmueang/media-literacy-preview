@@ -6,8 +6,8 @@
  */
 import pkg from "../../package.json";
 import {
-  isSelfAssessmentChoice,
-  SELF_ASSESSMENT_ITEM_SET_BY_PHASE,
+  isSelfAssessmentAnswer,
+  selfAssessmentItemSetFor,
   selfAssessmentItemsFor,
   type SelfAssessmentPhase,
 } from "@/lib/selfAssessmentPhase";
@@ -140,16 +140,19 @@ export const selfAssessmentService = {
   submit(input: SubmitSelfAssessmentInput): SelfAssessmentSubmission {
     const session = progressService.getOrCreateSession();
     if (!session) throw new Error("[SelfAssessmentService] submit() runs in the browser only.");
+    // Fixed now, not when it is sent: the queue may go out after this device opened the other research link
+    const track = progressService.getResearchTrack();
     const submission: SelfAssessmentSubmission = {
       submission_uuid: generateUUID(),
       session_id: session.sessionId,
       phase: input.phase,
-      item_set: SELF_ASSESSMENT_ITEM_SET_BY_PHASE[input.phase],
+      item_set: selfAssessmentItemSetFor(input.phase, track),
       answers: { ...input.answers },
       item_order: [...input.itemOrder],
       ...(input.startedAt ? { started_at: input.startedAt } : {}),
       submitted_at: new Date().toISOString(),
       app_mode: progressService.getAppMode(),
+      ...(track ? { research_track: track } : {}),
       app_version: pkg.version,
       is_dev_skip: !!input.isDevSkip,
       client_meta:
@@ -231,7 +234,7 @@ export const selfAssessmentService = {
     if (!session) return;
     const draft: StoredDraft = {
       session_id: session.sessionId,
-      item_set: SELF_ASSESSMENT_ITEM_SET_BY_PHASE[phase],
+      item_set: selfAssessmentItemSetFor(phase, progressService.getResearchTrack()),
       started_at: startedAt,
       answers,
     };
@@ -244,19 +247,21 @@ export const selfAssessmentService = {
   /** The unfinished answers of `phase`, or null if there are none for this session and these questions. */
   loadDraft(phase: SelfAssessmentPhase): SelfAssessmentDraft | null {
     if (typeof window === "undefined") return null;
+    const track = progressService.getResearchTrack();
+    const itemSet = selfAssessmentItemSetFor(phase, track);
     const draft = readStoredDraft(draftKey(phase)) as Partial<StoredDraft> | null;
     if (
       !draft?.answers ||
       typeof draft.started_at !== "string" ||
-      draft.item_set !== SELF_ASSESSMENT_ITEM_SET_BY_PHASE[phase] ||
+      draft.item_set !== itemSet ||
       draft.session_id !== progressService.getOrCreateSession()?.sessionId
     ) {
       return null;
     }
     const answers: Record<string, number> = {};
-    for (const { id } of selfAssessmentItemsFor(phase)) {
+    for (const { id } of selfAssessmentItemsFor(phase, track)) {
       const value = draft.answers[id];
-      if (isSelfAssessmentChoice(value)) answers[id] = value;
+      if (isSelfAssessmentAnswer(itemSet, value)) answers[id] = value;
     }
     return { answers, startedAt: draft.started_at };
   },

@@ -1,14 +1,20 @@
 # Documentation Changelog
 
-## [Unreleased - 2026-12-15]
+## [0.33.0] - 2026-12-17
 
 ### Added
+- [FB-2026-12-17-elderly-research-v1](./agile/feedback/FB-2026-12-17-elderly-research-v1.md): บันทึกงาน US-CF-60 ถึง US-CF-64 — ลิงก์ `/?code=elderly_research_v1`, ย้ายการแก้ไขรอบ 15 ธ.ค. ไปสายนี้และคืน `research` เป็น 0.32.5, คำถามก่อน/หลังเรียนชุดใหม่ 9 / 13 ข้อ, แยกคำตอบในฐานข้อมูล, ขนาดตัวอักษรต่ำสุด 50% ค่าเริ่มต้น 90%; เพิ่มรอบนี้ใน [01-product-backlog](./agile/01-product-backlog.md) และ [index.md](./index.md)
 - [FB-2026-12-15-elderly-user-feedback](./agile/feedback/FB-2026-12-15-elderly-user-feedback.md): บันทึกผลตอบรับจากผู้สูงอายุในพื้นที่เป็นงาน US-CF-53 ถึง US-CF-58 (เฉพาะโหมดวิจัย ยังไม่แก้โค้ด) — ตัวอักษรใหญ่เกิน, แบบประเมิน 3 ตัวเลือก, เลขเกม/ด่าน, ลดด่านและถอดเกมต่อไอติม, ตัด popup ยืนยัน/หน้าเริ่มเกม, หน้าเฉลย (รอยืนยัน); v1.1 เพิ่มการให้คะแนน 5/3/1, รายละเอียดจาก Figma 14/12/69, โจทย์ G15 และคำถามที่ยังค้าง; v1.2 เลือกโจทย์ครบทุกเกม, ยืนยันคำตอบแบบรอ 2 วินาที (มีปุ่มสำรอง), คงคำถาม 13/17 ข้อ การ์ดหัวข้อที่ 2 และหน้าเฉลย
 - [08-android-text-and-screen-zoom](./wiki/design/08-android-text-and-screen-zoom.md): วิธีวัดและหักล้างขนาดฟอนต์ของ Android ใน LINE สำหรับใช้กับโปรเจกต์อื่น และผลทดลองเรื่องการซูมหน้าจอ; เพิ่มงาน US-CF-59 (การซูมหน้าจอ ยังไม่แก้ ทำภายหลัง)
 - [01-product-backlog](./agile/01-product-backlog.md) และ [index.md](./index.md): เพิ่มรอบ 2026-12-15
 - เมนู ☰ (โหมดวิจัยเท่านั้น): ปุ่ม "เล็กลง" / "ใหญ่ขึ้น" / "ขนาดปกติ" ปรับขนาดตัวอักษร 90–130% (`src/components/TextSizePanel.tsx`), event `text_size_change`
 
 ### Changed
+- US-CF-63: คำตอบของ `elderly_research_v1` แยกไปตาราง `elderly_self_assessment_submissions` / `elderly_self_assessment_answers` (โครงสร้างเหมือนเดิม ตารางเดิมไม่ถูกแก้), view รวม `self_assessment_all_*` และ `research_session_tracks`; เพิ่มตัวกรองสายใน `/admin/data-export`, `/api/analytics/export` และ `/api/monitor/*` (`track`), `export-self-assessment.cjs` และ `paired_self_assessment.py` (`--track`) — **ต้องรัน [`docs/sql/elderly-research-v1.sql`](./sql/elderly-research-v1.sql) ก่อน deploy** และ deploy edge function ใหม่; อัปเดต 03, 09, 10, 12, 14, 16 และ cloud-to-camt-migration
+- US-CF-62: คำถามก่อน/หลังเรียนชุดใหม่ `sa-v4` (9 ข้อ) / `sa-v4-post` (13 ข้อ) รหัส `sa4-` ตอบ 3 ตัวเลือกเหมือนเดิม; `sa-v3` แช่แข็งที่ `self-assessment-items-v3.json`; `paired_self_assessment.py` รับ `--item-set sa-v4` — **ต้องรัน `scripts/db/migrate-self-assessment.cjs` ก่อน deploy**
+- US-CF-64: ขนาดตัวอักษรในเมนู ☰ ปรับได้ 50–130% ค่าเริ่มต้น 90% (เดิม 90–130% ค่าเริ่มต้น 100%)
+- US-CF-60: ลิงก์ `/?code=elderly_research_v1` แยกสายด้วย `cohort_code` (`src/lib/researchTrack.ts`); เปิดอีกลิงก์บนเครื่องเดิมจะเริ่ม session ใหม่; session ของสายนี้อยู่สายเดิมแม้คุกกี้โหมดหมดอายุหรือถูกล้าง; `cohort_code` บันทึกตัวสะกดเดียวเสมอ — อัปเดต [06](./software/06-session-specification.md)
+- US-CF-61: การแก้ไขรอบ 15 ธ.ค. (US-CF-53 ถึง US-CF-57), US-CF-62 และ US-CF-64 ใช้เฉพาะ `elderly_research_v1`; `/?code=research` กลับเป็น 0.32.5 (สุ่มโจทย์ มีหน้าเริ่มเกมและ popup จบที่ G13 แบบประเมิน `sa-v2` 5 ระดับหน้าเดียว ไม่ปรับขนาดตัวอักษร) — อัปเดต GDD, 01, 03–05, 09, 10, 12, 13 และ wiki 07, 08
 - US-CF-56 (โหมดวิจัยเท่านั้น): ทุกคนได้โจทย์และลำดับเดียวกัน (G16 2, G3 3, G15 ถาม 1 จาก 3 เรื่อง, G1 2, G6 2) กำหนดใน `src/lib/researchGames.ts`; ถอดเกมต่อไอติมออกจากสาย จบ G6 แล้วไปแบบประเมินหลังเรียน
 - US-CF-57 (โหมดวิจัยเท่านั้น): การ์ดหัวข้อเข้าเกมทันที ไม่มี popup ยืนยันและหน้าเริ่มเกม; ไม่รับการแตะในวินาทีแรกของเกม กันการแตะซ้ำไปตอบโจทย์แรก (`OpeningTapGuard`); event `section_card_confirm_*` ถูกตัดออก และ `game_intro_start` ไม่เกิดขึ้นกับ 5 เกมนี้
 - US-CF-55 (โหมดวิจัยเท่านั้น): G16 ด้านบนแสดง "เกมที่ 1" และหัวกรอบโพสต์แสดง "โพสต์ที่ X จาก 2"; G3 แสดงป้าย "เกมที่ 2" และ "รูปที่ X/3" บนพื้นดำ; G15 แสดง "เกมที่ 3" ด้านบน; G1 แสดง "เกมที่ 4" และ "ข้อความที่ X/2"; G6 แสดง "เกมที่ 5" และ "แชทที่ X/2"; เลขเกมคิดจาก `researchGameNumber()` ใน `src/lib/flow.ts`

@@ -97,7 +97,7 @@ describe("backfill → export on the real schema (PGlite)", () => {
   });
 
   it("exports long rows (first attempt, no dev skip) and pivots them to one row per session", async () => {
-    const long = (await db.query<Record<string, unknown>>(longQuery(), [null, null])).rows;
+    const long = (await db.query<Record<string, unknown>>(longQuery(), [null, null, null])).rows;
     expect(long).toHaveLength(4 * 12);
     expect(new Set(long.map((r) => r.source))).toEqual(new Set(["backfill"]));
 
@@ -119,9 +119,9 @@ describe("backfill → export on the real schema (PGlite)", () => {
     expect(wide.columns).not.toContain("pre_sa-13");
     expect(toCsv(rows, columns).split("\n")[0]).toBe(columns.join(","));
 
-    const everything = (await db.query(longQuery({ includeDevSkip: true, allAttempts: true }), [null, null])).rows;
+    const everything = (await db.query(longQuery({ includeDevSkip: true, allAttempts: true }), [null, null, null])).rows;
     expect(everything).toHaveLength(6 * 12);
-    const filtered = (await db.query(longQuery(), ["2026-10-21T00:00:00Z", null])).rows;
+    const filtered = (await db.query(longQuery(), ["2026-10-21T00:00:00Z", null, null])).rows;
     expect(new Set(filtered.map((r: Record<string, unknown>) => r.session_id))).toEqual(new Set([S2]));
   });
 });

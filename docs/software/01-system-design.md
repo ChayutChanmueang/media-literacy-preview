@@ -65,11 +65,11 @@ flowchart LR
 
 ### 2. โหมดของแอป (`src/lib/appMode.ts`)
 - **โหมดปกติ (`normal`, ค่าเริ่มต้น):** ผู้เล่นเลือกเองในหน้า `/lessons` — สายเนื้อเรื่อง "รู้ทันสื่อ รู้ทันเอไอ", สาย "รู้ทันภัยหลอกลวงออนไลน์" หรือโหมดอิสระ (หมวดเกมเพื่อการเรียนรู้ / เกมสนุก ฝึกสมอง / วิดีโอ)
-- **โหมดวิจัย (`research`):** มีแบบประเมินตนเองก่อน/หลังเรียน และเข้าสายวิจัยอัตโนมัติ (ไม่มีคลิปในเครื่อง ไม่ถามเก็บคะแนนเกมสนุก) — เปิดได้สามทาง: env `APP_MODE=research` ทั้ง deployment, ลิงก์ `/?code=<RESEARCH_ACCESS_CODE>` (ตั้งคุกกี้โหมด + `cohort_code`), หรือสวิตช์ใน drawer สำหรับเจ้าหน้าที่ (`?staff=1` / PIN `STAFF_MODE_PIN` ผ่าน `POST /api/staff/unlock`)
+- **โหมดวิจัย (`research`):** มีแบบประเมินตนเองก่อน/หลังเรียน และเข้าสายวิจัยอัตโนมัติ (ไม่มีคลิปในเครื่อง ไม่ถามเก็บคะแนนเกมสนุก) — เปิดได้สามทาง: env `APP_MODE=research` ทั้ง deployment, ลิงก์ `/?code=<RESEARCH_ACCESS_CODE>` หรือ `/?code=elderly_research_v1` (ตั้งคุกกี้โหมด + `cohort_code`; สองลิงก์เป็นคนละสาย ดู [06 §3.1.1](./06-session-specification.md)), หรือสวิตช์ใน drawer สำหรับเจ้าหน้าที่ (`?staff=1` / PIN `STAFF_MODE_PIN` ผ่าน `POST /api/staff/unlock`)
 
 ### 3. Lesson Sequence Engine (`src/lib/flow.ts`)
 - 1 สเตป = 1 route: `/lessons/<id>/{video,game,section,score,leaderboard}`
-- สาย 3 แบบ: `FLOW_SEQUENCE` (คลิป → เกม ใช้ id เดียวกัน: topic-1 → topic-6 → topic-3), `SCAM_FLOW_STEPS` (ละครสั้น + G16/G15/G17/G19) และ `RESEARCH_FLOW_STEPS` (การ์ดหัวข้อ + G16/G3/G15/G1/G6, โจทย์คงที่ใน `src/lib/researchGames.ts`) — ลำดับเต็มอยู่ใน [GDD 01-mechanics](../gdd/01-mechanics.md) หัวข้อ "สายการเล่นที่ใช้งานจริง"
+- สาย 4 แบบ: `FLOW_SEQUENCE` (คลิป → เกม ใช้ id เดียวกัน: topic-1 → topic-6 → topic-3), `SCAM_FLOW_STEPS` (ละครสั้น + G16/G15/G17/G19), `RESEARCH_FLOW_STEPS` (`/?code=research`: การ์ดหัวข้อ + G16/G3/G15/G1/G6/G13) และ `ELDERLY_FLOW_STEPS` (`/?code=elderly_research_v1`: เหมือนกันแต่ไม่มี G13, โจทย์คงที่ใน `src/lib/researchGames.ts`) — ลำดับเต็มอยู่ใน [GDD 01-mechanics](../gdd/01-mechanics.md) หัวข้อ "สายการเล่นที่ใช้งานจริง"
 - จุด resume คิดจากดาวที่บันทึกไว้ (`firstIncompleteFlowLesson`, `firstIncompleteResearchStep`, `researchResumeTarget`); ความคืบหน้าเก็บในเครื่องและส่ง `POST /api/lesson-progress`
 
 ### 4. Video Player

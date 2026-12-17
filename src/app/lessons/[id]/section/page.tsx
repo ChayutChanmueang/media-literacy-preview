@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { loggingService } from "@/services/loggingService";
 import { progressService } from "@/services/progressService";
 import ClipTitleCard from "@/components/ClipTitleCard";
 import Button3D from "@/components/Button3D";
+import ConfirmPopup from "@/components/ConfirmPopup";
 import { SECTION_CARDS, flowStepPath, isStepTrack, nextFlowStep } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
+import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 
-// การ์ดหัวข้อ (สายโหมดวิจัย RESEARCH_FLOW_STEPS ใน src/lib/flow.ts) — บอกผู้เล่นว่าเข้าหัวข้อใหม่แล้ว
+// การ์ดหัวข้อ (RESEARCH_FLOW_STEPS / ELDERLY_FLOW_STEPS ใน src/lib/flow.ts) — บอกผู้เล่นว่าเข้าหัวข้อใหม่แล้ว
 // และเว้นจังหวะให้ดูคลิป/เนื้อหาบนจอใหญ่ร่วมกัน (เล่นเป็นกลุ่มในวงประชุม จึงไม่มีคลิปในเครื่อง)
 // เลย์เอาต์เดียวกับหน้าชื่อคลิป (intro) ของหน้าคลิป แต่ไม่มี auto-advance — รอผู้เล่นกด "ต่อไป" เอง
-// แล้วเข้าเกมทันที (US-CF-57: ไม่มี popup ยืนยันแล้ว) — ช่วงที่ปุ่มยังกดไม่ได้กันกดเลยไปก่อนเนื้อหาบนจอใหญ่จบ
+// แล้วถามยืนยันอีกครั้ง (popup) ก่อนเข้าเกม กันกดเลยไปก่อนเนื้อหาบนจอใหญ่จบ — สาย elderly_research_v1 ไม่มี popup (US-CF-57)
 // PLACEHOLDER: ข้อความ/หน้าตายังไม่ใช่ฉบับจริง
 
 export default function SectionCardPage() {
@@ -20,6 +22,7 @@ export default function SectionCardPage() {
   const router = useRouter();
   const sectionId = params.id as string;
   const card = SECTION_CARDS[sectionId];
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     const session = progressService.getOrCreateSession();
@@ -43,7 +46,18 @@ export default function SectionCardPage() {
     router.push(flowStepPath(next));
   };
 
-  // dev skip ข้าม cooldown
+  const handleContinue = () => {
+    if (progressService.getResearchTrack() === ELDERLY_RESEARCH) return handleNext();
+    loggingService.logEvent("section_card_confirm_open", { section_id: sectionId });
+    setConfirmOpen(true);
+  };
+
+  const handleCancelConfirm = () => {
+    loggingService.logEvent("section_card_confirm_cancel", { section_id: sectionId });
+    setConfirmOpen(false);
+  };
+
+  // dev skip ข้ามทั้ง cooldown และ popup
   useDevSkip(handleNext);
 
   return (
@@ -62,10 +76,14 @@ export default function SectionCardPage() {
 
       <div className="shrink-0 px-[24px] pb-action-bar pt-[24px]">
         {/* กดไม่ได้ช่วงแรก (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ — เวลาต่างกันตามหัวข้อ */}
-        <Button3D onClick={handleNext} cooldownMs={card?.continueCooldownMs}>
+        <Button3D onClick={handleContinue} cooldownMs={card?.continueCooldownMs}>
           ต่อไป
         </Button3D>
       </div>
+
+      {confirmOpen && (
+        <ConfirmPopup title="ต้องการไปเล่นเกมต่อเลยหรือไม่?" onYes={handleNext} onNo={handleCancelConfirm} />
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import type { DataExportRequest } from "@/lib/validations";
+import { TRACK_LABEL } from "./registry";
 import { buildReadme, type ExportResult } from "./run";
 
 /** "20261106-1405" in Thai time. */
@@ -13,9 +14,12 @@ export function bangkokIso(date: Date): string {
 }
 
 export function describeRequest(request: DataExportRequest) {
-  const scopeTag = request.scope.type === "all" ? "all" : `session-${request.scope.session_id.slice(0, 8)}`;
+  const track = request.row_filter.research_track;
+  const scopeTag =
+    (request.scope.type === "all" ? "all" : `session-${request.scope.session_id.slice(0, 8)}`) + (track === "all" ? "" : `-${track}`);
   const scopeText = request.scope.type === "all" ? "ทุกคน" : `เฉพาะ session ${request.scope.session_id}`;
   const filters = [
+    ...(track === "all" ? [] : [`เฉพาะ${TRACK_LABEL[track]}`]),
     ...(request.row_filter.registered_only ? ["เฉพาะคนที่ลงทะเบียนแล้ว"] : []),
     ...(request.row_filter.self_assessment_pair_only ? ["เฉพาะคนที่ทำแบบประเมินครบทั้งก่อนและหลังเรียน"] : []),
   ];

@@ -1,5 +1,6 @@
 import type { Queryable } from "@/lib/export/queries";
 import { readRegistration, readSelfAssessmentItems } from "@/lib/export/queries";
+import type { ResearchTrack } from "@/lib/researchTrack";
 
 /**
  * Aggregates for the monitoring API (docs/software/14-monitor-api.md). Everything returned here is a
@@ -28,6 +29,8 @@ export interface UsageQuery {
   from: Date;
   to: Date;
   excludeCohort: string | null;
+  /** Only sessions of one research link; null or absent = all. */
+  track?: ResearchTrack | null;
 }
 
 export interface UsageAggregate {
@@ -44,9 +47,10 @@ export interface UsageAggregate {
 const COHORT_FILTER = `($3::text IS NULL OR s.cohort_code IS DISTINCT FROM $3::text)`;
 
 export async function readUsageAggregate(db: Queryable, q: UsageQuery): Promise<UsageAggregate> {
-  const args = [q.from.toISOString(), q.to.toISOString(), q.excludeCohort];
+  const args = [q.from.toISOString(), q.to.toISOString(), q.excludeCohort, q.track ?? null];
   const from = `l.created_at >= $1::timestamptz AND l.created_at < $2::timestamptz`;
-  const base = `FROM action_logs l LEFT JOIN sessions s ON s.id = l.session_id WHERE ${from} AND ${COHORT_FILTER}`;
+  const base = `FROM action_logs l LEFT JOIN sessions s ON s.id = l.session_id WHERE ${from} AND ${COHORT_FILTER}
+    AND ($4::text IS NULL OR l.session_id IN (SELECT t.session_id FROM research_session_tracks t WHERE t.research_track = $4::text))`;
 
   const total = (await db.query(`SELECT count(DISTINCT l.session_id)::int AS sessions, count(*)::int AS events ${base}`, args))
     .rows[0] as { sessions: number; events: number };
@@ -68,7 +72,7 @@ export async function readUsageAggregate(db: Queryable, q: UsageQuery): Promise<
   // byEvent is limited to the 60 busiest events; read the funnel steps directly so none is cut off
   const funnelRows = (await db.query(
     `SELECT l.event_name AS event, count(DISTINCT l.session_id)::int AS sessions ${base}
-       AND l.event_name = ANY($4::text[]) GROUP BY l.event_name`,
+       AND l.event_name = ANY($5::text[]) GROUP BY l.event_name`,
     [...args, [...FUNNEL_EVENTS]],
   )).rows as { event: string; sessions: number }[];
   for (const row of funnelRows) funnelCounts.set(row.event, row.sessions);
@@ -282,20 +286,21 @@ export function summarizeSelfAssessmentBySet(
 
 export async function readSelfAssessmentAggregate(
   db: Queryable,
-  opts: { from: Date; excludeCohort: string | null; minGroup?: number },
+  opts: { from: Date; excludeCohort: string | null; track?: ResearchTrack | null; minGroup?: number },
 ): Promise<SelfAssessmentBySet> {
   const rows = (await db.query(
     `WITH picked AS (
        SELECT DISTINCT ON (sub.session_id, sub.phase) sub.submission_uuid, sub.session_id, sub.phase, sub.item_set
-       FROM self_assessment_submissions sub
+       FROM self_assessment_all_submissions sub
        JOIN sessions s ON s.id = sub.session_id
        WHERE NOT sub.is_dev_skip AND sub.submitted_at >= $1::timestamptz
          AND ($2::text IS NULL OR s.cohort_code IS DISTINCT FROM $2::text)
+         AND ($3::text IS NULL OR sub.research_track = $3::text)
        ORDER BY sub.session_id, sub.phase, sub.submitted_at, sub.received_at
      )
      SELECT p.session_id::text AS session_id, p.phase, p.item_set, a.item_id, a.value::int AS value
-     FROM picked p JOIN self_assessment_answers a ON a.submission_uuid = p.submission_uuid`,
-    [opts.from.toISOString(), opts.excludeCohort],
+     FROM picked p JOIN self_assessment_all_answers a ON a.submission_uuid = p.submission_uuid`,
+    [opts.from.toISOString(), opts.excludeCohort, opts.track ?? null],
   )).rows as AnswerRow[];
 
   const ids = [...new Set(rows.map((r) => r.session_id))];

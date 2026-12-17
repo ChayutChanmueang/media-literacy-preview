@@ -64,7 +64,9 @@ AS $fn$
     (7, 'quiz_attempts', ARRAY['id']),
     (8, 'quiz_answers', ARRAY['id']),
     (9, 'self_assessment_submissions', ARRAY['submission_uuid']),
-    (10, 'self_assessment_answers', ARRAY['submission_uuid', 'item_id'])
+    (10, 'self_assessment_answers', ARRAY['submission_uuid', 'item_id']),
+    (11, 'elderly_self_assessment_submissions', ARRAY['submission_uuid']),
+    (12, 'elderly_self_assessment_answers', ARRAY['submission_uuid', 'item_id'])
 $fn$;
 
 -- ---------------------------------------------------------------------------
@@ -77,7 +79,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
 AS $fn$
   WITH sa AS (
     SELECT session_id, bool_or(phase = 'pre') AS pre, bool_or(phase = 'post') AS post
-    FROM public.self_assessment_submissions WHERE NOT is_dev_skip GROUP BY session_id
+    FROM public.self_assessment_all_submissions WHERE NOT is_dev_skip GROUP BY session_id
   ),
   cohorts AS (
     SELECT s.cohort_code,
@@ -120,9 +122,9 @@ AS $fn$
     'rows', COALESCE((
       SELECT jsonb_agg(
         to_jsonb(p) || jsonb_build_object(
-          'has_pre', EXISTS (SELECT 1 FROM public.self_assessment_submissions a
+          'has_pre', EXISTS (SELECT 1 FROM public.self_assessment_all_submissions a
                              WHERE a.session_id = p.id AND a.phase = 'pre' AND NOT a.is_dev_skip),
-          'has_post', EXISTS (SELECT 1 FROM public.self_assessment_submissions a
+          'has_post', EXISTS (SELECT 1 FROM public.self_assessment_all_submissions a
                               WHERE a.session_id = p.id AND a.phase = 'post' AND NOT a.is_dev_skip)
         )
         ORDER BY p.created_at DESC, p.id
@@ -140,12 +142,12 @@ AS $fn$
     'session', (SELECT to_jsonb(s) - 'gps_latitude' - 'gps_longitude' FROM public.sessions s, sid WHERE s.id = sid.id),
     'submissions', COALESCE((
       SELECT jsonb_agg(x ORDER BY x.submitted_at) FROM (
-        SELECT b.phase, b.item_set, b.submitted_at, b.is_dev_skip,
+        SELECT b.phase, b.item_set, b.research_track, b.submitted_at, b.is_dev_skip,
                count(a.item_id)::int AS answered, round(avg(a.value), 2) AS mean
-        FROM public.self_assessment_submissions b
-        LEFT JOIN public.self_assessment_answers a USING (submission_uuid)
+        FROM public.self_assessment_all_submissions b
+        LEFT JOIN public.self_assessment_all_answers a USING (submission_uuid)
         WHERE b.session_id = (SELECT id FROM sid)
-        GROUP BY b.submission_uuid, b.phase, b.item_set, b.submitted_at, b.is_dev_skip
+        GROUP BY b.submission_uuid, b.phase, b.item_set, b.research_track, b.submitted_at, b.is_dev_skip
       ) x
     ), '[]'::jsonb),
     'lessons', COALESCE((

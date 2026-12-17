@@ -4,9 +4,8 @@ import { isDataExportEnabled } from "@/lib/adminAuth";
 import {
   APP_MODE_COOKIE,
   COHORT_CODE_COOKIE,
-  DEV_APP_MODE_COOKIE,
-  getServerAppMode,
-  matchesResearchAccessCode,
+  getSessionModeFromCookies,
+  matchResearchCode,
   STAFF_MODE_COOKIE,
 } from "@/lib/appMode";
 import { createSupabaseProxyClient } from "@/lib/supabase/server";
@@ -75,11 +74,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const pendingCookies: PendingCookie[] = [];
-  const code = searchParams.get("code");
-  if (pathname === "/" && matchesResearchAccessCode(code)) {
-    const trimmedCode = code!.trim();
+  const researchCode = pathname === "/" ? matchResearchCode(searchParams.get("code")) : null;
+  if (researchCode) {
     request.cookies.set(APP_MODE_COOKIE, "research");
-    request.cookies.set(COHORT_CODE_COOKIE, trimmedCode);
+    request.cookies.set(COHORT_CODE_COOKIE, researchCode);
     pendingCookies.push(
       {
         name: APP_MODE_COOKIE,
@@ -88,7 +86,7 @@ export async function proxy(request: NextRequest) {
       },
       {
         name: COHORT_CODE_COOKIE,
-        value: trimmedCode,
+        value: researchCode,
         options: { maxAge: MODE_COOKIE_MAX_AGE, path: "/", sameSite: "lax" },
       },
     );
@@ -110,11 +108,7 @@ export async function proxy(request: NextRequest) {
     return response;
   };
 
-  const isResearch =
-    getServerAppMode(
-      request.cookies.get(DEV_APP_MODE_COOKIE)?.value,
-      request.cookies.get(APP_MODE_COOKIE)?.value,
-    ) === "research";
+  const isResearch = getSessionModeFromCookies(request.cookies).appMode === "research";
 
   // Let public pages pass through without session guards
   if (

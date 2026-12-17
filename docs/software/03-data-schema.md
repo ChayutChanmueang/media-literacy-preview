@@ -193,11 +193,15 @@ on conflict (gid) do update set name = excluded.name;
 
 | ตาราง / view | 1 แถว = |
 |---|---|
-| `self_assessment_item_sets` | ชุดคำถาม 1 เวอร์ชัน + `item_count` — ชุดปัจจุบัน `sa-v3` (ก่อนเรียน 13 ข้อ `sa3-01`…`sa3-13`) / `sa-v3-post` (หลังเรียน 17 ข้อ เพิ่ม `sa3-14`…`sa3-17`) จาก `src/data/self-assessment-items.json` ตอบ 3 ตัวเลือก; ชุดเดิม `sa-v2` / `sa-v2-post` (5 ระดับ, `self-assessment-items-v2.json`) และ `sa-v1` / `sa-v1-post` เก็บไว้สำหรับข้อมูลเก่า (`self-assessment-items-v1.json`) |
+| `self_assessment_item_sets` | ชุดคำถาม 1 เวอร์ชัน + `item_count` — สาย `elderly_research_v1` ใช้ `sa-v4` (ก่อนเรียน 9 ข้อ `sa4-01`…`sa4-09`) / `sa-v4-post` (หลังเรียน 13 ข้อ เพิ่ม `sa4-10`…`sa4-13`) จาก `src/data/self-assessment-items.json` ตอบ 3 ตัวเลือก; `/?code=research` ใช้ `sa-v2` (13 ข้อ) / `sa-v2-post` (17 ข้อ) 5 ระดับ จาก `self-assessment-items-v2.json`; ชุดที่เลิกใช้ `sa-v3` / `sa-v3-post` (3 ตัวเลือก, `self-assessment-items-v3.json`) และ `sa-v1` / `sa-v1-post` เก็บไว้สำหรับข้อมูลเก่า (`self-assessment-items-v1.json`) |
 | `self_assessment_items` | ข้อความคำถาม 1 ข้อในชุด (`item_set`, `item_id`) |
 | `self_assessment_submissions` | การกดส่ง 1 ครั้ง (`submission_uuid`, `session_id` → `sessions`, `phase` pre/post, เวลา client/server, dev skip, ที่มา client/backfill) |
-| `self_assessment_answers` | คำตอบ 1 ข้อ (`value` 1–5; ชุด `sa-v3*` มีเฉพาะ 5 ใช่ / 3 ไม่แน่ใจ / 1 ไม่ใช่, `shown_position`) — ตั้งแต่ 2026-12-08 หน้าแบบประเมินแสดงข้อเรียงตามไฟล์ (ไม่สุ่ม) แต่ยังบันทึก `item_order` / `shown_position` เหมือนเดิม |
+| `self_assessment_answers` | คำตอบ 1 ข้อ (`value` 1–5; ชุด `sa-v3*` และ `sa-v4*` มีเฉพาะ 5 ใช่ / 3 ไม่แน่ใจ / 1 ไม่ใช่, `shown_position`) — ตั้งแต่ 2026-12-08 หน้าแบบประเมินแสดงข้อเรียงตามไฟล์ (ไม่สุ่ม) แต่ยังบันทึก `item_order` / `shown_position` เหมือนเดิม |
 | view `self_assessment_primary` / `_scores` / `_pairs` | ชุดแรกต่อ phase / คะแนนรวมต่อชุด / คู่ pre↔post ต่อคน |
+| `elderly_self_assessment_submissions` / `elderly_self_assessment_answers` | คำตอบของ `/?code=elderly_research_v1` (US-CF-63) คอลัมน์และกติกาเหมือนสองตารางข้างบนทุกอย่าง; สองตารางข้างบนเก็บ `/?code=research` และข้อมูลเดิม ชุดคำถามใช้ร่วมกัน |
+| view `elderly_self_assessment_primary` / `_scores` / `_pairs` | เหมือน view ของตารางเดิม แต่อ่านตาราง `elderly_*` |
+| view `self_assessment_all_submissions` / `self_assessment_all_answers` | สองสายรวมกัน มี `research_track` (`research` / `elderly_research_v1` / NULL = โหมดปกติ) |
+| view `research_session_tracks` | สายของแต่ละ session (`session_id`, `research_track`) ใช้ join กับ `action_logs`, `lesson_progress`, `player_info` เพื่อแยกผลเกมและ event |
 
 ### Game content files (JSON, ไม่อยู่ใน DB)
 ```json

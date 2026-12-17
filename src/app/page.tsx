@@ -103,7 +103,7 @@ export default function LandingPage() {
           Small Text (ข้อความที่ไม่ต้องอ่าน — docs/wiki/design/07-typography.md): เป็นข้อมูลให้ทีมเช็กว่าเปิดเว็บไหนอยู่
           ไม่ใช่เนื้อหาสำหรับผู้เรียน เท่าเลขเวอร์ชันใน drawer ของ AppLayout */}
       <p className="pointer-events-none absolute bottom-[12px] left-[16px] text-small text-[#595959]">
-        {pkg.version} ({progressService.getAppMode()})
+        {pkg.version} ({progressService.getResearchTrack() ?? "normal"})
       </p>
     </div>
   );

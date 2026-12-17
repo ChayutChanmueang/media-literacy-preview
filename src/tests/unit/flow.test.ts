@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  ELDERLY_FLOW_STEPS,
   RESEARCH_FLOW_STEPS,
   SCAM_FLOW_STEPS,
   SECTION_CARDS,
   firstIncompleteResearchStep,
-  researchGameNumber,
+  elderlyGameNumber,
   researchResumeTarget,
   flowStepPath,
   isStepTrack,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/flow";
 import { getVideoByLessonId } from "@/lib/videos";
 import { getLeaderboardGame } from "@/lib/leaderboard";
+import { ELDERLY_RESEARCH, type ResearchTrack } from "@/lib/researchTrack";
 
 describe("online-scam flow track", () => {
   it("runs EP.1 → G16 → EP.5 → G15 → EP.6 → G17 → G19", () => {
@@ -72,19 +74,18 @@ describe("online-scam flow track", () => {
   });
 });
 
-describe("research flow track", () => {
-  const walk = () => {
-    let step = RESEARCH_FLOW_STEPS[0];
+describe.each<[ResearchTrack, typeof RESEARCH_FLOW_STEPS, string[]]>([
+  ["research", RESEARCH_FLOW_STEPS, ["/lessons/flow-g13/game"]], // as in 0.32.5
+  [ELDERLY_RESEARCH, ELDERLY_FLOW_STEPS, []],
+])("%s flow track", (track, steps, ending) => {
+  it("runs section → G16 → G3 → G15 → section → G1 → G6, then G13 only on ?code=research, with no videos", () => {
+    let step = steps[0];
     const paths = [flowStepPath(step)];
-    for (let next = nextFlowStep("research", step.kind, step.id); next; next = nextFlowStep("research", step.kind, step.id)) {
+    for (let next = nextFlowStep(track, step.kind, step.id); next; next = nextFlowStep(track, step.kind, step.id)) {
       step = next;
       paths.push(flowStepPath(step));
     }
-    return paths;
-  };
-
-  it("runs section → G16 → G3 → G15 → section → G1 → G6, with no videos or G13", () => {
-    expect(walk()).toEqual([
+    expect(paths).toEqual([
       "/lessons/section-media-ai/section",
       "/lessons/g16/game",
       "/lessons/topic-3/game",
@@ -92,82 +93,82 @@ describe("research flow track", () => {
       "/lessons/section-online-scam/section",
       "/lessons/topic-1/game",
       "/lessons/topic-6/game",
+      ...ending,
     ]);
-    expect(RESEARCH_FLOW_STEPS.some((s) => s.kind === "video")).toBe(false);
+    expect(steps.some((s) => s.kind === "video")).toBe(false);
   });
 
   it("has a title for every section card", () => {
-    for (const s of RESEARCH_FLOW_STEPS.filter((s) => s.kind === "section")) expect(SECTION_CARDS[s.id]?.title).toBeTruthy();
+    for (const s of steps.filter((s) => s.kind === "section")) expect(SECTION_CARDS[s.id]?.title).toBeTruthy();
     expect(SECTION_CARDS["section-media-ai"].title).toBe("รู้ทันสื่อ รู้ทันเอไอ");
     expect(SECTION_CARDS["section-online-scam"].title).toBe("รู้ทันภัยหลอกลวงออนไลน์");
   });
 
-  it("numbers the games in play order, without counting the section cards (US-CF-55)", () => {
-    expect(["g16", "topic-3", "g15", "topic-1", "topic-6"].map(researchGameNumber)).toEqual([1, 2, 3, 4, 5]);
-    expect(researchGameNumber("flow-g13")).toBeUndefined();
-    expect(researchGameNumber("section-media-ai")).toBeUndefined();
-  });
-
-  it("only the step tracks use the step engine", () => {
-    expect(isStepTrack("research")).toBe(true);
-    expect(isStepTrack("online-scam")).toBe(true);
-    expect(isStepTrack("media-ai")).toBe(false);
-    expect(isStepTrack(undefined)).toBe(false);
-  });
-
   it("resumes at the first unplayed game, or at its section card when it opens a section", () => {
-    const id = (stars: Record<string, number>) => firstIncompleteResearchStep(stars)?.id;
+    const id = (stars: Record<string, number>) => firstIncompleteResearchStep(track, stars)?.id;
     expect(id({})).toBe("section-media-ai");
     expect(id({ g16: 3 })).toBe("topic-3");
     expect(id({ g16: 3, "topic-3": 3 })).toBe("g15");
     expect(id({ g16: 3, "topic-3": 3, g15: 3 })).toBe("section-online-scam");
     expect(id({ g16: 3, "topic-3": 3, g15: 3, "topic-1": 3 })).toBe("topic-6");
-    expect(firstIncompleteResearchStep({ g16: 3, "topic-3": 3, g15: 3, "topic-1": 3, "topic-6": 3 })).toBeNull();
   });
 });
 
-describe("researchResumeTarget (returning to /lessons in research mode)", () => {
+describe("research tracks", () => {
+  it("number the games in play order on elderly_research_v1, without counting the section cards (US-CF-55)", () => {
+    expect(["g16", "topic-3", "g15", "topic-1", "topic-6"].map(elderlyGameNumber)).toEqual([1, 2, 3, 4, 5]);
+    expect(elderlyGameNumber("flow-g13")).toBeUndefined();
+    expect(elderlyGameNumber("section-media-ai")).toBeUndefined();
+  });
+
+  it("only the step tracks use the step engine", () => {
+    expect(isStepTrack("research")).toBe(true);
+    expect(isStepTrack(ELDERLY_RESEARCH)).toBe(true);
+    expect(isStepTrack("online-scam")).toBe(true);
+    expect(isStepTrack("media-ai")).toBe(false);
+    expect(isStepTrack(undefined)).toBe(false);
+  });
+});
+
+describe.each<ResearchTrack>(["research", ELDERLY_RESEARCH])("researchResumeTarget (returning to /lessons on %s)", (track) => {
   const allGames = { g16: 3, "topic-3": 3, g15: 3, "topic-1": 3, "topic-6": 3 };
 
   it("sends a player who left during the pre-test back to it, whatever their progress", () => {
-    expect(researchResumeTarget({ stars: {} }, { pre: false, post: false })).toEqual({
-      path: "/self-assessment/pre",
-      step: null,
-    });
-    expect(researchResumeTarget({ stars: allGames }, { pre: false, post: false }).path).toBe("/self-assessment/pre");
+    expect(researchResumeTarget(track, { stars: {} }, { pre: false, post: false })).toEqual({ path: "/self-assessment/pre", step: null });
+    expect(researchResumeTarget(track, { stars: allGames }, { pre: false, post: false }).path).toBe("/self-assessment/pre");
   });
 
   it("sends a player who left during the post-test back to it instead of replaying the last game", () => {
-    const target = researchResumeTarget({ stars: allGames, currentStep: "post-test" }, { pre: true, post: false });
+    const target = researchResumeTarget(track, { stars: allGames, currentStep: "post-test" }, { pre: true, post: false });
     expect(target).toEqual({ path: "/self-assessment/post", step: null });
+  });
+
+  it("after G6 goes to G13 on ?code=research (it saves no stars) and to the post-test on elderly_research_v1", () => {
+    const target = researchResumeTarget(track, { stars: allGames, currentStep: "game" }, { pre: true, post: false });
+    expect(target.path).toBe(track === "research" ? "/lessons/flow-g13/game" : "/self-assessment/post");
   });
 
   it("sends a player who left on G13's leaderboard to the post-test", () => {
     const progress = { stars: allGames, currentStep: "leaderboard", currentLessonId: "flow-g13" };
-    expect(researchResumeTarget(progress, { pre: true, post: false }).path).toBe("/self-assessment/post");
-  });
-
-  it("sends a player who was in the middle of G13 when it left the track to the post-test", () => {
-    const progress = { stars: allGames, currentStep: "game", currentLessonId: "flow-g13" };
-    expect(researchResumeTarget(progress, { pre: true, post: false })).toEqual({ path: "/self-assessment/post", step: null });
+    expect(researchResumeTarget(track, progress, { pre: true, post: false }).path).toBe("/self-assessment/post");
   });
 
   it("starts over from the first card when everything is done and the player comes back", () => {
-    const target = researchResumeTarget({ stars: allGames, currentStep: "landing" }, { pre: true, post: true });
+    const target = researchResumeTarget(track, { stars: allGames, currentStep: "landing" }, { pre: true, post: true });
     expect(target.path).toBe("/lessons/section-media-ai/section");
   });
 
   it("goes to the course-complete page once the post-test is submitted", () => {
-    const target = researchResumeTarget({ stars: allGames, currentStep: "post-test" }, { pre: true, post: true });
+    const target = researchResumeTarget(track, { stars: allGames, currentStep: "post-test" }, { pre: true, post: true });
     expect(target.path).toBe("/lessons/complete");
   });
 
-  it("otherwise resumes the research track as before", () => {
-    expect(researchResumeTarget({ stars: {} }, { pre: true, post: false })).toEqual({
+  it("otherwise resumes the track", () => {
+    expect(researchResumeTarget(track, { stars: {} }, { pre: true, post: false })).toEqual({
       path: "/lessons/section-media-ai/section",
       step: { kind: "section", id: "section-media-ai" },
     });
-    expect(researchResumeTarget({ stars: { g16: 3 }, currentStep: "game" }, { pre: true, post: false }).path).toBe(
+    expect(researchResumeTarget(track, { stars: { g16: 3 }, currentStep: "game" }, { pre: true, post: false }).path).toBe(
       "/lessons/topic-3/game",
     );
   });

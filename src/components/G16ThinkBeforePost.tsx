@@ -19,7 +19,7 @@ import { pickItemsById, type GameRoundProps } from "@/lib/researchGames";
  * using the same answer-button pair as G6, then sees which parts of the post
  * leak personal info (real names, children's school, hospital room, trip dates…).
  * Some posts are genuinely safe so "never post" isn't always the answer.
- * Each session draws TOTAL_ROUNDS posts at random from the enabled pool (research mode: the fixed `itemIds`).
+ * Each session draws TOTAL_ROUNDS posts at random from the enabled pool (elderly_research_v1: the fixed `itemIds`).
  * Dev-hub only, not wired into GameShell/lesson flow.
  */
 
@@ -173,7 +173,7 @@ export default function G16ThinkBeforePost({ onFinish, logEvent, itemIds, skipIn
           >
             <div className="flex gp-h-58 shrink-0 items-center justify-center border-b-2 border-solid border-[#D9D9D9] gp-px-16 text-center">
               <span className="gp-type-button text-[#4B4B4B]">
-                {/* โหมดวิจัย (US-CF-55): เลขเกมอยู่ด้านบน เลขโพสต์อยู่ในหัวกรอบ */}
+                {/* elderly_research_v1 (US-CF-55): เลขเกมอยู่ด้านบน เลขโพสต์อยู่ในหัวกรอบ */}
                 {gameNumber ? itemCounter : isComment ? "แสดงความคิดเห็น" : "สร้างโพสต์"}
               </span>
             </div>

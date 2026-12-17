@@ -147,6 +147,7 @@ export async function readDbStatus(db) {
       UNION ALL SELECT 'action_logs', count(*)::int FROM public.action_logs
       UNION ALL SELECT 'lesson_progress', count(*)::int FROM public.lesson_progress
       UNION ALL SELECT 'self_assessment_submissions', count(*)::int FROM public.self_assessment_submissions
+      UNION ALL SELECT 'elderly_self_assessment_submissions', count(*)::int FROM public.elderly_self_assessment_submissions
       UNION ALL SELECT 'self_assessment_items', count(*)::int FROM public.self_assessment_items
       UNION ALL SELECT 'quiz_questions', count(*)::int FROM public.quiz_questions
       UNION ALL SELECT 'game_id', count(*)::int FROM public.game_id
@@ -224,6 +225,8 @@ export async function purgeTestSessions(db, { cohort, sessionId, confirm = false
       [targetIds],
     );
     await db.query(`DELETE FROM public.self_assessment_submissions WHERE session_id = ANY($1::uuid[])`, [targetIds]);
+    // its answers go with it (ON DELETE CASCADE)
+    await db.query(`DELETE FROM public.elderly_self_assessment_submissions WHERE session_id = ANY($1::uuid[])`, [targetIds]);
     await db.query(`DELETE FROM public.quiz_answers WHERE attempt_id IN (SELECT id FROM public.quiz_attempts WHERE session_id = ANY($1::uuid[]))`, [targetIds]);
     await db.query(`DELETE FROM public.quiz_attempts WHERE session_id = ANY($1::uuid[])`, [targetIds]);
     await db.query(`DELETE FROM public.lesson_progress WHERE session_id = ANY($1::uuid[])`, [targetIds]);

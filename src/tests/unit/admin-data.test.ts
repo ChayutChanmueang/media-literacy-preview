@@ -17,6 +17,7 @@ const NEW_SESSION = "33333333-3333-4333-8333-333333333333";
 const SUB = "44444444-4444-4444-8444-444444444444";
 const LOG = "55555555-5555-4555-8555-555555555555";
 const IMPORT = "99999999-9999-4999-8999-999999999999";
+const ELDERLY_SUB = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const ACTOR = "editor@example.test";
 
 const read = (file: string) => fs.readFileSync(path.resolve(__dirname, "../../..", file), "utf8");
@@ -40,7 +41,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.exec(`
     DELETE FROM admin_audit_log; DELETE FROM admin_import_chunks;
-    DELETE FROM self_assessment_submissions; DELETE FROM action_logs; DELETE FROM player_info; DELETE FROM sessions;
+    DELETE FROM self_assessment_submissions; DELETE FROM elderly_self_assessment_submissions; DELETE FROM action_logs; DELETE FROM player_info; DELETE FROM sessions;
   `);
   await db.query("INSERT INTO sessions (id, age_range, cohort_code) VALUES ($1, '60-69', 'a'), ($2, '70-79', NULL)", [S1, S2]);
 });
@@ -132,6 +133,10 @@ function bundle(logSession = NEW_SESSION) {
       { submission_uuid: SUB, session_id: NEW_SESSION, phase: "pre", item_set: "sa-v2", submitted_at: "2026-12-09T03:02:00Z", received_at: "2026-12-09T03:02:00Z", app_mode: "research", is_dev_skip: false, source: "client", client_meta: {} },
     ],
     self_assessment_answers: [{ submission_uuid: SUB, item_set: "sa-v2", item_id: "sa2-01", value: 4, shown_position: 1 }],
+    elderly_self_assessment_submissions: [
+      { submission_uuid: ELDERLY_SUB, session_id: S1, phase: "pre", item_set: "sa-v4", submitted_at: "2026-12-17T03:02:00Z", received_at: "2026-12-17T03:02:00Z", app_mode: "research", is_dev_skip: false, source: "client", client_meta: {} },
+    ],
+    elderly_self_assessment_answers: [{ submission_uuid: ELDERLY_SUB, item_set: "sa-v4", item_id: "sa4-01", value: 5, shown_position: 1 }],
   };
   const manifest: Manifest = { source: "test", tables: {}, seed: {} };
   for (const [table, rows] of Object.entries(data)) {
@@ -168,6 +173,14 @@ describe("bundle import", () => {
     expect((await run(b.manifest, true)).status).toBe("committed");
     expect(await count("sessions")).toBe(3);
     expect(await count("self_assessment_answers")).toBe(1);
+    expect(await count("elderly_self_assessment_answers")).toBe(1);
+    // both tracks show up on the browse page
+    const detail = async (id: string) =>
+      (await callRpc<{ submissions: { research_track: string; answered: number }[] }>("admin_get_session", { session_id: id })).submissions;
+    expect(await detail(NEW_SESSION)).toMatchObject([{ research_track: "research", answered: 1 }]);
+    expect(await detail(S1)).toMatchObject([{ research_track: "elderly_research_v1", answered: 1 }]);
+    const found = await callRpc<{ rows: { id: string; has_pre: boolean }[] }>("admin_search_sessions", { limit: 50, offset: 0 });
+    expect(found.rows.filter((r) => r.has_pre).map((r) => r.id).sort()).toEqual([S1, NEW_SESSION].sort());
     expect(await cohortOf(S1)).toBe("a"); // not overwritten by the bundle's 'field'
     expect(await count("admin_import_chunks")).toBe(0);
     expect(await count("admin_audit_log")).toBe(1);

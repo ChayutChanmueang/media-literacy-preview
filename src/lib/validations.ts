@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RESEARCH_TRACKS } from "@/lib/researchTrack";
 
 // Onboarding & Consent Form validation schema
 export const onboardingSchema = z.object({
@@ -79,6 +80,7 @@ export const dataExportRequestSchema = z
       .object({
         registered_only: z.boolean().default(false),
         self_assessment_pair_only: z.boolean().default(false),
+        research_track: z.enum(["all", ...RESEARCH_TRACKS]).default("all"),
       })
       .strict()
       .default({}),
@@ -108,6 +110,8 @@ export const selfAssessmentSubmissionSchema = z.object({
   started_at: z.string().datetime({ offset: true }).optional(),
   submitted_at: z.string().datetime({ offset: true }),
   app_mode: z.enum(["normal", "research"]),
+  // Which tables the answers go to. Absent in normal mode and in submissions queued by 0.32.5 or older (saved as before).
+  research_track: z.enum(RESEARCH_TRACKS).optional(),
   app_version: z.string().max(32).optional(),
   is_dev_skip: z.boolean(),
   client_meta: z.record(z.string(), z.unknown()).optional(),

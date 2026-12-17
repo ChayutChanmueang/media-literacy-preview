@@ -126,7 +126,7 @@ export async function readMonitorSnapshot(
       `SELECT
          count(*) FILTER (WHERE a.phase = 'pre')::int AS pre_count,
          count(*) FILTER (WHERE a.phase = 'post')::int AS post_count
-       FROM public.self_assessment_submissions a
+       FROM public.self_assessment_all_submissions a
        LEFT JOIN public.sessions s ON s.id = a.session_id
        WHERE a.submitted_at >= $1::timestamptz
          AND ($2::text IS NULL OR s.app_mode = $2)

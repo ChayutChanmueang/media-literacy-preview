@@ -303,11 +303,12 @@ export default function LessonSelectorPage() {
 
     const currentProgress = progressService.getProgress();
 
-    // โหมดวิจัย: ไม่มีหน้าเลือกโหมด/โหมดอิสระ/เกมสนุก — เข้าสายโหมดวิจัย (RESEARCH_FLOW_STEPS: การ์ดหัวข้อ + เกม ไม่มีคลิป)
-    // อัตโนมัติเสมอ resume จากสเตปที่ค้าง; มีดาวครบทุกเกมแล้ว → แบบประเมินหลังเรียน
+    // โหมดวิจัย: ไม่มีหน้าเลือกโหมด/โหมดอิสระ/เกมสนุก — เข้าสายของลิงก์ที่เปิด (RESEARCH_FLOW_STEPS / ELDERLY_FLOW_STEPS: การ์ดหัวข้อ + เกม ไม่มีคลิป)
+    // อัตโนมัติเสมอ resume จากสเตปที่ค้าง
     // ออกกลางแบบประเมินก่อน/หลังเรียนแล้วกลับเข้ามา → พากลับไปทำแบบประเมินให้เสร็จก่อน (researchResumeTarget)
-    if (progressService.getAppMode() === "research") {
-      const { path, step } = researchResumeTarget(currentProgress, {
+    const researchTrack = progressService.getResearchTrack();
+    if (researchTrack) {
+      const { path, step } = researchResumeTarget(researchTrack, currentProgress, {
         pre: selfAssessmentService.hasCompleted("pre"),
         post: selfAssessmentService.hasCompleted("post"),
       });
@@ -316,13 +317,13 @@ export default function LessonSelectorPage() {
         router.replace(path);
         return;
       }
-      loggingService.logEvent("select_lesson", { lesson_id: step.id, mode: "flow", flow_track: "research" });
+      loggingService.logEvent("select_lesson", { lesson_id: step.id, mode: "flow", flow_track: researchTrack });
       progressService.saveProgress({
         ...currentProgress,
         currentStep: step.kind,
         currentLessonId: step.id,
         learningMode: "flow",
-        flowTrack: "research",
+        flowTrack: researchTrack,
       });
       router.push(flowStepPath(step));
       return;

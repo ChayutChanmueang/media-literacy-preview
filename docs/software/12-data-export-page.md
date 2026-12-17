@@ -291,7 +291,7 @@ Request (zod, `.strict()`):
 ```json
 {
   "scope": { "type": "all" },
-  "row_filter": { "registered_only": false, "self_assessment_pair_only": false },
+  "row_filter": { "registered_only": false, "self_assessment_pair_only": false, "research_track": "all" },
   "groups": ["age", "location", "self_assessment"],
   "group_options": { "self_assessment_items": true },
   "files": []
@@ -303,6 +303,7 @@ Request (zod, `.strict()`):
 - \* โหมดวิจัยเท่านั้น · \*\* โหมดปกติเท่านั้น — ขอชุดที่ไม่มีในโหมดนี้ → 422
 - `groups` และ `files` รวมกันต้องมีอย่างน้อย 1
 - `row_filter.self_assessment_pair_only` ใช้ได้เมื่อเลือก `self_assessment` เท่านั้น
+- `row_filter.research_track`: `all` (ค่าเริ่มต้น) | `research` | `elderly_research_v1` — โหมดวิจัยเท่านั้น
 
 Response:
 | กรณี | Status | Body |
@@ -334,9 +335,9 @@ Headers: `Cache-Control: no-store`, `X-Robots-Tag: noindex`; สำเร็จ�
 ได้เมื่อติ๊กกลุ่มรายคนอย่างน้อย 1 กลุ่ม — ตัวอย่างตามที่ต้องการ (เว็บโหมดวิจัย, ติ๊ก อายุ + ที่อยู่ + แบบประเมิน, ไม่เอาคำตอบรายข้อ):
 
 ```
-session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted_at,sa_pre_duration_sec,sa_pre_total,sa_pre_straight_line,sa_post_submitted_at,sa_post_duration_sec,sa_post_total,sa_post_straight_line,sa_diff,sa_has_pair
-3f0c1a2b-…,60-69,เชียงใหม่,เมืองเชียงใหม่,สุเทพ,sa-v1,2026-11-02T09:14:03+07:00,95,41,false,2026-11-02T10:02:47+07:00,80,52,false,11,true
-9a77e0c4-…,70-79,แพร่,เมืองแพร่,ในเวียง,sa-v1,2026-11-02T09:20:11+07:00,120,38,false,,,,,,false
+session_id,age_range,province,district,sub_district,sa_research_track,sa_item_set,sa_pre_submitted_at,sa_pre_duration_sec,sa_pre_total,sa_pre_straight_line,sa_post_submitted_at,sa_post_duration_sec,sa_post_total,sa_post_straight_line,sa_diff,sa_has_pair
+3f0c1a2b-…,60-69,เชียงใหม่,เมืองเชียงใหม่,สุเทพ,research,sa-v1,2026-11-02T09:14:03+07:00,95,41,false,2026-11-02T10:02:47+07:00,80,52,false,11,true
+9a77e0c4-…,70-79,แพร่,เมืองแพร่,ในเวียง,research,sa-v1,2026-11-02T09:20:11+07:00,120,38,false,,,,,,false
 ```
 
 ### 8.1 แถวมีใครบ้าง
@@ -344,6 +345,7 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 - `scope = session` → เฉพาะ session นั้น
 - `registered_only` → เฉพาะ session ที่มี event `consent_submitted`
 - `self_assessment_pair_only` (โหมดวิจัย) → เฉพาะ session ที่มี submission ทั้ง `pre` และ `post` ครบทุกข้อ (ตาม view `self_assessment_pairs`) — **ปิดในหน้าเว็บตั้งแต่ 2026-11-16** ดู[ข้อ 14](#14-สิ่งที่ไม่ทำในรอบนี้)
+- `research_track` (โหมดวิจัย, US-CF-63) → เฉพาะ session ของสายนั้น ตาม view `research_session_tracks` และเฉพาะคำตอบของสายนั้น ชื่อไฟล์จะต่อท้ายด้วยชื่อสาย
 - **ตัวกรองแถวใช้กับไฟล์แยกด้วย** — ไฟล์ทุกไฟล์ในการดึงครั้งเดียวกันมีชุดคนเดียวกัน
 - เรียงตามเวลาที่พบครั้งแรก
 - คนที่ไม่มีข้อมูลในกลุ่มที่เลือก → คอลัมน์กลุ่มนั้นเป็นค่าว่าง (ยังมีแถว)
@@ -366,12 +368,13 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 **กลุ่ม `self_assessment` — แบบประเมินตนเองก่อน/หลังเรียน** (โหมดวิจัยเท่านั้น; logic เดียวกับ `scripts/export/export-self-assessment.cjs`: ไม่รวม dev-skip, ใช้ submission แรกต่อ session ต่อ phase — port `longQuery`/`toWide` เป็น TypeScript และ test เทียบผลกับสคริปต์)
 | คอลัมน์ | ความหมาย |
 |---|---|
-| `sa_item_set` | ชุดคำถาม (ปัจจุบัน `sa-v3` / `sa-v3-post` 3 ตัวเลือก; ข้อมูลเก่าเป็น `sa-v2` / `sa-v2-post` หรือ `sa-v1` / `sa-v1-post`) |
+| `sa_research_track` | สายของคำตอบ: `research` (รวมข้อมูลเดิม) หรือ `elderly_research_v1` |
+| `sa_item_set` | ชุดคำถาม (`elderly_research_v1` = `sa-v4` / `sa-v4-post` 3 ตัวเลือก; `research` = `sa-v2` / `sa-v2-post` 5 ระดับ; ข้อมูลเก่าเป็น `sa-v3` / `sa-v3-post` (3 ตัวเลือก) หรือ `sa-v1` / `sa-v1-post`) |
 | `sa_pre_submitted_at`, `sa_pre_duration_sec`, `sa_pre_total`, `sa_pre_straight_line` | ก่อนเรียน: เวลาส่ง, เวลาที่ใช้, คะแนนรวม, ตอบค่าเดียวกันทุกข้อหรือไม่ |
 | `sa_post_submitted_at`, `sa_post_duration_sec`, `sa_post_total`, `sa_post_straight_line` | หลังเรียน |
 | `sa_diff` | `sa_post_total − sa_pre_total` (ว่างถ้าไม่ครบคู่) |
 | `sa_has_pair` | มีทั้งก่อนและหลังครบทุกข้อ |
-| `sa_pre_01` … `sa_pre_12`, `sa_post_01` … `sa_post_12` | คำตอบรายข้อ 1–5 (ชุด `sa-v3*` มีเฉพาะ 5 / 3 / 1; จำนวนข้อตามชุด) (เมื่อ `self_assessment_items = true`) — ข้อความคำถามอยู่ในพจนานุกรมคอลัมน์ |
+| `sa_pre_01` … `sa_pre_12`, `sa_post_01` … `sa_post_12` | คำตอบรายข้อ 1–5 (ชุด `sa-v3*` และ `sa-v4*` มีเฉพาะ 5 / 3 / 1; จำนวนข้อตามชุด) (เมื่อ `self_assessment_items = true`) — ข้อความคำถามอยู่ในพจนานุกรมคอลัมน์ |
 
 ถ้าข้อมูลมีมากกว่า 1 `item_set` → คอลัมน์รายข้อใช้ชื่อ `sa_<item_set>_pre_<nn>` แยกชุด (ไม่ error แบบสคริปต์เดิม)
 
@@ -393,7 +396,7 @@ session_id,age_range,province,district,sub_district,sa_item_set,sa_pre_submitted
 | `funnel_landing_at` | `landing_page_view` | ✓ | ✓ |
 | `funnel_consent_view_at` | `consent_page_view` | ✓ | ✓ |
 | `funnel_consent_submitted_at` | `consent_submitted` | ✓ | ✓ |
-| `funnel_sa_pre_at` | submission `pre` ใน `self_assessment_submissions` | | ✓ |
+| `funnel_sa_pre_at` | submission `pre` ใน `self_assessment_all_submissions` | | ✓ |
 | `funnel_lessons_dashboard_at` | `lessons_dashboard_view` | ✓ | |
 | `funnel_started_content_at` | `game_start`, `play_video` หรือ `enter_video` แรก | ✓ | ✓ |
 | `funnel_all_lessons_done_at` | จบ (คลิป + เกม) ครบทุกบทใน `FLOW_SEQUENCE` (`src/lib/flow.ts` — import มาใช้ ไม่ hard-code) | ✓ | ✓ |

@@ -158,6 +158,8 @@ selfAssessmentService
 
 ### ตารางผลแบบประเมิน
 
+> คำตอบของ `/?code=elderly_research_v1` อยู่ในตาราง `elderly_self_assessment_*` โครงสร้างเดียวกัน (US-CF-63) ดู [03-data-schema](../software/03-data-schema.md)
+
 `self_assessment_submissions` เก็บหนึ่งแถวต่อการกดส่งแบบประเมิน
 
 - `submission_uuid`

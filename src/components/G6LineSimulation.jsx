@@ -214,7 +214,7 @@ const shuffle = (arr) => {
 const pickRoundScenarios = () => shuffle(SCENARIOS).slice(0, SCENARIOS_PER_ROUND);
 
 /**
- * itemIds / skipIntro / gameNumber: โหมดวิจัยเท่านั้น (src/lib/researchGames.ts)
+ * itemIds / skipIntro / gameNumber: สาย elderly_research_v1 เท่านั้น (src/lib/researchGames.ts)
  * @param {{ onFinish: (stars: number) => void, logEvent: (event: string, payload?: Record<string, unknown>) => void } & import('@/lib/researchGames').GameRoundProps} props
  */
 export default function G6LineSimulation({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }) {
@@ -494,7 +494,7 @@ export default function G6LineSimulation({ onFinish, logEvent, itemIds, skipIntr
         )}
       </div>
 
-      {/* โหมดวิจัย (US-CF-55): เลขแชทล่างสุดของพื้นที่แชท มีแถวของตัวเอง ไม่ทับข้อความ (แบบเดียวกับ G1); สีดำเพราะ #4B4B4B บนพื้นฟ้าได้ contrast ไม่ถึง 4.5:1 */}
+      {/* elderly_research_v1 (US-CF-55): เลขแชทล่างสุดของพื้นที่แชท มีแถวของตัวเอง ไม่ทับข้อความ (แบบเดียวกับ G1); สีดำเพราะ #4B4B4B บนพื้นฟ้าได้ contrast ไม่ถึง 4.5:1 */}
       {gameNumber && (
         <p className="shrink-0 pb-[8px] pt-[4px] text-center gp-type-button text-black">
           แชทที่ {currentIdx + 1}/{scenarios.length}

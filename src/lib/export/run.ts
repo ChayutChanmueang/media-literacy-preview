@@ -13,6 +13,7 @@ import {
   type GroupId,
 } from "./registry.ts";
 import type { AppMode } from "./mode.ts";
+import type { ResearchTrack } from "../researchTrack.ts";
 import {
   readCompletionFunnel,
   readEventBreakdown,
@@ -35,7 +36,7 @@ import {
 /** What runExport reads. Matches the zod request after defaults are applied. */
 export interface ExportRequest {
   scope: { type: "all" } | { type: "session"; session_id: string };
-  row_filter: { registered_only: boolean; self_assessment_pair_only: boolean };
+  row_filter: { registered_only: boolean; self_assessment_pair_only: boolean; research_track: "all" | ResearchTrack };
   groups: readonly GroupId[];
   group_options: { self_assessment_items: boolean };
   files: readonly FileId[];
@@ -118,15 +119,19 @@ export async function runExport(
     throw new ExportError("dataset_unavailable", "self_assessment");
   }
 
+  const track = request.row_filter.research_track === "all" ? null : request.row_filter.research_track;
+  if (track && !facts.hasSelfAssessment) throw new ExportError("dataset_unavailable", "self_assessment");
+
   const sessionId = request.scope.type === "session" ? request.scope.session_id : null;
   const ids = await selectSessions(db, {
     sessionId,
     registeredOnly: request.row_filter.registered_only,
     pairOnly: request.row_filter.self_assessment_pair_only,
+    track,
   });
   if (sessionId && ids.length === 0) {
     // Distinguish "no such session" from "the session exists but the row filter left it out"
-    const exists = await selectSessions(db, { sessionId, registeredOnly: false, pairOnly: false });
+    const exists = await selectSessions(db, { sessionId, registeredOnly: false, pairOnly: false, track: null });
     if (exists.length === 0) throw new ExportError("session_not_found");
   }
 
@@ -148,7 +153,7 @@ export async function runExport(
     for (const group of GROUP_IDS) {
       if (!groups.has(group)) continue;
       if (group === "self_assessment") {
-        results.push(await readSelfAssessment(db, ids, items, { includeItems: request.group_options.self_assessment_items }));
+        results.push(await readSelfAssessment(db, ids, items, { includeItems: request.group_options.self_assessment_items, track }));
       } else if (group === "usage_summary") {
         results.push(await readUsageSummary(db, ids));
       } else if (group === "event_breakdown") {
@@ -184,7 +189,7 @@ export async function runExport(
       files.push({ name: "usage_monthly", csv: toCsv(monthly.columns, monthly.rows), rowCount: monthly.rows.length });
     } else if (file === "leaderboard") {
       const includeUnlinked =
-        request.scope.type === "all" && !request.row_filter.registered_only && !request.row_filter.self_assessment_pair_only;
+        request.scope.type === "all" && !request.row_filter.registered_only && !request.row_filter.self_assessment_pair_only && !track;
       const result = await readLeaderboard(db, ids, { includeUnlinked });
       files.push({ name: "leaderboard", csv: toCsv(result.columns, result.rows), rowCount: result.rows.length });
       if (result.unlinkedLeftOut > 0) {

@@ -123,7 +123,7 @@ const pickRoundQuestions = () => {
 };
 
 /**
- * itemIds / skipIntro / gameNumber: โหมดวิจัยเท่านั้น (src/lib/researchGames.ts)
+ * itemIds / skipIntro / gameNumber: สาย elderly_research_v1 เท่านั้น (src/lib/researchGames.ts)
  * @param {{ onFinish: (stars: number) => void, logEvent: (event: string, payload?: Record<string, unknown>) => void } & import('@/lib/researchGames').GameRoundProps} props
  */
 export default function G1FactCheck({ onFinish, logEvent, itemIds, skipIntro = false, gameNumber }) {
@@ -203,7 +203,7 @@ export default function G1FactCheck({ onFinish, logEvent, itemIds, skipIntro = f
       {skipIntro && <OpeningTapGuard />}
       {!isAnswered ? (
         <>
-          {/* โหมดวิจัย (US-CF-55): เลขเกมด้านบน เลขข้อความล่างสุดในกรอบขาว (แบบเดียวกับ G3) */}
+          {/* elderly_research_v1 (US-CF-55): เลขเกมด้านบน เลขข้อความล่างสุดในกรอบขาว (แบบเดียวกับ G3) */}
           {gameNumber && <p className="shrink-0 pt-[16px] text-center text-button text-[#4B4B4B]">เกมที่ {gameNumber}</p>}
           <div className={`flex-1 min-h-0 flex flex-col ${gameNumber ? 'pt-[12px]' : 'pt-[24px]'}`}>
             <NewsMessageView

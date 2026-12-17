@@ -2,7 +2,7 @@
 """วิเคราะห์ pre/post แบบจับคู่จาก self_assessment รายคน (Wilcoxon, Cohen's dz, bootstrap CI, รายข้อ+Holm,
 ตามกลุ่ม, ผู้ออกกลางคัน, straight-line)
 
-ใช้: python paired_self_assessment.py <โฟลเดอร์ข้อมูล> [--cohort-exclude CODE] [--from ISO] [--item-set sa-v3]
+ใช้: python paired_self_assessment.py <โฟลเดอร์ข้อมูล> [--cohort-exclude CODE] [--from ISO] [--item-set sa-v4] [--track elderly_research_v1]
 โฟลเดอร์ข้อมูลต้องมี wide.csv, items.csv (จาก scripts/export/export-self-assessment.cjs) และ sessions.json
 (จาก scripts/export/export_sessions_cohort.cjs) ข้อมูลรายคนต้องเก็บนอก repo เขียน items_paired.csv ลงโฟลเดอร์นั้น
 """
@@ -11,9 +11,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument("datadir")
 ap.add_argument("--cohort-exclude", default="zz-test-20261209")
 ap.add_argument("--from", dest="start", default="2026-12-09T04:00:00Z", help="ตัด submission ก่อนเวลานี้ (เริ่มกิจกรรม)")
-ap.add_argument("--item-set", choices=["sa-v2", "sa-v3"], default="sa-v2",
-                help="ชุดก่อนเรียนที่จะวิเคราะห์ (ชุดหลังเรียนคือชื่อเดียวกัน + -post): sa-v2 = 5 ระดับ, sa-v3 = 3 ตัวเลือก (5/3/1) วิเคราะห์ทีละชุด ไม่รวมสเกล")
+ap.add_argument("--item-set", choices=["sa-v2", "sa-v3", "sa-v4"], default="sa-v2",
+                help="ชุดก่อนเรียนที่จะวิเคราะห์ (ชุดหลังเรียนคือชื่อเดียวกัน + -post): sa-v2 = 5 ระดับ, sa-v3 และ sa-v4 = 3 ตัวเลือก (5/3/1) วิเคราะห์ทีละชุด ไม่รวมสเกล")
+ap.add_argument("--track", choices=["research", "elderly_research_v1"],
+                help="สายวิจัย (คอลัมน์ research_track ใน wide.csv); ไม่ใส่ = sa-v4 ใช้ elderly_research_v1 ชุดอื่นใช้ research")
 args = ap.parse_args()
+track = args.track or ("elderly_research_v1" if args.item_set == "sa-v4" else "research")
+SHARED, TOTAL = (9, 13) if args.item_set == "sa-v4" else (13, 17)  # จำนวนข้อก่อนเรียน, หลังเรียน
 PREFIX = args.item_set.replace("sa-v", "sa") + "-"  # sa-v3 → sa3-
 os.chdir(args.datadir)
 import pandas as pd, numpy as np, json, sys
@@ -24,6 +28,9 @@ w=pd.read_csv('wide.csv'); s=pd.DataFrame(json.load(open('sessions.json',encodin
 items=pd.read_csv('items.csv')
 m=w.merge(s[['id','cohort_code']],left_on='session_id',right_on='id',how='left')
 m=m[m.cohort_code.fillna('')!=args.cohort_exclude].copy()
+if 'research_track' in m:  # wide.csv ที่ export ก่อน US-CF-63 ไม่มีคอลัมน์นี้ (มีแต่สาย research)
+    other=m.research_track.fillna('')!=track; print('track',track,'| excluded (other track):',other.sum()); m=m[~other].copy()
+elif track!='research': sys.exit('wide.csv ไม่มีคอลัมน์ research_track: export ใหม่ด้วย scripts/export/export-self-assessment.cjs')
 m['t_pre']=pd.to_datetime(m.pre_submitted_at)
 early=m[m.t_pre<pd.Timestamp(args.start)]
 print('excluded before --from:',len(early),early[['pre_submitted_at','post_submitted_at','cohort_code']].to_dict('records'))
@@ -33,7 +40,7 @@ ok=m.pre_item_set.isna()|(m.pre_item_set==args.item_set)
 ok&=m.post_item_set.isna()|m.post_item_set.isin([args.item_set,args.item_set+'-post'])
 print('item set',args.item_set,'| excluded (other set):',(~ok).sum())
 m=m[ok].copy()
-C=[f'{PREFIX}{i:02d}' for i in range(1,14)]
+C=[f'{PREFIX}{i:02d}' for i in range(1,SHARED+1)]
 pre=m[['pre_'+c for c in C]].astype(float); post=m[['post_'+c for c in C]].astype(float)
 m['pre_mean']=pre.mean(axis=1); m['post_mean']=post.mean(axis=1)
 P=m[m.has_pair==True].copy(); n=len(P)
@@ -85,6 +92,6 @@ print('duration sec pre median %.0f post median %.0f; post <30s: %d, pre <30s: %
 nsl=~(sl(P,'pre_')|sl(P,'post_')); dd=(P.post_mean-P.pre_mean)[nsl]
 print('excluding any straight-liner: n=%d delta %.3f dz %.2f wilcoxon p=%.1e up/same/down %d/%d/%d'%(nsl.sum(),dd.mean(),dd.mean()/dd.std(ddof=1),stats.wilcoxon(dd[dd!=0]).pvalue,(dd>0).sum(),(dd==0).sum(),(dd<0).sum()))
 # lesson items
-for c in [f'{PREFIX}{i}' for i in range(14,18)]: 
-    v=m['post_'+c].dropna().astype(float); print(c,len(v),round(v.mean(),3),round(v.std(),3),('ใช่' if args.item_set=='sa-v3' else '4-5')+': %.0f%%'%(100*(v>=4).mean()))
+for c in [f'{PREFIX}{i}' for i in range(SHARED+1,TOTAL+1)]: 
+    v=m['post_'+c].dropna().astype(float); print(c,len(v),round(v.mean(),3),round(v.std(),3),('ใช่' if args.item_set!='sa-v2' else '4-5')+': %.0f%%'%(100*(v>=4).mean()))
 json.dump(dict(n=int(n)),open('done.json','w'))

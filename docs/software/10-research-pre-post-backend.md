@@ -174,7 +174,7 @@ selfAssessmentService.loadDraft(phase): { answers, startedAt } | null
 
 | | ก่อนเรียน | หลังเรียน |
 |---|---|---|
-| ชุด (`SELF_ASSESSMENT_ITEM_SET_BY_PHASE`) | `sa-v1` — 12 ข้อ | `sa-v1-post` — 12 ข้อเดิม (รหัส/ข้อความ/ลำดับเดียวกัน) + `sa-13`…`sa-15` = 15 ข้อ |
+| ชุด (ปัจจุบันเลือกด้วย `selfAssessmentItemSetFor()`) | `sa-v1` — 12 ข้อ | `sa-v1-post` — 12 ข้อเดิม (รหัส/ข้อความ/ลำดับเดียวกัน) + `sa-13`…`sa-15` = 15 ข้อ |
 | บนจอ | สลับลำดับ 12 ข้อ | สลับลำดับทั้ง 15 ข้อ (ข้อใหม่ปนกับข้อเดิม) |
 | คะแนนรวม | 12–60 | 15–75 (นับข้อใหม่ด้วย ตามที่ทีมวิจัยเลือก) |
 
@@ -222,10 +222,25 @@ selfAssessmentService.loadDraft(phase): { answers, startedAt } | null
 | `value` | 5 | 3 | 1 |
 
 - **รหัสข้อใหม่** เพราะการจับคู่ดูจากรหัสและข้อความ ถ้าใช้ `sa2-` เดิม ก่อนเรียนแบบ 5 ระดับจะถูกจับคู่กับหลังเรียนแบบ 3 ตัวเลือก ห้ามเทียบคะแนนข้ามสองสเกล
-- `findItemSetProblem()` ปฏิเสธ (400) ค่าที่ไม่ใช่ 1, 3, 5 สำหรับ `sa-v3*`; ชุดเก่ายังรับ 1–5 สำหรับคิวออฟไลน์ (`sa-v2` แช่แข็งที่ `src/data/self-assessment-items-v2.json`)
+- `findItemSetProblem()` ปฏิเสธ (400) ค่าที่ไม่ใช่ 1, 3, 5 สำหรับ `sa-v3*`; ชุดเก่ายังรับ 1–5 สำหรับคิวออฟไลน์ (`sa-v2` อยู่ที่ `src/data/self-assessment-items-v2.json`)
 - ร่างคำตอบของ `sa-v2` ที่ยังไม่ส่งจะไม่ถูกใช้ต่อ ผู้ใช้เริ่มตอบใหม่
 - ผู้ที่ทำก่อนเรียนด้วย `sa-v2` แล้วทำหลังเรียนหลัง deploy จะไม่ถูกจับคู่
 - **ลำดับ deploy:** รัน `DATABASE_URL=... node scripts/db/migrate-self-assessment.cjs` **ก่อน** deploy โค้ด ถ้า deploy ก่อน การส่งจะได้ 500 และค้างในคิวของเครื่องจนกว่าจะรัน (ไม่หาย)
+
+### 6.4 ชุด `sa-v4` / `sa-v4-post` — ถ้อยคำใหม่ (2026-12-17, US-CF-62)
+
+- ใช้เฉพาะ `/?code=elderly_research_v1`; `/?code=research` ใช้ `sa-v2` / `sa-v2-post` 5 ระดับ (US-CF-61) ชุดของแต่ละสายอยู่ใน `TRACK_QUESTIONS` (`src/lib/selfAssessmentPhase.ts`)
+- ก่อนเรียน 9 ข้อ (`sa4-01`…`sa4-09`) หลังเรียน 13 ข้อ (เพิ่ม `sa4-10`…`sa4-13` ประเมินกิจกรรมและแอป) คำตอบ 5 / 3 / 1 เหมือน `sa-v3`
+- `sa-v3` แช่แข็งที่ `src/data/self-assessment-items-v3.json` server ยังรับสำหรับคิวออฟไลน์ และไม่ถูกจับคู่กับ `sa-v4`
+- `sa_diff` และ `self_assessment_pairs.diff` เทียบคะแนนรวมซึ่งหลังเรียนมีมากกว่า 4 ข้อ ให้เทียบเฉพาะ 9 ข้อร่วมด้วย `paired_self_assessment.py --item-set sa-v4`
+- ต้องรัน SQL **ก่อน** deploy ดู §6.5
+
+### 6.5 ตารางแยกของ `elderly_research_v1` (2026-12-17, US-CF-63)
+
+- client ใส่ `research_track` ตอนกดส่ง (ไม่ใช่ตอนส่งถึง server) `save_self_assessment_submission` บันทึก `elderly_research_v1` ลง `elderly_self_assessment_*` นอกนั้นรวมคำขอที่ไม่มี `research_track` (โหมดปกติ หรือคิวจาก 0.32.5) ลงตารางเดิม
+- `get_self_assessment_status` ดูทั้งสองคู่ตาราง; การอ่านข้ามสายใช้ view `self_assessment_all_*`
+- **ลำดับ deploy:** วาง [`docs/sql/elderly-research-v1.sql`](../sql/elderly-research-v1.sql) ใน Supabase SQL editor หรือรัน `DATABASE_URL=... node scripts/db/migrate-self-assessment.cjs --elderly` แล้วจึง deploy แอปและ edge function `ml_functions`
+- ไฟล์ SQL สร้างจากส่วนที่มีเครื่องหมาย `[elderly_research_v1]` ใน `docs/supabase-schema.sql` แก้ที่ schema แล้วสร้างใหม่ด้วย `--elderly --print` (มี unit test ตรวจว่าตรงกัน)
 
 ---
 

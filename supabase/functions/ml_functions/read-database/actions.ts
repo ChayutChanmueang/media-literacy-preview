@@ -2,6 +2,7 @@ import { dbMatchesMode, ExportError, runExport } from "../../../../src/lib/expor
 import { readDbFacts } from "../../../../src/lib/export/queries.ts";
 import type { AppMode } from "../../../../src/lib/export/mode.ts";
 import type { ExportRequest } from "../../../../src/lib/export/run.ts";
+import { parseTrackFilter } from "../../../../src/lib/researchTrack.ts";
 import { withReadOnlyDb } from "./db.ts";
 
 /**
@@ -65,7 +66,10 @@ function parseExportBody(body: unknown): ExportRequest | null {
 
   const filter = body.row_filter === undefined ? {} : body.row_filter;
   if (!isRecord(filter)) return null;
-  if (Object.keys(filter).some((key) => key !== "registered_only" && key !== "self_assessment_pair_only")) return null;
+  if (Object.keys(filter).some((key) => !["registered_only", "self_assessment_pair_only", "research_track"].includes(key))) return null;
+  if (filter.research_track !== undefined && typeof filter.research_track !== "string") return null;
+  const track = parseTrackFilter(filter.research_track);
+  if (track === undefined) return null;
   if (filter.registered_only !== undefined && typeof filter.registered_only !== "boolean") return null;
   if (filter.self_assessment_pair_only !== undefined && typeof filter.self_assessment_pair_only !== "boolean") return null;
 
@@ -82,6 +86,7 @@ function parseExportBody(body: unknown): ExportRequest | null {
     row_filter: {
       registered_only: filter.registered_only === true,
       self_assessment_pair_only: filter.self_assessment_pair_only === true,
+      research_track: track ?? "all",
     },
     groups,
     group_options: { self_assessment_items: options.self_assessment_items !== false },

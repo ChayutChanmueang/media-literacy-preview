@@ -4,7 +4,7 @@ import { expect, test, type BrowserContext } from "@playwright/test";
  * โหมดวิจัย: หน้าที่ไม่มี top bar (หน้าแรก / หน้าเล่นเกม) มีปุ่ม ☰ ลอยมุมซ้ายบนที่เปิด drawer เมนูเดียวกับ header
  * โหมดปกติไม่มีปุ่มนี้ และหน้าที่มี top bar อยู่แล้วก็ไม่มี
  */
-async function setup(context: BrowserContext, baseURL: string, appMode: "normal" | "research") {
+async function setup(context: BrowserContext, baseURL: string, appMode: "normal" | "research", elderly = false) {
   await context.addCookies([
     {
       name: "naplab_ml_session",
@@ -15,10 +15,13 @@ async function setup(context: BrowserContext, baseURL: string, appMode: "normal"
         location: { province: "", district: "", subdistrict: "", source: "manual" },
         deviceMetadata: {},
         createdAt: "2026-01-01T00:00:00.000Z",
+        ...(elderly ? { researchTrack: "elderly_research_v1" } : {}),
       })),
       url: baseURL,
     },
     { name: "naplab_ml_dev_app_mode", value: appMode, url: baseURL },
+    { name: "naplab_ml_app_mode", value: appMode, url: baseURL },
+    ...(elderly ? [{ name: "naplab_ml_cohort_code", value: "elderly_research_v1", url: baseURL }] : []),
   ]);
 }
 
@@ -115,8 +118,8 @@ test("normal mode: no floating ☰", async ({ page, context, baseURL }) => {
   await expect(page.getByTestId("staff-skip-step")).toHaveCount(0);
 });
 
-test("research mode: the menu makes text smaller, larger and normal again, and remembers it", async ({ page, context, baseURL }) => {
-  await setup(context, baseURL!, "research");
+test("elderly_research_v1: the menu makes text smaller, larger and normal again, and remembers it", async ({ page, context, baseURL }) => {
+  await setup(context, baseURL!, "research", true);
   await page.route("**/api/action-logs", (route) => route.fulfill({ status: 200, json: {} }));
   const drawer = page.getByRole("dialog", { name: "เมนู" });
   const home = drawer.getByRole("button", { name: "ไปหน้าแรก" });
@@ -127,14 +130,14 @@ test("research mode: the menu makes text smaller, larger and normal again, and r
   const smaller = drawer.getByRole("button", { name: "เล็กลง" });
   const larger = drawer.getByRole("button", { name: "ใหญ่ขึ้น" });
   const normal = drawer.getByRole("button", { name: "ขนาดปกติ" });
-  expect(await px()).toBe(20);
+  expect(await px()).toBe(18); // 90% of 20px (US-CF-64)
   await expect(normal).toBeDisabled();
 
-  await smaller.click();
-  expect(await px()).toBe(18);
+  for (let i = 0; i < 4; i++) await smaller.click();
+  expect(await px()).toBe(10); // 50%
   await expect(smaller).toBeDisabled();
 
-  for (let i = 0; i < 4; i++) await larger.click();
+  for (let i = 0; i < 8; i++) await larger.click();
   expect(await px()).toBe(26);
   await expect(larger).toBeDisabled();
 
@@ -142,15 +145,21 @@ test("research mode: the menu makes text smaller, larger and normal again, and r
   await page.getByTestId("floating-menu-button").click();
   expect(await px()).toBe(26);
 
-  await normal.click();
+  // 100% is a pick like any other now, so it is remembered too
+  for (let i = 0; i < 3; i++) await smaller.click();
+  await page.reload();
+  await page.getByTestId("floating-menu-button").click();
   expect(await px()).toBe(20);
+
+  await normal.click();
+  expect(await px()).toBe(18);
 });
 
-test("normal mode: no text size buttons, and a saved size changes nothing", async ({ page, context, baseURL }) => {
-  await setup(context, baseURL!, "normal");
+for (const mode of ["normal", "research"] as const) test(`${mode}: no text size buttons, and a saved size changes nothing`, async ({ page, context, baseURL }) => {
+  await setup(context, baseURL!, mode);
   await context.addCookies([{ name: "naplab_ml_text_size", value: "130", url: baseURL! }]);
   await page.route("**/api/action-logs", (route) => route.fulfill({ status: 200, json: {} }));
-  await page.goto("/lessons");
+  await page.goto(mode === "normal" ? "/lessons" : "/self-assessment/pre");
   await page.getByRole("button", { name: "เปิดเมนู" }).click();
   const drawer = page.getByRole("dialog", { name: "เมนู" });
   const home = drawer.getByRole("button", { name: "ไปหน้าแรก" });

@@ -275,6 +275,15 @@ describe("GET /api/analytics/export", () => {
       expect(csvRows[0]).toMatchObject({ session_id: S_RESEARCH_B, event_name: "landing_page_view", cohort_code: "camt-jan" });
     });
 
+    it("filters every dataset by research track and rejects an unknown one", async () => {
+      const total = async (query: string) => (await (await callGet(query)).json()).count;
+      for (const dataset of ["sessions", "action_logs", "self_assessment", "quiz"]) {
+        expect(await total(`?dataset=${dataset}&track=research`)).toBe(await total(`?dataset=${dataset}&app_mode=research`));
+        expect(await total(`?dataset=${dataset}&track=elderly_research_v1`)).toBe(0);
+      }
+      expect((await callGet("?dataset=sessions&track=other")).status).toBe(400);
+    });
+
     it("exports self_assessment joined rows with filters in JSON and CSV", async () => {
       const res = await callGet("?dataset=self_assessment&app_mode=research&cohort_code=camt-dec");
       expect(res.status).toBe(200);

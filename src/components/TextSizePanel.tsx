@@ -17,7 +17,7 @@ const ROW =
   "flex items-center gap-3 min-h-14 px-4 rounded-xl text-button text-[var(--text-primary)] hover:bg-[var(--bg-app)] cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
 const ICON = "shrink-0 text-[var(--text-secondary)]";
 
-/** "ขนาดตัวอักษร" section of the ☰ drawer (research mode): smaller, larger, and back to normal. */
+/** "ขนาดตัวอักษร" section of the ☰ drawer (elderly_research_v1): smaller, larger, and back to normal. */
 export default function TextSizePanel() {
   const size = useSyncExternalStore(subscribeTextSize, getTextSize, () => DEFAULT_TEXT_SIZE);
   const index = TEXT_SIZES.findIndex((s) => s === size);

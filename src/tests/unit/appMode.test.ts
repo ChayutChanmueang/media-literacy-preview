@@ -8,10 +8,11 @@ import {
   DEV_APP_MODE_COOKIE,
   getServerAppMode,
   getSessionModeFromCookies,
-  matchesResearchAccessCode,
+  matchResearchCode,
   STAFF_MODE_COOKIE,
   verifyStaffPin,
 } from "@/lib/appMode";
+import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 import { proxy } from "@/proxy";
 
 describe("appMode helpers", () => {
@@ -56,21 +57,19 @@ describe("appMode helpers", () => {
     });
   });
 
-  describe("matchesResearchAccessCode", () => {
-    it("defaults to matching 'research' case-insensitively and trimmed", () => {
+  describe("matchResearchCode", () => {
+    it("knows both links, case-insensitively and trimmed, and returns one spelling", () => {
       vi.stubEnv("RESEARCH_ACCESS_CODE", "");
-      expect(matchesResearchAccessCode("research")).toBe(true);
-      expect(matchesResearchAccessCode("  ReSeArCh  ")).toBe(true);
-      expect(matchesResearchAccessCode("other")).toBe(false);
-      expect(matchesResearchAccessCode("")).toBe(false);
-      expect(matchesResearchAccessCode(null)).toBe(false);
-      expect(matchesResearchAccessCode(undefined)).toBe(false);
+      expect(matchResearchCode("  ReSeArCh  ")).toBe("research");
+      expect(matchResearchCode(" Elderly_Research_V1 ")).toBe("elderly_research_v1");
+      for (const code of ["other", "elderly_research_v2", "", null, undefined]) expect(matchResearchCode(code)).toBeNull();
     });
 
-    it("matches custom RESEARCH_ACCESS_CODE trimmed and case-insensitively", () => {
+    it("follows a custom RESEARCH_ACCESS_CODE without changing the elderly link", () => {
       vi.stubEnv("RESEARCH_ACCESS_CODE", "  CAMT-2026 ");
-      expect(matchesResearchAccessCode("camt-2026")).toBe(true);
-      expect(matchesResearchAccessCode("research")).toBe(false);
+      expect(matchResearchCode("camt-2026")).toBe("CAMT-2026");
+      expect(matchResearchCode("research")).toBeNull();
+      expect(matchResearchCode("elderly_research_v1")).toBe("elderly_research_v1");
     });
   });
 
@@ -101,7 +100,30 @@ describe("appMode helpers", () => {
       expect(getSessionModeFromCookies(jar)).toEqual({
         appMode: "research",
         cohortCode: "camt-dec",
+        researchTrack: "research",
       });
+    });
+
+    const session = (extra: object) => encodeURIComponent(JSON.stringify({ sessionId: "s", consentGiven: true, ageGroup: "60-69", ...extra }));
+    const resolve = (cookies: Record<string, string>) =>
+      getSessionModeFromCookies({ get: (name) => (name in cookies ? { value: cookies[name] } : undefined) });
+
+    it.each(["normal", "research"])("keeps an elderly session on its track once the 24-hour cookies are gone (APP_MODE=%s)", (env) => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("APP_MODE", env);
+      const elderly = { appMode: "research", cohortCode: ELDERLY_RESEARCH, researchTrack: ELDERLY_RESEARCH };
+      expect(resolve({ naplab_ml_session: session({ researchTrack: ELDERLY_RESEARCH }) })).toEqual(elderly);
+      expect(resolve({ naplab_ml_session: decodeURIComponent(session({ researchTrack: ELDERLY_RESEARCH })) })).toEqual(elderly);
+      // any other session falls back to the deployment's mode, as before
+      expect(resolve({ naplab_ml_session: session({}) }).appMode).toBe(env);
+      expect(resolve({ naplab_ml_session: "not json" }).appMode).toBe(env);
+    });
+
+    it("a link or a staff switch wins over the session's track", () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const naplab_ml_session = session({ researchTrack: ELDERLY_RESEARCH });
+      expect(resolve({ naplab_ml_session, [APP_MODE_COOKIE]: "research", [COHORT_CODE_COOKIE]: "research" }).researchTrack).toBe("research");
+      expect(resolve({ naplab_ml_session, [APP_MODE_COOKIE]: "normal" }).researchTrack).toBeNull();
     });
   });
 });
@@ -120,7 +142,7 @@ describe("proxy mode and staff cookies", () => {
     const response = await proxy(request);
 
     expect(request.cookies.get(APP_MODE_COOKIE)?.value).toBe("research");
-    expect(request.cookies.get(COHORT_CODE_COOKIE)?.value).toBe("Research");
+    expect(request.cookies.get(COHORT_CODE_COOKIE)?.value).toBe("research");
 
     expect(response.cookies.get(APP_MODE_COOKIE)).toMatchObject({
       name: APP_MODE_COOKIE,
@@ -131,12 +153,21 @@ describe("proxy mode and staff cookies", () => {
     });
     expect(response.cookies.get(COHORT_CODE_COOKIE)).toMatchObject({
       name: COHORT_CODE_COOKIE,
-      value: "Research",
+      value: "research",
       path: "/",
       sameSite: "lax",
       maxAge: 86400,
     });
     expect(response.headers.get("x-middleware-request-cookie")).toContain(`${APP_MODE_COOKIE}=research`);
+  });
+
+  it("sets the elderly track for /?code=elderly_research_v1 in any letter case", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const request = new NextRequest("http://localhost/?code=Elderly_Research_V1");
+    const response = await proxy(request);
+    expect(response.cookies.get(APP_MODE_COOKIE)?.value).toBe("research");
+    expect(response.cookies.get(COHORT_CODE_COOKIE)?.value).toBe(ELDERLY_RESEARCH);
+    expect(getSessionModeFromCookies(request.cookies).researchTrack).toBe(ELDERLY_RESEARCH);
   });
 
   it("ignores mismatched code or non-root paths for ?code=", async () => {

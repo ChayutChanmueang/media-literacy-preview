@@ -77,6 +77,11 @@ describe("scripts/staff-admin.mjs", () => {
        VALUES ('33333333-3333-4333-8333-333333333333', $1, 'pre', 'sa-v1', NOW(), 'research')`,
       [S_TEST],
     );
+    await db.query(
+      `INSERT INTO public.elderly_self_assessment_submissions (submission_uuid, session_id, phase, item_set, submitted_at, app_mode)
+       VALUES ('44444444-4444-4444-8444-444444444444', $1, 'pre', 'sa-v4', NOW(), 'research')`,
+      [S_TEST],
+    );
 
     const status = await readDbStatus(db);
     expect(status.sessionCols).toEqual(["app_mode", "cohort_code", "device_metadata"]);

@@ -10,6 +10,8 @@
  * ดู docs/agile/user-stories/US-FLOW-01.md
  */
 
+import { ELDERLY_RESEARCH, type ResearchTrack } from "./researchTrack.ts"; // with extension: the export edge function (Deno) loads this file
+
 /** ลำดับบทใน Flow mode (แต่ละบท = ดูคลิปก่อน แล้วตามด้วยเกม) */
 export const FLOW_SEQUENCE = ["topic-1", "topic-6", "topic-3"] as const;
 
@@ -51,7 +53,7 @@ export function firstIncompleteFlowLesson(stars: Record<string, number> = {}): s
  * สายแบบลำดับสเตป (FlowStep) — ใช้เมื่อคลิป/เกม/การ์ดหัวข้อเป็นคนละ id กัน (ต่างจาก FLOW_SEQUENCE ที่คลิปกับเกมใช้ id เดียวกัน)
  * เก็บสายที่กำลังเล่นใน progress.flowTrack (ไม่มีค่า/"media-ai" = สายเดิม FLOW_SEQUENCE)
  */
-export type FlowTrack = "media-ai" | "online-scam" | "research";
+export type FlowTrack = "media-ai" | "online-scam" | ResearchTrack;
 export type FlowStep = { kind: "video" | "game" | "section"; id: string };
 
 /**
@@ -73,17 +75,31 @@ export const SCAM_FLOW_STEPS: readonly FlowStep[] = [
 ];
 
 /**
- * สายโหมดวิจัย (เข้าอัตโนมัติจาก /lessons หลังแบบประเมินก่อนเรียน) — **ไม่มีคลิป**: เล่นเป็นกลุ่มในวงประชุม
+ * สาย `/?code=research` (เหมือนเวอร์ชัน 0.32.5, US-CF-61; เข้าอัตโนมัติจาก /lessons หลังแบบประเมินก่อนเรียน) — **ไม่มีคลิป**: เล่นเป็นกลุ่มในวงประชุม
  * ผู้นำกิจกรรมเปิดคลิป/เนื้อหาบนจอใหญ่ให้ดูพร้อมกัน การ์ดหัวข้อ (section) จึงแค่บอกว่าเข้าหัวข้อใหม่ แล้วรอให้กด "ต่อไป" เอง
  *
  *   การ์ด "รู้ทันสื่อ รู้ทันเอไอ" → G16 คิดก่อนโพสต์ → G3 เอไอหรือของจริง → G15 ลองถาม AI
- *   → การ์ด "รู้ทันภัยหลอกลวงออนไลน์" → G1 เกมจริงหรือมั่ว → G6 เกมจำลองแชทไลน์
- *   → แบบประเมินหลังเรียน → Completion
+ *   → การ์ด "รู้ทันภัยหลอกลวงออนไลน์" → G1 เกมจริงหรือมั่ว → G6 เกมจำลองแชทไลน์ → G13 ต่อไอติม
+ *   → (ถามเก็บคะแนน/กระดานคะแนน) → แบบประเมินหลังเรียน → Completion
  *
- * หลัง G6 (เกมสุดท้าย) หน้าเกมพาไปแบบประเมินหลังเรียน (ถ้ายังไม่เคยทำ) ก่อนหน้าจบ; G13 ถูกถอดออกจากสายนี้ (US-CF-56)
- * โจทย์ของแต่ละเกมในสายนี้กำหนดไว้ใน researchGames.ts
+ * หลัง G13 finishFunGame พาไปแบบประเมินหลังเรียน (ถ้ายังไม่เคยทำ) ก่อนหน้าจบ
  */
 export const RESEARCH_FLOW_STEPS: readonly FlowStep[] = [
+  { kind: "section", id: "section-media-ai" },
+  { kind: "game", id: "g16" },
+  { kind: "game", id: "topic-3" },
+  { kind: "game", id: "g15" },
+  { kind: "section", id: "section-online-scam" },
+  { kind: "game", id: "topic-1" },
+  { kind: "game", id: "topic-6" },
+  { kind: "game", id: FLOW_G13_ID },
+];
+
+/**
+ * สาย `/?code=elderly_research_v1` — เหมือนสายข้างบนแต่ไม่มี G13 (US-CF-56): หลัง G6 หน้าเกมพาไปแบบประเมินหลังเรียน
+ * โจทย์ของแต่ละเกมในสายนี้กำหนดไว้ใน researchGames.ts
+ */
+export const ELDERLY_FLOW_STEPS: readonly FlowStep[] = [
   { kind: "section", id: "section-media-ai" },
   { kind: "game", id: "g16" },
   { kind: "game", id: "topic-3" },
@@ -99,19 +115,20 @@ export const SECTION_CARDS: Record<string, { title: string; continueCooldownMs: 
   "section-online-scam": { title: "รู้ทันภัยหลอกลวงออนไลน์", continueCooldownMs: 60_000, showWaitLabel: true },
 };
 
-const STEPS_BY_TRACK: Partial<Record<FlowTrack, readonly FlowStep[]>> = {
+const STEPS_BY_TRACK: Record<Exclude<FlowTrack, "media-ai">, readonly FlowStep[]> = {
   "online-scam": SCAM_FLOW_STEPS,
   research: RESEARCH_FLOW_STEPS,
+  [ELDERLY_RESEARCH]: ELDERLY_FLOW_STEPS,
 };
 
 /** สายนี้เดินตามลำดับสเตป (ไม่ใช่สายเดิม FLOW_SEQUENCE) หรือไม่ */
-export function isStepTrack(track: FlowTrack | undefined): track is "online-scam" | "research" {
-  return Boolean(track && STEPS_BY_TRACK[track]);
+export function isStepTrack(track: FlowTrack | undefined): track is Exclude<FlowTrack, "media-ai"> {
+  return Boolean(track && track in STEPS_BY_TRACK);
 }
 
 /** สเตปถัดไปในสาย `track` หลังจบ `kind:id` — null เมื่อเป็นสเตปสุดท้ายหรือไม่อยู่ในสายนี้ */
 export function nextFlowStep(track: FlowTrack, kind: FlowStep["kind"], id: string): FlowStep | null {
-  const steps = STEPS_BY_TRACK[track] ?? [];
+  const steps = isStepTrack(track) ? STEPS_BY_TRACK[track] : [];
   const idx = steps.findIndex((s) => s.kind === kind && s.id === id);
   if (idx === -1 || idx === steps.length - 1) return null;
   return steps[idx + 1];
@@ -124,21 +141,27 @@ export function flowStepPath(step: FlowStep): string {
 
 /**
  * จุด resume ของสายโหมดวิจัย (อิงดาวของเกม): เกมแรกที่ยังไม่มีดาว — ถ้าเกมนั้นเป็นเกมแรกของหัวข้อ เริ่มที่การ์ดหัวข้อแทน
- * มีดาวครบทุกเกมแล้ว → null
+ * G13 ไม่บันทึกดาว จึงนับว่าผ่านเมื่อ `g13Done` (ทำแบบประเมินหลังเรียนแล้ว)
+ * ผ่านครบแล้ว → null
  */
-export function firstIncompleteResearchStep(stars: Record<string, number> = {}): FlowStep | null {
-  const steps = RESEARCH_FLOW_STEPS;
+export function firstIncompleteResearchStep(
+  track: ResearchTrack,
+  stars: Record<string, number> = {},
+  g13Done = false,
+): FlowStep | null {
+  const steps = STEPS_BY_TRACK[track];
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     if (step.kind !== "game") continue;
-    if (stars[step.id] === undefined) return steps[i - 1]?.kind === "section" ? steps[i - 1] : step;
+    const done = step.id === FLOW_G13_ID ? g13Done : stars[step.id] !== undefined;
+    if (!done) return steps[i - 1]?.kind === "section" ? steps[i - 1] : step;
   }
   return null;
 }
 
-/** เลขเกมในสายวิจัย เริ่มที่ 1 ไม่นับการ์ดหัวข้อ (US-CF-55) — undefined เมื่อเกมไม่อยู่ในสาย */
-export function researchGameNumber(lessonId: string): number | undefined {
-  const index = RESEARCH_FLOW_STEPS.filter((s) => s.kind === "game").findIndex((s) => s.id === lessonId);
+/** เลขเกมในสาย elderly_research_v1 เริ่มที่ 1 ไม่นับการ์ดหัวข้อ (US-CF-55) — undefined เมื่อเกมไม่อยู่ในสาย */
+export function elderlyGameNumber(lessonId: string): number | undefined {
+  const index = ELDERLY_FLOW_STEPS.filter((s) => s.kind === "game").findIndex((s) => s.id === lessonId);
   return index === -1 ? undefined : index + 1;
 }
 
@@ -148,12 +171,13 @@ export const RESEARCH_PRE_TEST_PATH = "/self-assessment/pre";
 /**
  * โหมดวิจัย: กลับเข้ามาที่ /lessons (หน้าแรก/ลิงก์ LINE/รีเฟรช ล้วนพามาที่นี่) แล้วต้องไปไหนต่อ
  * - ยังไม่ส่งแบบประเมินก่อนเรียน → กลับไปทำก่อน (เดิมข้ามไปเกมเลยถ้าออกกลางแบบประเมิน — ข้อมูลวิจัยหาย)
- * - เล่นเกมครบแล้ว (currentStep = "post-test" หรือมีดาวครบทุกเกม) แต่ยังไม่ส่งแบบประเมินหลังเรียน → แบบประเมินหลังเรียน
- *   รวมผู้ที่ค้างอยู่ที่ G13 หรือกระดานคะแนนของ G13 จากตอนที่ยังเป็นเกมสุดท้ายของสายนี้
+ * - เล่นเกมสุดท้ายจบแล้ว (currentStep = "post-test", ค้างที่กระดานคะแนนของ G13, หรือสาย elderly_research_v1 มีดาวครบทุกเกม)
+ *   แต่ยังไม่ส่งแบบประเมินหลังเรียน → แบบประเมินหลังเรียน
  * - ส่งแบบประเมินหลังเรียนแล้วแต่ยังไม่ผ่านหน้าจบ → หน้าจบคอร์ส
  * - นอกนั้น → resume สเตปที่ค้างในสาย (firstIncompleteResearchStep); ผ่านหน้าจบแล้วกลับมา → เริ่มใหม่ที่สเตปแรก (เล่นทวนได้)
  */
 export function researchResumeTarget(
+  track: ResearchTrack,
   progress: { stars?: Record<string, number>; currentStep?: string; currentLessonId?: string } | null | undefined,
   done: { pre: boolean; post: boolean },
 ): { path: string; step: FlowStep | null } {
@@ -162,8 +186,8 @@ export function researchResumeTarget(
     progress?.currentStep === "post-test" ||
     (progress?.currentStep === "leaderboard" && progress?.currentLessonId === FLOW_G13_ID);
   if (finishedLastGame) return { path: done.post ? "/lessons/complete" : FLOW_POST_TEST_PATH, step: null };
-  const incomplete = firstIncompleteResearchStep(progress?.stars || {});
+  const incomplete = firstIncompleteResearchStep(track, progress?.stars, done.post);
   if (!incomplete && !done.post) return { path: FLOW_POST_TEST_PATH, step: null };
-  const step = incomplete ?? RESEARCH_FLOW_STEPS[0];
+  const step = incomplete ?? STEPS_BY_TRACK[track][0];
   return { path: flowStepPath(step), step };
 }

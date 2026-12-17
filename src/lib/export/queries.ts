@@ -1,6 +1,7 @@
 import { FLOW_SEQUENCE } from "../flow.ts";
 import type { CsvRow } from "./csv.ts";
 import type { AppMode } from "./mode.ts";
+import type { ResearchTrack } from "../researchTrack.ts";
 
 /**
  * SQL behind the staff data export (docs/software/12 §8–9). Every function takes the session ids
@@ -51,6 +52,8 @@ export interface SessionFilter {
   registeredOnly: boolean;
   /** Only people with a complete pre + post self-assessment (needs the research tables). */
   pairOnly: boolean;
+  /** Only people of one research link (needs the research tables); null = everyone. */
+  track: ResearchTrack | null;
 }
 
 const SEEN_SESSIONS = `
@@ -71,9 +74,11 @@ export async function selectSessions(db: Queryable, filter: SessionFilter): Prom
      WHERE ($1::uuid IS NULL OR b.session_id = $1::uuid)
        AND (NOT $2::boolean OR EXISTS (
              SELECT 1 FROM action_logs c WHERE c.session_id = b.session_id AND c.event_name = 'consent_submitted'))
-       ${filter.pairOnly ? "AND EXISTS (SELECT 1 FROM self_assessment_pairs p WHERE p.session_id = b.session_id)" : ""}
+       ${filter.pairOnly ? `AND (EXISTS (SELECT 1 FROM self_assessment_pairs p WHERE p.session_id = b.session_id)
+                              OR EXISTS (SELECT 1 FROM elderly_self_assessment_pairs p WHERE p.session_id = b.session_id))` : ""}
+       ${filter.track ? "AND EXISTS (SELECT 1 FROM research_session_tracks t WHERE t.session_id = b.session_id AND t.research_track = $3)" : ""}
      ORDER BY b.first_seen, b.session_id`,
-    [filter.sessionId, filter.registeredOnly],
+    [filter.sessionId, filter.registeredOnly, ...(filter.track ? [filter.track] : [])],
   );
   return rows.map((row) => row.session_id);
 }
@@ -136,6 +141,7 @@ export async function readSelfAssessmentItems(db: Queryable): Promise<SelfAssess
 
 interface PhaseAnswers {
   itemSet: string;
+  track: ResearchTrack | null;
   submittedAt: string | null;
   durationSec: number | null;
   answers: Map<string, number>;
@@ -150,12 +156,13 @@ export async function readSelfAssessment(
   db: Queryable,
   ids: string[],
   items: SelfAssessmentItem[],
-  { includeItems }: { includeItems: boolean },
+  { includeItems, track = null }: { includeItems: boolean; track?: ResearchTrack | null },
 ): Promise<GroupResult> {
   const rows = await rowsOf<{
     session_id: string;
     phase: "pre" | "post";
     item_set: string;
+    research_track: ResearchTrack | null;
     submitted_at: string | null;
     duration_sec: number | null;
     item_id: string | null;
@@ -164,17 +171,18 @@ export async function readSelfAssessment(
     db,
     `WITH picked AS (
        SELECT DISTINCT ON (s.session_id, s.phase) s.submission_uuid, s.session_id, s.phase, s.item_set,
-              s.started_at, s.submitted_at
-       FROM self_assessment_submissions s
+              s.research_track, s.started_at, s.submitted_at
+       FROM self_assessment_all_submissions s
        WHERE NOT s.is_dev_skip AND s.session_id = ANY($1::uuid[])
+         AND ($2::text IS NULL OR s.research_track = $2)
        ORDER BY s.session_id, s.phase, s.submitted_at, s.received_at
      )
-     SELECT p.session_id::text AS session_id, p.phase, p.item_set, ${bkk("p.submitted_at")} AS submitted_at,
+     SELECT p.session_id::text AS session_id, p.phase, p.item_set, p.research_track, ${bkk("p.submitted_at")} AS submitted_at,
             EXTRACT(EPOCH FROM (p.submitted_at - p.started_at))::int AS duration_sec,
             a.item_id, a.value::int AS value
      FROM picked p
-     LEFT JOIN self_assessment_answers a ON a.submission_uuid = p.submission_uuid`,
-    [ids],
+     LEFT JOIN self_assessment_all_answers a ON a.submission_uuid = p.submission_uuid`,
+    [ids, track],
   );
 
   const people = new Map<string, Partial<Record<"pre" | "post", PhaseAnswers>>>();
@@ -183,6 +191,7 @@ export async function readSelfAssessment(
     people.set(row.session_id, person);
     const phase = (person[row.phase] ??= {
       itemSet: row.item_set,
+      track: row.research_track,
       submittedAt: row.submitted_at,
       durationSec: row.duration_sec,
       answers: new Map(),
@@ -254,6 +263,7 @@ export async function readSelfAssessment(
     const hasPair =
       preSummary.total !== null && postSummary.total !== null && !!pre && !!post && setsPair(pre.itemSet, post.itemSet);
     const row: CsvRow = {
+      sa_research_track: pre?.track ?? post?.track ?? null,
       // "sa-v1 / sa-v1-post" when pre and post used different sets
       sa_item_set:
         pre && post && pre.itemSet !== post.itemSet ? `${pre.itemSet} / ${post.itemSet}` : pre?.itemSet ?? post?.itemSet ?? null,
@@ -282,6 +292,7 @@ export async function readSelfAssessment(
 
   return {
     columns: [
+      "sa_research_track",
       "sa_item_set",
       "sa_pre_submitted_at",
       "sa_pre_duration_sec",
@@ -409,7 +420,7 @@ export async function readCompletionFunnel(
     const saRows = await rowsOf<{ session_id: string; phase: string; at: string }>(
       db,
       `SELECT session_id::text AS session_id, phase, ${bkk("min(submitted_at)")} AS at
-       FROM self_assessment_submissions
+       FROM self_assessment_all_submissions
        WHERE NOT is_dev_skip AND session_id = ANY($1::uuid[])
        GROUP BY session_id, phase`,
       [ids],

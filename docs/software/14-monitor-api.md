@@ -21,12 +21,13 @@
 |---|---|---|
 | `/api/monitor/live` | `windowMinutes` (15/60/360/1440), `appMode`, `cohortCode` | ตัวเลขเหมือนหน้า admin monitor (ไม่มี `recentEvents`) |
 | `/api/monitor/db-workload` | — | การเชื่อมต่อ, lock, query ที่ใช้เวลานาน |
-| `/api/monitor/usage` | `from`, `to` (ISO, ค่าเริ่มต้น 6 ชม.ล่าสุด, ไม่เกิน 7 วัน), `excludeCohort` | จำนวน session/event, funnel, ผู้ใช้ active ต่อ 5 นาที, event ยอดนิยม |
-| `/api/monitor/self-assessment` | `from`, `to`, `excludeCohort` | สรุป pre/post รายข้อ, เทียบรายคู่, แยกตามช่วงอายุ/จังหวัด/อำเภอ |
+| `/api/monitor/usage` | `from`, `to` (ISO, ค่าเริ่มต้น 6 ชม.ล่าสุด, ไม่เกิน 7 วัน), `excludeCohort`, `track` | จำนวน session/event, funnel, ผู้ใช้ active ต่อ 5 นาที, event ยอดนิยม |
+| `/api/monitor/self-assessment` | `from`, `to`, `excludeCohort`, `track` | สรุป pre/post รายข้อ, เทียบรายคู่, แยกตามช่วงอายุ/จังหวัด/อำเภอ |
 
 - `excludeCohort=<รหัส>` ตัด session ที่มี `cohort_code` นั้นออก (ใช้ตัดข้อมูลทดสอบ)
+- `track=research` หรือ `track=elderly_research_v1` นับเฉพาะสายนั้น (ไม่ใส่ = ทุกสาย ค่าอื่น = 400); `/api/analytics/export` รับพารามิเตอร์เดียวกัน
 - `self-assessment` นับเฉพาะแถวที่ `is_dev_skip = false` และส่งตั้งแต่ `from`; ใช้คำตอบแรกต่อ session ต่อชุด (pre/post)
-- `self-assessment` สรุปแยกตามชุดคำถาม ไม่รวมสเกล: ค่าหลักคือชุดใหม่สุดที่มีข้อมูลในช่วงนั้น (`itemSet` เช่น `sa-v3`) ชุดเก่ากว่าอยู่ใน `otherSets[]` โครงสร้างเดียวกัน
+- `self-assessment` สรุปแยกตามชุดคำถาม ไม่รวมสเกล: ค่าหลักคือชุดใหม่สุดที่มีข้อมูลในช่วงนั้น (`itemSet` เช่น `sa-v4`) ชุดเก่ากว่าอยู่ใน `otherSets[]` โครงสร้างเดียวกัน
 - กลุ่มที่มี session น้อยกว่า 5 คืนค่าเฉลี่ยเป็น `null` (นับจำนวนยังเห็น) กันการระบุตัวบุคคลจากอำเภอ/ช่วงอายุเล็ก ๆ
 
 ## 3. ความปลอดภัย

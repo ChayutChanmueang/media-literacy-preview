@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | `DOCKERHUB_IMAGE` | `naplabstudio/media-literacy:latest` | image ที่ดึงมา deploy |
 | `APP_MODE` | `normal` | ใช้ `/?code=research` สำหรับรอบวิจัย |
-| `RESEARCH_ACCESS_CODE` | `research` | รหัสในลิงก์ `/?code=...` |
+| `RESEARCH_ACCESS_CODE` | `research` | รหัสในลิงก์ `/?code=...` ของสาย `research`; `/?code=elderly_research_v1` ใช้ได้เสมอ ไม่ต้องตั้งค่า |
 | `STAFF_MODE_PIN` | *(ตั้ง PIN ยาว 6+ หลัก)* | สำหรับปลดล็อกปุ่มสลับโหมดเจ้าหน้าที่ |
 | `SUPABASE_URL` | `http://kong:8000` | URL ภายใน Docker network `supabase_default` |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://your-supabase-domain` | URL ภายนอกของ Supabase |

@@ -46,7 +46,7 @@ for (let i = 0; i < Math.round(116004 * scale); i++) {
   });
 }
 for (let i = 0; i < Math.round(128 * scale); i++) {
-  for (const [phase, set] of [["pre", "sa-v3"], ["post", "sa-v3-post"]]) {
+  for (const [phase, set] of [["pre", "sa-v2"], ["post", "sa-v2-post"]]) {
     const submission_uuid = randomUUID();
     rows.self_assessment_submissions.push({
       submission_uuid, session_id: sid(i), phase, item_set: set, started_at: null, submitted_at: at(i), received_at: at(i),
