@@ -88,9 +88,11 @@ test("elderly_research_v1: one tap from the topic card to the first item, fixed 
   await tap(page, "กดเพื่อไปต่อ");
   await finishGame(page, "/section-online-scam/section");
 
-  // the second card keeps its 60 s wait — go on to its game as the resume link would
+  // the second card waits 15 s (US-CF-65), then opens its game
   await expect(page.getByText("หยุดรอ")).toBeVisible();
-  await page.goto("/lessons/topic-1/game");
+  await expect(page.getByTestId("button-cooldown-bar")).toHaveAttribute("style", /15000ms|15s/);
+  await page.getByRole("button", { name: "ต่อไป", exact: true }).click({ timeout: 25_000 });
+  await expect(page).toHaveURL(/\/topic-1\/game$/);
   for (const [i, answer] of ["ปลอม", "จริง"].entries()) {
     await expect(page.getByText("เกมที่ 4", { exact: true })).toBeVisible();
     await expect(page.getByText(`ข้อความที่ ${i + 1}/2`, { exact: true })).toBeVisible();
@@ -178,6 +180,9 @@ test("research: card, popup, games and G13, then the 17-question post-test and t
   };
   for (const id of ["g16", "topic-3", "g15", "section-online-scam", "topic-1", "topic-6", "flow-g13"]) {
     await expect(page).toHaveURL(new RegExp(`/lessons/${id}/(game|section)$`));
+    if (id === "section-online-scam") {
+      await expect(page.getByTestId("button-cooldown-bar")).toHaveAttribute("style", /60000ms|60s/);
+    }
     if (id === "flow-g13") {
       // G13 saves no stars: closed and opened again, the player comes back to it
       await page.goto("/lessons");

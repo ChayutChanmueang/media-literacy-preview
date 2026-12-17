@@ -110,10 +110,24 @@ export const ELDERLY_FLOW_STEPS: readonly FlowStep[] = [
 ];
 
 /** การ์ดหัวข้อ (หน้า /lessons/<id>/section) — PLACEHOLDER: ข้อความยังไม่ใช่ฉบับจริง */
-export const SECTION_CARDS: Record<string, { title: string; continueCooldownMs: number; showWaitLabel?: boolean }> = {
+export const SECTION_CARDS: Record<
+  string,
+  { title: string; continueCooldownMs: number; elderlyCooldownMs?: number; showWaitLabel?: boolean }
+> = {
   "section-media-ai": { title: "รู้ทันสื่อ รู้ทันเอไอ", continueCooldownMs: 5000 },
-  "section-online-scam": { title: "รู้ทันภัยหลอกลวงออนไลน์", continueCooldownMs: 60_000, showWaitLabel: true },
+  "section-online-scam": {
+    title: "รู้ทันภัยหลอกลวงออนไลน์",
+    continueCooldownMs: 60_000,
+    elderlyCooldownMs: 15_000,
+    showWaitLabel: true,
+  },
 };
+
+/** เวลารอของปุ่ม "ต่อไป" บนการ์ดหัวข้อ — สาย elderly_research_v1 ใช้ elderlyCooldownMs ถ้ามี (US-CF-65) */
+export function sectionCooldownMs(sectionId: string, track: ResearchTrack | null): number | undefined {
+  const card = SECTION_CARDS[sectionId];
+  return (track === ELDERLY_RESEARCH ? card?.elderlyCooldownMs : undefined) ?? card?.continueCooldownMs;
+}
 
 const STEPS_BY_TRACK: Record<Exclude<FlowTrack, "media-ai">, readonly FlowStep[]> = {
   "online-scam": SCAM_FLOW_STEPS,

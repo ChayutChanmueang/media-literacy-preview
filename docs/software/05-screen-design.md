@@ -282,7 +282,7 @@
 ### 3.9 การ์ดหัวข้อ (`/lessons/:id/section` — โหมดวิจัย)
 * ใช้แบ่งหัวข้อในสายวิจัย (`section-media-ai` "รู้ทันสื่อ รู้ทันเอไอ", `section-online-scam` "รู้ทันภัยหลอกลวงออนไลน์" — ข้อความยังเป็น PLACEHOLDER ใน `SECTION_CARDS`)
 * เฉพาะ `section-online-scam` มีคำว่า "หยุดรอ" ตัวใหญ่สีแดง (`text-display`, `#DC2626`) อยู่บนสุด (`showWaitLabel` ใน `SECTION_CARDS`) · ทุกการ์ดใช้เลย์เอาต์เดียวกับหน้าชื่อคลิป (`ClipTitleCard` "เข้าสู่หัวข้อ" + ชื่อหัวข้อ) + ข้อความ "รับชมเนื้อหาบนจอใหญ่ร่วมกัน แล้วกด "ต่อไป" เมื่อพร้อม"
-* ปุ่ม `Button3D` "ต่อไป" เป็นสีเทากดไม่ได้ช่วงแรก: `section-media-ai` 5 วินาที, `section-online-scam` 1 นาที (`continueCooldownMs` ใน `SECTION_CARDS`) (แถบโหลดวิ่งในปุ่ม, `cooldownMs`) กันกดข้ามก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ → กดแล้วขึ้น popup "ต้องการไปเล่นเกมต่อเลยหรือไม่?" ก่อนเข้าเกม; สาย `elderly_research_v1` ไม่มี popup และเข้าโจทย์แรกของเกมทันที (US-CF-57)
+* ปุ่ม `Button3D` "ต่อไป" เป็นสีเทากดไม่ได้ช่วงแรก: `section-media-ai` 5 วินาที, `section-online-scam` 1 นาที (`continueCooldownMs` ใน `SECTION_CARDS`) ส่วนสาย `elderly_research_v1` การ์ดที่ 2 รอ 15 วินาที (`elderlyCooldownMs`, US-CF-65) (แถบโหลดวิ่งในปุ่ม, `cooldownMs`) กันกดข้ามก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ → กดแล้วขึ้น popup "ต้องการไปเล่นเกมต่อเลยหรือไม่?" ก่อนเข้าเกม; สาย `elderly_research_v1` ไม่มี popup และเข้าโจทย์แรกของเกมทันที (US-CF-57)
 
 ### 3.10 แบบประเมินตนเองก่อน/หลังเรียน (`/self-assessment/{pre,post}` — โหมดวิจัย)
 * 3 หน้า: intro (`/self-assessment/<phase>`) → คำถาม (`/questions`) → เสร็จ (`/complete`)

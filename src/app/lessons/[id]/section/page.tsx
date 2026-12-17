@@ -7,7 +7,7 @@ import { progressService } from "@/services/progressService";
 import ClipTitleCard from "@/components/ClipTitleCard";
 import Button3D from "@/components/Button3D";
 import ConfirmPopup from "@/components/ConfirmPopup";
-import { SECTION_CARDS, flowStepPath, isStepTrack, nextFlowStep } from "@/lib/flow";
+import { SECTION_CARDS, flowStepPath, isStepTrack, nextFlowStep, sectionCooldownMs } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 
@@ -75,8 +75,8 @@ export default function SectionCardPage() {
       </div>
 
       <div className="shrink-0 px-[24px] pb-action-bar pt-[24px]">
-        {/* กดไม่ได้ช่วงแรก (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ — เวลาต่างกันตามหัวข้อ */}
-        <Button3D onClick={handleContinue} cooldownMs={card?.continueCooldownMs}>
+        {/* กดไม่ได้ช่วงแรก (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ — เวลาต่างกันตามหัวข้อและสาย */}
+        <Button3D onClick={handleContinue} cooldownMs={sectionCooldownMs(sectionId, progressService.getResearchTrack())}>
           ต่อไป
         </Button3D>
       </div>

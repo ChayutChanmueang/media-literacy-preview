@@ -11,6 +11,7 @@ import {
   isStepTrack,
   nextFlowLessonAfterGame,
   nextFlowStep,
+  sectionCooldownMs,
 } from "@/lib/flow";
 import { getVideoByLessonId } from "@/lib/videos";
 import { getLeaderboardGame } from "@/lib/leaderboard";
@@ -115,6 +116,14 @@ describe.each<[ResearchTrack, typeof RESEARCH_FLOW_STEPS, string[]]>([
 });
 
 describe("research tracks", () => {
+  it("wait 15 s on the second topic card on elderly_research_v1, and still 60 s on research (US-CF-65)", () => {
+    const waits = (track: ResearchTrack) =>
+      ["section-media-ai", "section-online-scam"].map((id) => sectionCooldownMs(id, track));
+    expect(waits(ELDERLY_RESEARCH)).toEqual([5000, 15_000]);
+    expect(waits("research")).toEqual([5000, 60_000]);
+    expect(sectionCooldownMs("unknown", ELDERLY_RESEARCH)).toBeUndefined();
+  });
+
   it("number the games in play order on elderly_research_v1, without counting the section cards (US-CF-55)", () => {
     expect(["g16", "topic-3", "g15", "topic-1", "topic-6"].map(elderlyGameNumber)).toEqual([1, 2, 3, 4, 5]);
     expect(elderlyGameNumber("flow-g13")).toBeUndefined();
