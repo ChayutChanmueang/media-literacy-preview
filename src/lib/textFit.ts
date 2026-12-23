@@ -1,5 +1,5 @@
 /**
- * elderly_research_v1 only: the text size of the app (US-CF-53), in two parts that share one number.
+ * elderly_research_v1 and research_v2 only (hasTextSizeControl in researchTrack.ts): the text size of the app (US-CF-53), in two parts that share one number.
  *
  * 1. Undo the phone's font-size setting so every phone starts from the designed size.
  *

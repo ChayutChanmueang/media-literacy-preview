@@ -4,13 +4,20 @@ import { isDataExportEnabled } from "@/lib/adminAuth";
 import {
   APP_MODE_COOKIE,
   COHORT_CODE_COOKIE,
+  DEV_APP_MODE_COOKIE,
+  EXPIRED_PAGE_OPEN_COOKIE,
   getSessionModeFromCookies,
-  matchResearchCode,
+  isPageOpenAfterExpiry,
+  isResearchModeExpired,
+  matchModeCode,
+  MODE_RESET_COOKIE,
+  RESEARCH_MODE_MAX_AGE_SECONDS,
   STAFF_MODE_COOKIE,
 } from "@/lib/appMode";
+import { isLearnerPath, RESEARCH_EXPIRED_PATH } from "@/lib/researchExpiry";
 import { createSupabaseProxyClient } from "@/lib/supabase/server";
 
-const MODE_COOKIE_MAX_AGE = 86400;
+const STAFF_COOKIE_MAX_AGE = 86400;
 
 interface PendingCookie {
   name: string;
@@ -73,22 +80,76 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  request.cookies.delete(EXPIRED_PAGE_OPEN_COOKIE); // only this function sets it
+  const isExpired = isResearchModeExpired(request.cookies);
+  const isOpenAfterExpiry = isExpired && isPageOpenAfterExpiry(pathname, request.cookies);
+
   const pendingCookies: PendingCookie[] = [];
-  const researchCode = pathname === "/" ? matchResearchCode(searchParams.get("code")) : null;
-  if (researchCode) {
+  const modeEntry = pathname === "/" ? matchModeCode(searchParams.get("code")) : null;
+  const shouldResetMode = modeEntry?.appMode === "normal";
+  const shouldReplaceExpiredResearch = modeEntry?.appMode === "research" && isExpired;
+  if (modeEntry) {
+    // A `?code=` link is an explicit choice: drop the dev builds' ☰ switch override (1 year), which would otherwise win
+    // over the mode cookie and open the link in the other mode (US-CF-70).
+    request.cookies.delete(DEV_APP_MODE_COOKIE);
+    pendingCookies.push({ name: DEV_APP_MODE_COOKIE, value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } });
+  }
+  if (modeEntry?.appMode === "research") {
     request.cookies.set(APP_MODE_COOKIE, "research");
-    request.cookies.set(COHORT_CODE_COOKIE, researchCode);
+    request.cookies.set(COHORT_CODE_COOKIE, modeEntry.cohortCode);
     pendingCookies.push(
       {
         name: APP_MODE_COOKIE,
         value: "research",
-        options: { maxAge: MODE_COOKIE_MAX_AGE, path: "/", sameSite: "lax" },
+        options: { maxAge: RESEARCH_MODE_MAX_AGE_SECONDS, path: "/", sameSite: "lax" },
       },
       {
         name: COHORT_CODE_COOKIE,
-        value: researchCode,
-        options: { maxAge: MODE_COOKIE_MAX_AGE, path: "/", sameSite: "lax" },
+        value: modeEntry.cohortCode,
+        options: { maxAge: RESEARCH_MODE_MAX_AGE_SECONDS, path: "/", sameSite: "lax" },
       },
+    );
+    if (shouldReplaceExpiredResearch) {
+      request.cookies.delete("naplab_ml_session");
+      request.cookies.delete("naplab_ml_progress");
+      request.cookies.set(MODE_RESET_COOKIE, "1");
+      pendingCookies.push(
+        { name: "naplab_ml_session", value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } },
+        { name: "naplab_ml_progress", value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } },
+        { name: MODE_RESET_COOKIE, value: "1", options: { maxAge: 60, path: "/", sameSite: "lax" } },
+      );
+    }
+  } else if (shouldResetMode) {
+    request.cookies.set(APP_MODE_COOKIE, "normal");
+    request.cookies.delete(COHORT_CODE_COOKIE);
+    request.cookies.delete("naplab_ml_session");
+    request.cookies.delete("naplab_ml_progress");
+    request.cookies.set(MODE_RESET_COOKIE, "1");
+    pendingCookies.push(
+      {
+        name: APP_MODE_COOKIE,
+        value: "normal",
+        options: { maxAge: RESEARCH_MODE_MAX_AGE_SECONDS, path: "/", sameSite: "lax" },
+      },
+      { name: COHORT_CODE_COOKIE, value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } },
+      { name: "naplab_ml_session", value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } },
+      { name: "naplab_ml_progress", value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } },
+      { name: MODE_RESET_COOKIE, value: "1", options: { maxAge: 60, path: "/", sameSite: "lax" } },
+    );
+  } else if (isOpenAfterExpiry) {
+    request.cookies.set(EXPIRED_PAGE_OPEN_COOKIE, "1");
+  } else if (isExpired && !isLearnerPath(pathname)) {
+    request.cookies.set(APP_MODE_COOKIE, "normal");
+    request.cookies.delete(COHORT_CODE_COOKIE);
+    request.cookies.set(MODE_RESET_COOKIE, "1");
+    pendingCookies.push(
+      {
+        name: APP_MODE_COOKIE,
+        value: "normal",
+        options: { maxAge: RESEARCH_MODE_MAX_AGE_SECONDS, path: "/", sameSite: "lax" },
+      },
+      { name: COHORT_CODE_COOKIE, value: "", options: { maxAge: 0, path: "/", sameSite: "lax" } },
+      { name: MODE_RESET_COOKIE, value: "1", options: { maxAge: 60, path: "/", sameSite: "lax" } },
     );
   }
 
@@ -97,7 +158,7 @@ export async function proxy(request: NextRequest) {
     pendingCookies.push({
       name: STAFF_MODE_COOKIE,
       value: "1",
-      options: { httpOnly: true, path: "/", sameSite: "lax", maxAge: MODE_COOKIE_MAX_AGE },
+      options: { httpOnly: true, path: "/", sameSite: "lax", maxAge: STAFF_COOKIE_MAX_AGE },
     });
   }
 
@@ -107,6 +168,20 @@ export async function proxy(request: NextRequest) {
     }
     return response;
   };
+
+  if (shouldResetMode && searchParams.has("code")) {
+    const cleanUrl = request.nextUrl.clone();
+    cleanUrl.searchParams.delete("code");
+    return finalize(NextResponse.redirect(cleanUrl));
+  }
+
+  // US-CF-72: the 8 hours are over. The session stays untouched until a link or the home page is opened.
+  if (isExpired && isLearnerPath(pathname) && !isOpenAfterExpiry) {
+    return finalize(NextResponse.redirect(new URL(RESEARCH_EXPIRED_PATH, request.url)));
+  }
+  if (pathname === RESEARCH_EXPIRED_PATH) {
+    return finalize(isExpired ? NextResponse.next({ request }) : NextResponse.redirect(new URL("/", request.url)));
+  }
 
   const isResearch = getSessionModeFromCookies(request.cookies).appMode === "research";
 
@@ -165,6 +240,14 @@ export async function proxy(request: NextRequest) {
       return finalize(NextResponse.redirect(url));
     }
     return finalize(NextResponse.next({ request }));
+  }
+
+  // The self-assessment belongs to a research link; its answers must not be saved as normal mode (US-CF-72)
+  if (pathname.startsWith("/self-assessment")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/lessons";
+    url.search = "";
+    return finalize(NextResponse.redirect(url));
   }
 
   // Auto-register as testing group if accessing test routes directly

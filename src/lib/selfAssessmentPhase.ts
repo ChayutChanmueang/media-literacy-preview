@@ -3,7 +3,7 @@ import ITEMS_V2 from "@/data/self-assessment-items-v2.json";
 // Frozen copies of the retired sets (sa-v1*, sa-v3*) — only to validate submissions sent with those sets.
 import ITEMS_V1 from "@/data/self-assessment-items-v1.json";
 import ITEMS_V3 from "@/data/self-assessment-items-v3.json";
-import { ELDERLY_RESEARCH, type ResearchTrack } from "@/lib/researchTrack";
+import { ELDERLY_RESEARCH, RESEARCH_V2, type ResearchTrack } from "@/lib/researchTrack";
 
 export const SELF_ASSESSMENT_PHASES = {
   pre: { title: "แบบทดสอบก่อนเรียน" },
@@ -23,6 +23,20 @@ export const SELF_ASSESSMENT_CHOICES = [
 ] as const;
 
 export const isSelfAssessmentChoice = (value: unknown) => SELF_ASSESSMENT_CHOICES.some((choice) => choice.value === value);
+
+/**
+ * Answer choices of research_v2 on the one-question-per-page screen (US-CF-69): the 5-point scale of ?code=research
+ * (same values, same words), listed agree-first like elderly's ใช่-first order.
+ */
+export const SELF_ASSESSMENT_SCALE_CHOICES = [
+  { value: 5, label: "เห็นด้วยอย่างยิ่ง" },
+  { value: 4, label: "เห็นด้วย" },
+  { value: 3, label: "ไม่แน่ใจ" },
+  { value: 2, label: "ไม่เห็นด้วย" },
+  { value: 1, label: "ไม่เห็นด้วยอย่างยิ่ง" },
+] as const;
+
+export type SelfAssessmentChoice = { readonly value: number; readonly label: string };
 
 export type SelfAssessmentConfirmMode = "cooldown" | "button";
 
@@ -44,18 +58,30 @@ const idsOf = (items: readonly Item[]) => items.map((item) => item.id);
  * (program feedback). Normal mode's post-test uses the original set, like ?code=research.
  * - research: sa-v2 (13 items) / sa-v2-post (17), 5-point scale — as in 0.32.5
  * - elderly_research_v1: sa-v4 (9 items) / sa-v4-post (13), 3 choices (US-CF-62)
+ * - research_v2: research's sa-v2 / sa-v2-post and 5-point scale, one question per page (US-CF-69). Its answers are told
+ *   apart from research's by the research_track the submission carries, not by the item set.
  *
  * Never edit the text of a set in use: add a new set with new ids, and matching rows in
  * self_assessment_item_sets / self_assessment_items.
  */
-const TRACK_QUESTIONS: Readonly<Record<ResearchTrack, { items: Item[]; itemSet: Record<SelfAssessmentPhase, string> }>> = {
-  research: { items: ITEMS_V2, itemSet: { pre: "sa-v2", post: "sa-v2-post" } },
-  [ELDERLY_RESEARCH]: { items: ITEMS, itemSet: { pre: "sa-v4", post: "sa-v4-post" } },
+type TrackQuestions = {
+  items: Item[];
+  itemSet: Record<SelfAssessmentPhase, string>;
+  /** Choices of the one-question-per-page screen; ?code=research's all-on-one-page screen has its own scale. */
+  choices: readonly SelfAssessmentChoice[];
+};
+const TRACK_QUESTIONS: Readonly<Record<ResearchTrack, TrackQuestions>> = {
+  research: { items: ITEMS_V2, itemSet: { pre: "sa-v2", post: "sa-v2-post" }, choices: SELF_ASSESSMENT_SCALE_CHOICES },
+  [ELDERLY_RESEARCH]: { items: ITEMS, itemSet: { pre: "sa-v4", post: "sa-v4-post" }, choices: SELF_ASSESSMENT_CHOICES },
+  [RESEARCH_V2]: { items: ITEMS_V2, itemSet: { pre: "sa-v2", post: "sa-v2-post" }, choices: SELF_ASSESSMENT_SCALE_CHOICES },
 };
 
 /** Items shown in a phase of a track (null = normal mode). */
 export const selfAssessmentItemsFor = (phase: SelfAssessmentPhase, track: ResearchTrack | null) =>
   forPhase(TRACK_QUESTIONS[track ?? "research"].items, phase);
+
+/** Answer choices of a track's one-question-per-page screen, in on-screen order (null = normal mode). */
+export const selfAssessmentChoicesFor = (track: ResearchTrack | null) => TRACK_QUESTIONS[track ?? "research"].choices;
 
 /** Item set submitted in a phase of a track (null = normal mode). */
 export const selfAssessmentItemSetFor = (phase: SelfAssessmentPhase, track: ResearchTrack | null) =>

@@ -1,5 +1,5 @@
 import type { AppMode } from "./mode.ts";
-import { ELDERLY_RESEARCH, type ResearchTrack } from "../researchTrack.ts";
+import { ELDERLY_RESEARCH, RESEARCH_V2, type ResearchTrack } from "../researchTrack.ts";
 
 /**
  * Datasets of the staff data export (docs/software/12) — shared by the API and the form.
@@ -69,6 +69,7 @@ export const TRACK_LABEL: Record<"all" | ResearchTrack, string> = {
   all: "ทุกสาย",
   research: "ลิงก์ ?code=research",
   [ELDERLY_RESEARCH]: "ลิงก์ ?code=elderly_research_v1",
+  [RESEARCH_V2]: "ลิงก์ ?code=research_v2",
 };
 
 export type UnavailableReason = "other_mode" | "missing_in_db";
@@ -131,7 +132,7 @@ export const COLUMN_DICTIONARY: { file: string; column: string; meaning: string 
   { file: "ทุกไฟล์", column: "session_id", meaning: "รหัสผู้ใช้ (1 เครื่อง/เบราว์เซอร์) — ใช้เชื่อมทุกไฟล์" },
   { file: "participants", column: "age_range", meaning: "ช่วงอายุที่เลือกตอนลงทะเบียน" },
   { file: "participants", column: "province / district / sub_district", meaning: "จังหวัด / อำเภอ / ตำบล ที่เลือกตอนลงทะเบียน" },
-  { file: "participants", column: "sa_research_track", meaning: "สายของคำตอบ: research = ลิงก์ ?code=research (รวมข้อมูลเดิมทั้งหมด), elderly_research_v1 = ลิงก์ ?code=elderly_research_v1 — สองสายใช้คำถามและตัวเลือกคนละชุด ห้ามรวมคะแนนกัน" },
+  { file: "participants", column: "sa_research_track", meaning: "สายของคำตอบ: research = ลิงก์ ?code=research (รวมข้อมูลเดิมทั้งหมด), elderly_research_v1 = ลิงก์ ?code=elderly_research_v1, research_v2 = ลิงก์ ?code=research_v2 — elderly_research_v1 ใช้คำถามและตัวเลือกคนละชุดกับอีกสองสาย ห้ามรวมคะแนนกัน; research_v2 ใช้คำถามและสเกล 5 ระดับชุดเดียวกับ research (sa-v2) แต่หน้าจอต่างกัน (ทีละข้อ) จึงควรแยกวิเคราะห์หรือระบุสายเมื่อรวม" },
   { file: "participants", column: "sa_item_set", meaning: "ชุดคำถามแบบประเมิน (เช่น sa-v4) — ถ้าก่อน/หลังเรียนใช้คนละชุดจะเป็น \"ชุดก่อน / ชุดหลัง\" เช่น \"sa-v4 / sa-v4-post\"; ชุด sa-v4* และ sa-v3* มี 3 ตัวเลือก ส่วน sa-v2* และ sa-v1* เป็นสเกล 5 ระดับ ห้ามเทียบคะแนนข้ามสเกล; ชุด sa-v1 / sa-v1-post คือถ้อยคำเดิมก่อนปรับปรุง" },
   { file: "participants", column: "sa_pre_* / sa_post_*", meaning: "ก่อนเรียน / หลังเรียน: submitted_at เวลาส่ง, duration_sec วินาทีที่ใช้, total คะแนนรวม (ว่างถ้าตอบไม่ครบ), straight_line ตอบค่าเดียวกันทุกข้อ" },
   { file: "participants", column: "sa_pre_<nn> / sa_post_<nn>", meaning: "คำตอบข้อที่ nn — ชุด sa-v4* และ sa-v3*: 5 ใช่, 3 ไม่แน่ใจ, 1 ไม่ใช่; ชุดก่อนหน้า: 1–5; ถ้าไฟล์มีหลายชุด ชื่อคอลัมน์จะมีชื่อชุดนำหน้า — ข้อความคำถามอยู่ท้ายไฟล์นี้" },

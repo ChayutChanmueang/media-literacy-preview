@@ -66,6 +66,20 @@ const getGameId = (lessonId: string) => {
   }
 };
 
+/**
+ * เกมนี้มีปุ่ม "ข้าม" ในเกมหรือไม่ — เข้าจากโหมดเนื้อเรื่อง (ไม่ใช่โหมดอิสระ) ในโหมดปกติ (ไม่ใช่สายวิจัยใด ๆ):
+ * - G13 ต่อไอติม: ด่านปิดท้ายของสาย "รู้ทันสื่อ รู้ทันเอไอ" (สายเดิม FLOW_SEQUENCE — flowTrack ว่าง/"media-ai")
+ * - G17 โล่กันโกง: ในสาย "รู้ทันภัยหลอกลวงออนไลน์" (flowTrack "online-scam")
+ */
+function isStorySkipGame(lessonId: string): boolean {
+  const progress = progressService.getProgress();
+  if (progress?.learningMode !== "flow") return false;
+  if (progressService.getResearchTrack() || progressService.getAppMode() === "research") return false;
+  if (lessonId === FLOW_G13_ID) return !isStepTrack(progress?.flowTrack);
+  if (lessonId === "g17") return progress?.flowTrack === "online-scam";
+  return false;
+}
+
 export default function GameShellPage() {
   const params = useParams();
   const router = useRouter();
@@ -85,6 +99,9 @@ export default function GameShellPage() {
   // เกมเพื่อการเรียนรู้: จบเกมแล้วโชว์คะแนนเป็น popup ทับเกม (แบบ game-over popup ของเกมสนุก) แทนหน้า /score
   // เก็บปลายทางจริงที่ handleFinishGame คำนวณไว้ — กด "ต่อไป" แล้วค่อยไป
   const [scorePopupNext, setScorePopupNext] = useState<string | null>(null);
+  // ปุ่ม "ข้าม" ในเกม (GameSkipButton) — เฉพาะเกมสนุกที่เข้าจากโหมดเนื้อเรื่องในโหมดปกติ: G13 ท้ายสาย "รู้ทันสื่อ รู้ทันเอไอ"
+  // และ G17 ในสาย "รู้ทันภัยหลอกลวงออนไลน์" — โหมดอิสระ/โหมดวิจัยไม่มี (สาย research ต้องคงเหมือน 0.32.5)
+  const [storySkipEnabled, setStorySkipEnabled] = useState(false);
 
   useEffect(() => {
     // Verification of session
@@ -97,6 +114,7 @@ export default function GameShellPage() {
     // Session data is only available in browser storage after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLearningMode(progressService.getProgress()?.learningMode === "manual" ? "manual" : "flow");
+    setStorySkipEnabled(isStorySkipGame(lessonId));
 
     loggingService.logEvent("game_start", {
       game_id: getGameId(lessonId),
@@ -132,12 +150,12 @@ export default function GameShellPage() {
 
     // โหมดวิจัยไม่เก็บคะแนนเข้ากระดานคะแนน: ไม่เก็บ pending score ไม่ถาม "ต้องการเก็บคะแนนหรือไม่?"
     // ไปที่เดียวกับปุ่ม "ไม่" เลย (finishFunGame: Flow → แบบทดสอบหลังเรียน/หน้าจบ, โหมดอิสระ → หน้าหมวดหมู่)
-    const skipLeaderboard = (gid: string, gameScore: number) => {
+    const skipLeaderboard = (gid: string, gameScore: number, reason = "research_mode") => {
       loggingService.logEvent("leaderboard_save_skipped", {
         game_id: gid,
         lesson_id: lessonId,
         score: gameScore,
-        reason: "research_mode",
+        reason,
       });
       router.push(finishFunGame(gid));
     };
@@ -145,8 +163,9 @@ export default function GameShellPage() {
 
     // G13 ใช้ความสูงหอเป็นคะแนน เก็บไว้ชั่วคราวจนผู้เล่นยืนยันชื่อบน Leaderboard (คนละความหมายกับดาว จึงไม่ทับด้วย TEMP_AWARDED_STARS)
     if (lessonId === FLOW_G13_ID) {
-      if (research) {
-        skipLeaderboard("G13", starsEarned);
+      // `direct` (ปุ่ม "ข้าม" ในเกม / ข้ามขั้นตอนของเจ้าหน้าที่): ไม่ถามเก็บคะแนน ไปปลายทางเลยเหมือนโหมดวิจัย
+      if (research || direct) {
+        skipLeaderboard("G13", starsEarned, research ? "research_mode" : "skipped");
         return;
       }
       leaderboardScoreService.savePendingScore("G13", starsEarned);
@@ -243,6 +262,14 @@ export default function GameShellPage() {
     router.push(scorePopupNext);
   };
 
+  // ปุ่ม "ข้าม" ในเกม (โหมดเนื้อเรื่อง): จบเกมแล้วไปสเตปถัดไปเลย ไม่มี popup คะแนน/ถามเก็บคะแนน
+  // G13 → หน้าจบคอร์ส (finishFunGame), G17 → G19 (ได้ดาวเหมือนเล่นจบ เหมือนปุ่มข้ามขั้นตอนของเจ้าหน้าที่)
+  const handleStorySkip = () => {
+    loggingService.logEvent("game_skip", { game_id: getGameId(lessonId), lesson_id: lessonId, source: "story_mode" });
+    handleFinishGame(0, undefined, true);
+  };
+  const storySkip = storySkipEnabled ? handleStorySkip : undefined;
+
   useDevSkip((options) => (scorePopupNext ? handleScoreContinue() : handleFinishGame(0, undefined, options?.direct)));
 
   // "ใช่" → หน้ากรอกชื่อเพื่อเก็บคะแนน (Figma 3157:15657) เก็บเสร็จแล้วไปกระดานคะแนน
@@ -307,6 +334,7 @@ export default function GameShellPage() {
             logEvent={logEventBound}
             learningMode={learningMode}
             resultPopupCovered={resultPopupCovered}
+            onSkip={storySkip}
           />
         );
       case "g15":
@@ -314,7 +342,7 @@ export default function GameShellPage() {
       case "g16":
         return <G16ThinkBeforePost onFinish={handleFinishGame} logEvent={logEventBound} {...rounds?.g16} gameNumber={gameNumber} />;
       case "g17":
-        return <G17ScamBreaker onFinish={handleFinishGame} logEvent={logEventBound} />;
+        return <G17ScamBreaker onFinish={handleFinishGame} logEvent={logEventBound} onSkip={storySkip} />;
       case "g18":
         return <G18MemoryPads onFinish={handleFinishGame} logEvent={logEventBound} resultPopupCovered={resultPopupCovered} />;
       case "g19":

@@ -160,8 +160,9 @@ function summarizePhase(people: Map<string, Map<string, number>>, keys: string[]
     sessions: people.size,
     meanPerItem: valid.length ? round(mean(valid)) : 0,
     sd: round(sd(valid)),
-    allFive: all((a) => keys.every((k) => a.get(k) === 5)),
-    straightLine: all((a) => new Set(keys.map((k) => a.get(k))).size === 1),
+    // ไม่มีข้อร่วมให้เทียบ (เช่น ยังไม่มี post เลย) — keys.every บน array ว่างได้ true ทำให้ทุกคนถูกนับ
+    allFive: keys.length ? all((a) => keys.every((k) => a.get(k) === 5)) : 0,
+    straightLine: keys.length ? all((a) => new Set(keys.map((k) => a.get(k))).size === 1) : 0,
   };
 }
 

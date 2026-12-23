@@ -3,7 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Home, RotateCcw, Trophy, X, SkipForward, FlaskConical, ArrowLeft, ClipboardCheck } from "lucide-react";
-import { APP_MODE_COOKIE, COHORT_CODE_COOKIE, DEV_APP_MODE_COOKIE } from "@/lib/appMode";
+import {
+  APP_MODE_COOKIE,
+  COHORT_CODE_COOKIE,
+  DEV_APP_MODE_COOKIE,
+  MODE_RESET_COOKIE,
+  RESEARCH_MODE_MAX_AGE_SECONDS,
+} from "@/lib/appMode";
 import { progressService, type AppMode, type UserSession } from "@/services/progressService";
 import { loggingService } from "@/services/loggingService";
 // Also needed for its side effect: the pending pre/post queue syncs on load and on "online" from every page.
@@ -14,7 +20,8 @@ import { AudioSettingsPanel } from "@/components/AudioToggle";
 import TextSizePanel from "@/components/TextSizePanel";
 import { clearAudioSettings } from "@/lib/audio/audioSettings";
 import { DEFAULT_TEXT_SIZE, setTextSize } from "@/lib/textFit";
-import { ELDERLY_RESEARCH, researchTrackOf } from "@/lib/researchTrack";
+import { hasTextSizeControl, researchTrackOf } from "@/lib/researchTrack";
+import { RESEARCH_EXPIRED_PATH } from "@/lib/researchExpiry";
 import { DEV_SKIP_ENABLED, useDevSkipHandler } from "@/lib/devSkip";
 import pkg from "../../package.json";
 
@@ -24,6 +31,7 @@ interface AppLayoutProps {
   // โหมดของ deployment/session นี้ (อ่านฝั่ง server ใน layout.tsx)
   appMode: AppMode;
   cohortCode?: string | null;
+  resetLocalSession?: boolean;
   staffUnlocked?: boolean;
 }
 
@@ -57,11 +65,12 @@ export default function AppLayout({
   initialTheme,
   appMode,
   cohortCode = null,
+  resetLocalSession = false,
   staffUnlocked = false,
 }: AppLayoutProps) {
   // ตั้งระหว่าง render (ไม่ใช่ใน effect) เพราะ effect ของหน้าลูกรันก่อน effect ของ layout
   // และบางหน้าอ่าน getAppMode() ใน effect ตั้งแต่ mount (เช่น /lessons)
-  progressService.configureAppMode(appMode, cohortCode);
+  progressService.configureAppMode(appMode, cohortCode, resetLocalSession);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -86,6 +95,11 @@ export default function AppLayout({
     (window as unknown as { __naplabReady?: boolean }).__naplabReady = true;
   }, []);
 
+  useEffect(() => {
+    if (!resetLocalSession) return;
+    document.cookie = `${MODE_RESET_COOKIE}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+  }, [resetLocalSession]);
+
   // The other research link was opened in another tab: the stored session is no longer this page's, so load it again.
   useEffect(() => {
     const check = () => {
@@ -98,6 +112,25 @@ export default function AppLayout({
       window.removeEventListener("pageshow", check);
     };
   }, []);
+
+  // US-CF-72: moving to another page inside the app doesn't load the layout again, so ask the server where an expired
+  // session belongs. Offline the reload would only show the browser's error page; the next page load checks again.
+  useEffect(() => {
+    if (navigator.onLine && progressService.isPageExpired()) window.location.reload();
+  }, [pathname]);
+
+  // US-CF-71: the home page of a research link always shows its code in the address bar (also after the course end,
+  // the header or ☰ "หน้าแรก" lead to `/`), so a refresh or a copied URL reopens that version. The 8-hour expiry is
+  // kept by the session (modeExpiresAt is set once), so reloading with the code does not extend it.
+  useEffect(() => {
+    if (pathname !== "/" || appMode !== "research" || !cohortCode) return;
+    if (progressService.isPageExpired()) return; // the effect above is leaving research mode
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("code")?.trim().toLowerCase() === cohortCode.trim().toLowerCase()) return;
+    params.set("code", cohortCode);
+    // Only the address changes: no request, no reload (the App Router keeps useSearchParams in step)
+    window.history.replaceState(null, "", `/?${params}`);
+  }, [pathname, searchParams, appMode, cohortCode]);
 
   useEffect(() => {
     // The dev game hub (US-03-R4) must not create a session — testing a game should
@@ -200,7 +233,7 @@ export default function AppLayout({
       setTextSize(DEFAULT_TEXT_SIZE);
       loggingService.logEvent("dev_switch_app_mode", { to: nextMode });
 
-      document.cookie = `${APP_MODE_COOKIE}=${nextMode}; path=/; max-age=86400; samesite=lax`;
+      document.cookie = `${APP_MODE_COOKIE}=${nextMode}; path=/; max-age=${RESEARCH_MODE_MAX_AGE_SECONDS}; samesite=lax`;
       document.cookie = `${DEV_APP_MODE_COOKIE}=${nextMode}; path=/; max-age=31536000; samesite=lax`;
       if (nextMode === "normal") {
         document.cookie = `${COHORT_CODE_COOKIE}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
@@ -221,11 +254,15 @@ export default function AppLayout({
   };
 
   // โหมดวิจัย: ปุ่มสำหรับเจ้าหน้าที่ใน drawer — ช่วยผู้เล่นที่ติดอยู่ (เกมมีบั๊ก/เล่นไม่ผ่าน)
-  // ไม่แสดงในหน้าลงทะเบียน (/consent, /consent/location) และหน้าแบบประเมินก่อน/หลังเรียน (ข้อมูลวิจัย ห้ามข้าม)
+  // ไม่แสดงในหน้าลงทะเบียน (/consent, /consent/location) และหน้าแบบประเมินหลังเรียน (ข้อมูลวิจัย ห้ามข้าม)
+  // แบบประเมินก่อนเรียน (/self-assessment/pre/*) ข้ามได้ (US-CF-68): คำตอบที่ขาดถูกเติมและส่งเป็น is_dev_skip
+  // ซึ่งรายงาน/export/monitor ตัดออกทั้งชุด จึงไม่ปนข้อมูลวิจัย
   const isRegisterPage = pathname === "/consent" || pathname.startsWith("/consent/");
+  const isPreTestPage = pathname === "/self-assessment/pre" || pathname.startsWith("/self-assessment/pre/");
   const isPrePostPage =
     pathname.startsWith("/self-assessment/") || pathname === "/pretest" || pathname === "/posttest";
-  const showStaffSkip = appMode === "research" && !isRegisterPage && !isPrePostPage;
+  const showStaffSkip =
+    appMode === "research" && pathname !== RESEARCH_EXPIRED_PATH && !isRegisterPage && (!isPrePostPage || isPreTestPage);
   // ข้ามไปแบบประเมินหลังเรียนได้เมื่อส่งแบบประเมินก่อนเรียนแล้วเท่านั้น (ไม่งั้นข้อมูลหลังเรียนไม่มีคู่)
   const preDone = menuOpen && showStaffSkip && selfAssessmentService.hasCompleted("pre");
 
@@ -510,8 +547,8 @@ export default function AppLayout({
             </button>
           </nav>
 
-          {/* สาย elderly_research_v1 เท่านั้น: ปรับขนาดตัวอักษรของแอป (src/lib/textFit.ts) */}
-          {researchTrackOf(appMode, cohortCode) === ELDERLY_RESEARCH && <TextSizePanel />}
+          {/* สาย elderly_research_v1 และ research_v2 เท่านั้น: ปรับขนาดตัวอักษรของแอป (src/lib/textFit.ts) */}
+          {hasTextSizeControl(researchTrackOf(appMode, cohortCode)) && <TextSizePanel />}
 
           {/* โหมดวิจัย: ปุ่มสำหรับเจ้าหน้าที่ (ดู showStaffSkip) — แยกกลุ่มชัดเจน และกดแล้วต้องยืนยันอีกครั้ง */}
           {showStaffSkip && (

@@ -41,6 +41,7 @@ const TABLES = [
   { name: 'lesson_progress', where: REQ_SESSION, useCohort: true },
   { name: 'quiz_attempts', where: REQ_SESSION, useCohort: true },
   { name: 'quiz_answers', where: `EXISTS (SELECT 1 FROM public.quiz_attempts a JOIN public.sessions s ON s.id = a.session_id WHERE a.id = t.attempt_id AND s.cohort_code IS DISTINCT FROM $1)`, useCohort: true },
+  // research_track column: docs/sql/research-v2.sql must have run on both databases (the target check below stops otherwise)
   { name: 'self_assessment_submissions', where: REQ_SESSION, useCohort: true },
   { name: 'self_assessment_answers', where: `EXISTS (SELECT 1 FROM public.self_assessment_submissions b JOIN public.sessions s ON s.id = b.session_id WHERE b.submission_uuid = t.submission_uuid AND s.cohort_code IS DISTINCT FROM $1)`, useCohort: true },
   // elderly_research_v1 answers (docs/sql/elderly-research-v1.sql must have run on both databases)
@@ -65,7 +66,7 @@ function parseArgs(argv) {
 }
 function readEnvFile(f) {
   const env = {};
-  for (const l of fs.readFileSync(f, 'utf8').split('\n')) {
+  for (const l of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
     const m = l.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
     if (m) env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
   }

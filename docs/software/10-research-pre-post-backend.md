@@ -242,6 +242,14 @@ selfAssessmentService.loadDraft(phase): { answers, startedAt } | null
 - **ลำดับ deploy:** วาง [`docs/sql/elderly-research-v1.sql`](../sql/elderly-research-v1.sql) ใน Supabase SQL editor หรือรัน `DATABASE_URL=... node scripts/db/migrate-self-assessment.cjs --elderly` แล้วจึง deploy แอปและ edge function `ml_functions`
 - ไฟล์ SQL สร้างจากส่วนที่มีเครื่องหมาย `[elderly_research_v1]` ใน `docs/supabase-schema.sql` แก้ที่ schema แล้วสร้างใหม่ด้วย `--elderly --print` (มี unit test ตรวจว่าตรงกัน)
 
+### 6.6 คอลัมน์ `research_track` ของ `research_v2` (2026-12-22, US-CF-69)
+
+- `/?code=research_v2` ใช้ชุดคำถามของ `research` (`sa-v2` / `sa-v2-post`, ค่า 1–5) จึงเก็บในตารางเดิม `self_assessment_submissions` / `self_assessment_answers` และแยกด้วยคอลัมน์ใหม่ `self_assessment_submissions.research_track` (`'research_v2'` หรือ NULL — NULL = `research` หรือโหมดปกติ แถวเดิมทั้งหมดเป็น NULL)
+- `save_self_assessment_submission` ใส่ `research_v2` เมื่อคำขอมี `research_track = 'research_v2'` เท่านั้น; view `self_assessment_all_submissions` และ `research_session_tracks` รายงาน `research_v2` (ตัวกรองสายใน export / monitor ใช้ได้ทันที) — `self_assessment_pairs` ยังรวมสองสาย ให้กรองด้วย `research_session_tracks` เมื่อวิเคราะห์แยก
+- หน้าแบบประเมินเป็นแบบข้อละหน้า (`OneByOneQuestions`) แต่ตัวเลือก 5 ระดับเรียงจาก "เห็นด้วยอย่างยิ่ง" (5) ถึง "ไม่เห็นด้วยอย่างยิ่ง" (1) (`SELF_ASSESSMENT_SCALE_CHOICES`)
+- **ลำดับ deploy:** วาง [`docs/sql/research-v2.sql`](../sql/research-v2.sql) ใน Supabase SQL editor หรือรัน `DATABASE_URL=... node scripts/db/migrate-self-assessment.cjs --research-v2` (ต้องรัน `elderly-research-v1.sql` มาก่อน) แล้วจึง deploy แอปและ edge function `ml_functions` — ถ้า deploy แอปก่อน คำตอบ `research_v2` ยังบันทึกได้แต่จะถูกนับเป็น `research`
+- สร้างไฟล์ SQL ใหม่จากส่วนที่มีเครื่องหมาย `[research_v2]` ด้วย `--research-v2 --print` (มี unit test ตรวจว่าตรงกัน); `cloud-to-camt.cjs` ต้องรันไฟล์นี้บนทั้งสองฐานข้อมูลก่อน
+
 ---
 
 ## 7. Test

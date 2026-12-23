@@ -13,9 +13,14 @@ type SubmissionBody = {
 };
 
 const ELDERLY = "elderly_research_v1";
+const RESEARCH_V2 = "research_v2";
 
 /** Skips the link and onboarding: the link's cookies and a consented session cookie, as /consent/location would leave it. */
-async function addSession(context: BrowserContext, track: "research" | typeof ELDERLY, extra: Record<string, unknown> = {}) {
+async function addSession(
+  context: BrowserContext,
+  track: "research" | typeof ELDERLY | typeof RESEARCH_V2,
+  extra: Record<string, unknown> = {},
+) {
   const url = test.info().project.use.baseURL!;
   const session = {
     sessionId: crypto.randomUUID(),
@@ -23,7 +28,7 @@ async function addSession(context: BrowserContext, track: "research" | typeof EL
     consentGiven: true,
     location: { province: "เชียงใหม่", district: "เมืองเชียงใหม่", subdistrict: "ศรีภูมิ", source: "manual" },
     createdAt: new Date().toISOString(),
-    ...(track === ELDERLY ? { researchTrack: ELDERLY } : {}),
+    researchTrack: track,
     ...extra,
   };
   await context.addCookies([
@@ -264,6 +269,56 @@ test.describe("elderly_research_v1 pre/post self-assessment", () => {
 
     await page.goto("/posttest");
     await expect(page).not.toHaveURL(/\/posttest/);
+  });
+});
+
+test.describe("research_v2 pre/post self-assessment (US-CF-69)", () => {
+  test.describe.configure({ timeout: 150_000 }); // 13 questions with a 2-second countdown each
+
+  const SCALE = ["เห็นด้วยอย่างยิ่ง", "เห็นด้วย", "ไม่แน่ใจ", "ไม่เห็นด้วย", "ไม่เห็นด้วยอย่างยิ่ง"];
+  const sa2 = (total: number) => Array.from({ length: total }, (_, i) => `sa2-${String(i + 1).padStart(2, "0")}`);
+
+  test("research's 13 questions one per page with five choices, sent as research_v2", async ({ page, context }) => {
+    await addSession(context, RESEARCH_V2);
+    const submissions = await mockApi(page);
+    await page.goto("/self-assessment/pre/questions");
+    await expect(page.getByRole("radio")).toHaveCount(5);
+    expect(await page.getByRole("radio").allTextContents()).toEqual(SCALE);
+
+    const request = page.waitForRequest(isSubmit, { timeout: 120_000 });
+    for (let n = 1; n <= 13; n++) {
+      await expect(counter(page, n, 13)).toBeVisible();
+      await tapChoice(page, SCALE[(n - 1) % 5]);
+    }
+    const body = (await request).postDataJSON() as SubmissionBody & { item_set: string; research_track: string };
+
+    expect(body.item_set).toBe("sa-v2");
+    expect(body.research_track).toBe(RESEARCH_V2);
+    expect(body.item_order).toEqual(sa2(13));
+    expect(body.answers).toEqual(Object.fromEntries(sa2(13).map((id, i) => [id, 5 - (i % 5)])));
+    await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
+    await expect.poll(() => submissions.length).toBe(1);
+  });
+
+  test("the ☰ menu has the text size buttons", async ({ page, context }) => {
+    await addSession(context, RESEARCH_V2);
+    await mockApi(page);
+    await page.goto("/self-assessment/pre");
+    await page.getByLabel("เปิดเมนู").first().click();
+    await expect(page.getByRole("region", { name: "ขนาดตัวอักษร" })).toBeVisible();
+  });
+
+  test("going home inside the app keeps the code in the address, so a refresh stays on research_v2 (US-CF-71)", async ({ page, context }) => {
+    await addSession(context, RESEARCH_V2);
+    await mockApi(page);
+    await page.goto("/self-assessment/pre");
+    await page.getByLabel("เปิดเมนู").first().click();
+    await page.getByRole("button", { name: /หน้าแรก/ }).first().click();
+    await expect(page).toHaveURL(/\/\?code=research_v2$/);
+    await page.reload();
+    await expect(page).toHaveURL(/\/\?code=research_v2$/);
+    const mode = (await context.cookies()).find((c) => c.name === "naplab_ml_cohort_code")?.value;
+    expect(mode).toBe(RESEARCH_V2);
   });
 });
 

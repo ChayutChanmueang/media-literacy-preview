@@ -4,10 +4,19 @@
  */
 import { apiClient } from "./apiClient";
 import { getMeasuredTextZoom } from "@/lib/textFit";
-import { ELDERLY_RESEARCH, researchTrackOf, type ResearchTrack } from "@/lib/researchTrack";
+import {
+  assessmentStateOf,
+  isLearnerPath,
+  isOpenAfterExpiry,
+  RESEARCH_EXPIRED_PATH,
+  SELF_ASSESSMENT_DRAFT_KEY,
+} from "@/lib/researchExpiry";
+import type { SelfAssessmentPhase } from "@/lib/selfAssessmentPhase";
+import { ELDERLY_RESEARCH, RESEARCH_V2, researchTrackOf, type ResearchTrack } from "@/lib/researchTrack";
 import { UAParser } from "ua-parser-js";
 import { LEADERBOARD_PLAYER_KEY } from "./leaderboardPlayerService";
 import { LEADERBOARD_PENDING_SCORE_KEY } from "./leaderboardScoreService";
+import { RESEARCH_MODE_MAX_AGE_MS } from "@/lib/appMode";
 
 const SESSION_KEY = "naplab_ml_session";
 const PROGRESS_KEY = "naplab_ml_progress";
@@ -35,8 +44,15 @@ export interface UserSession {
   consentGiven: boolean;
   role?: string;
   isTestingGroup?: boolean;
-  /** Set only on sessions started from the elderly research link, so they never mix with another track (US-CF-60). */
-  researchTrack?: typeof ELDERLY_RESEARCH;
+  /**
+   * Set only on sessions started from a link with its own track (elderly_research_v1, research_v2), so they never mix
+   * with another track (US-CF-60, US-CF-69). Unset = normal mode or ?code=research.
+   */
+  researchTrack?: CodedTrack;
+  /** App mode captured when the session starts. Older sessions may not have this field. */
+  appMode?: AppMode;
+  /** Research sessions may not be restored after this timestamp. */
+  modeExpiresAt?: number;
   location: SessionLocation;
   deviceMetadata: DeviceMetadata | null;
   createdAt: string;
@@ -65,17 +81,39 @@ export interface UserProgress {
 let configuredAppMode: AppMode = "normal";
 let configuredCohortCode: string | null = null;
 let sessionTrackChecked = false;
+let localModeResetApplied = false;
+/** This page is being replaced by the one the expired session belongs on. */
+let leavingExpiredPage = false;
 
-const isElderlyTrack = () => researchTrackOf(configuredAppMode, configuredCohortCode) === ELDERLY_RESEARCH;
+/** Tracks recorded on the session: every research link except the original ?code=research. */
+type CodedTrack = typeof ELDERLY_RESEARCH | typeof RESEARCH_V2;
+const isCodedTrack = (track: unknown): track is CodedTrack => track === ELDERLY_RESEARCH || track === RESEARCH_V2;
 
-/** The stored session, without creating one. */
-function readStoredSession(): UserSession | null {
+/** This page's coded track, or null (normal mode or ?code=research). */
+const pageCodedTrack = (): CodedTrack | null => {
+  const track = researchTrackOf(configuredAppMode, configuredCohortCode);
+  return isCodedTrack(track) ? track : null;
+};
+
+/** A stored value from localStorage, or its cookie copy. */
+function readStored(key: string) {
   try {
-    const stored = localStorage.getItem(SESSION_KEY);
+    const stored = localStorage.getItem(key);
     if (stored) return JSON.parse(stored);
   } catch {}
-  return getCookie(SESSION_KEY);
+  return getCookie(key);
 }
+
+/** The stored session, without creating one. */
+const readStoredSession = (): UserSession | null => readStored(SESSION_KEY);
+
+const isExpiredResearch = (session: UserSession | null): session is UserSession =>
+  session?.appMode === "research" && typeof session.modeExpiresAt === "number" && session.modeExpiresAt <= Date.now();
+
+const draftKeyOf = (phase: SelfAssessmentPhase) => `${SELF_ASSESSMENT_DRAFT_KEY}_${phase}`;
+
+const assessmentOf = (session: UserSession) => (phase: SelfAssessmentPhase) =>
+  assessmentStateOf(phase, session.sessionId, readStored(draftKeyOf(phase)), readStored(PROGRESS_KEY));
 
 // Helper to set cookie (also used by selfAssessmentService)
 export function setCookie(name: string, value: unknown, days: number) {
@@ -191,12 +229,26 @@ export const progressService = {
         },
         deviceMetadata: this.getDeviceMetadata(),
         createdAt: new Date().toISOString(),
-        ...(isElderlyTrack() ? { researchTrack: ELDERLY_RESEARCH } : {}),
+        appMode: configuredAppMode,
+        ...(configuredAppMode === "research" ? { modeExpiresAt: Date.now() + RESEARCH_MODE_MAX_AGE_MS } : {}),
+        ...(pageCodedTrack() ? { researchTrack: pageCodedTrack() ?? undefined } : {}),
       };
       this.saveSession(session);
-    } else if (!session.deviceMetadata) {
-      // Populate device metadata for existing sessions on load
-      session.deviceMetadata = this.getDeviceMetadata();
+    } else {
+      let changed = false;
+      if (!session.deviceMetadata) {
+        session.deviceMetadata = this.getDeviceMetadata();
+        changed = true;
+      }
+      if (!session.appMode || (configuredAppMode === "research" && session.appMode === "normal")) {
+        session.appMode = configuredAppMode;
+        changed = true;
+      }
+      if (configuredAppMode === "research" && session.modeExpiresAt === undefined) {
+        session.modeExpiresAt = Date.now() + RESEARCH_MODE_MAX_AGE_MS;
+        changed = true;
+      }
+      if (!changed) return session;
       this.saveSession(session);
     }
 
@@ -292,11 +344,20 @@ export const progressService = {
   /**
    * Sets the app mode and optional cohort code for this request (read server-side). Called by AppLayout only.
    */
-  configureAppMode(mode: AppMode, cohortCode?: string | null) {
+  configureAppMode(mode: AppMode, cohortCode?: string | null, resetLocalSession = false) {
     configuredAppMode = mode;
     if (cohortCode !== undefined) {
       configuredCohortCode = cohortCode;
     }
+    if (resetLocalSession) {
+      if (!localModeResetApplied) {
+        this.resetAll();
+        localModeResetApplied = true;
+      }
+      sessionTrackChecked = true;
+      return;
+    }
+    localModeResetApplied = false;
     this.keepSessionOnItsTrack();
   },
 
@@ -310,24 +371,71 @@ export const progressService = {
     sessionTrackChecked = true;
     if (this.isSessionOnTrack()) return;
 
-    // An elderly session the server couldn't see: the cookies were cleared (LINE does this) but localStorage was not.
-    // Nobody chose another mode, so put the session cookie back and load the page again on its own track.
-    if (!isElderlyTrack() && !document.cookie.includes(`${LEGACY_APP_MODE_KEY}=`) && !getCookie(SESSION_KEY)) {
-      setCookie(SESSION_KEY, readStoredSession(), COOKIE_MAX_AGE_DAYS);
+    // A coded-track session (elderly_research_v1, research_v2) the server couldn't see: the cookies were cleared (LINE
+    // does this) but localStorage was not. Nobody chose another mode, so put the session cookie back and load the page
+    // again on its own track.
+    const stored = readStoredSession();
+    const restoreTrack =
+      stored?.appMode === "research" &&
+      isCodedTrack(stored.researchTrack) &&
+      typeof stored.modeExpiresAt === "number" &&
+      stored.modeExpiresAt > Date.now()
+        ? stored.researchTrack
+        : null;
+    if (
+      restoreTrack &&
+      pageCodedTrack() !== restoreTrack &&
+      !document.cookie.includes(`${LEGACY_APP_MODE_KEY}=`) &&
+      !getCookie(SESSION_KEY)
+    ) {
+      setCookie(SESSION_KEY, stored, COOKIE_MAX_AGE_DAYS);
       if (getCookie(SESSION_KEY)) {
         configuredAppMode = "research";
-        configuredCohortCode = ELDERLY_RESEARCH;
+        configuredCohortCode = restoreTrack;
         window.location.reload();
         return;
       }
     }
+    if (isExpiredResearch(stored) && isLearnerPath(window.location.pathname) && this.leaveExpiredPage(stored)) return;
     this.resetAll();
+  },
+
+  /**
+   * The session's 8 hours are over but the server couldn't see it, because the cookies were cleared (LINE) and
+   * localStorage was not: puts the cookies back and opens the unfinished self-assessment, or the "time is up" page
+   * (US-CF-72). False when cookies can't be written.
+   */
+  leaveExpiredPage(session: UserSession): boolean {
+    setCookie(SESSION_KEY, session, COOKIE_MAX_AGE_DAYS);
+    if (!getCookie(SESSION_KEY)) return false;
+    const unfinished = (["post", "pre"] as const).find((phase) => assessmentOf(session)(phase).hasDraft);
+    if (unfinished) setCookie(draftKeyOf(unfinished), readStored(draftKeyOf(unfinished)), COOKIE_MAX_AGE_DAYS);
+    leavingExpiredPage = true;
+    window.location.replace(unfinished ? `/self-assessment/${unfinished}/questions` : RESEARCH_EXPIRED_PATH);
+    return true;
+  },
+
+  /** The stored research session is past its 8 hours and this page is not one it may still show (researchExpiry.ts). */
+  isPageExpired(): boolean {
+    if (typeof window === "undefined" || leavingExpiredPage) return false;
+    const session = readStoredSession();
+    return isExpiredResearch(session) && !isOpenAfterExpiry(window.location.pathname, assessmentOf(session));
   },
 
   /** False when the stored session was started on another track than this page (e.g. the other link opened in a second tab). */
   isSessionOnTrack(): boolean {
     const session = readStoredSession();
-    return !session || (session.researchTrack === ELDERLY_RESEARCH) === isElderlyTrack();
+    if (!session) return true;
+    if (session.appMode) {
+      if (session.appMode === "normal" && this.getResearchTrack() === "research") return true;
+      if (session.appMode !== configuredAppMode) return false;
+      if (session.appMode === "research") {
+        if (typeof session.modeExpiresAt !== "number" || this.isPageExpired()) return false;
+        return (session.researchTrack ?? "research") === (this.getResearchTrack() ?? "research");
+      }
+      return true;
+    }
+    return (isCodedTrack(session.researchTrack) ? session.researchTrack : null) === pageCodedTrack();
   },
 
   /**

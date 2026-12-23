@@ -2,7 +2,7 @@
 
 **Project:** Web Application สร้างเสริมสมรรถนะรู้เท่าทันสื่อ/สแกม/AI สำหรับผู้สูงอายุ (NAPLAB Media Literacy)
 **Status:** Active | **Current Sprint:** [Sprint 06](./agile/sprint-backlog/sprint-06.md) — 🟡 Pre/Post-test + UI ชุดใหม่ + เตรียมส่งงวดที่ 2 (อบรมครบ 3 จังหวัดแล้ว: เชียงใหม่ 10 ส.ค., แพร่ 19–21 ส.ค., น่าน 18 ก.ย.) | สถานะทุก Sprint: [Sprint Planning](./agile/02-sprint-planning.md)
-**Last Updated:** 2026-12-17
+**Last Updated:** 2026-12-22 | **รายงานความคืบหน้าล่าสุด:** [2026-12-22](./agile/reports/2026-12-22-progress-report.md)
 
 > 📦 **ส่งมอบงาน (2026-12-07):** ย้าย user stories ทั้งหมด (117 ไฟล์) ไป [`agile/user-stories/archives/`](./agile/user-stories/archives/) — Status ในแต่ละไฟล์คงไว้ตามสถานะจริง ณ วันส่งมอบ (บางเรื่องยังเป็น In QA / Planned / Backlog ไม่ได้ปิดเป็น Done)
 
@@ -51,6 +51,7 @@
 - [02 — System Architecture](./software/02-architecture.md) — 🟢 v2.0 (2026-12-09): เลเยอร์, รายการ API route ครบ, data flow, security, เทสต์จริง และ PWA/offline เท่าที่ทำจริง
 - [03 — Data Schema](./software/03-data-schema.md) — 🟢 v2.0 (2026-12-09): ข้อมูลอายุ/ตำแหน่ง + PDPA, `sessions.app_mode`/`cohort_code`, `game_id`/`player_info`, `self_assessment_*` (`sa-v4`)
 - [04 — Application Flow &amp; Routing](./software/04-application-flow.md) — 🟢 ผังเส้นทาง Next.js รวม `/lessons/[id]/leaderboard` แบบกรอกชื่อครั้งแรกและแสดงอันดับเฉพาะเกมใน route
+- [แบบร่าง Flow `elderly_research_v1` v2](./agile/implementation_plan/elderly-research-v1-flow-v2.drawio) — เสนอรอ 1 นาทีที่การ์ด `section-media-ai`, ตัดการ์ด `section-online-scam` และต่อ `G15 → G1` โดยตรง ([เปิดดู](./agile/implementation_plan/elderly-research-v1-flow-v2.html))
 - [05 — Screen Design](./software/05-screen-design.md) — 🟢 การจัดวางหน้าจอผู้สูงอายุ, กระดานคะแนนแบบ popup, การ์ดหัวข้อ, แบบประเมิน, popup ผลเกม (อัปเดต 2026-12-09 — หลัก "ไม่เลื่อนจอ" เดิมถูกแทนด้วยกติกา "ทุกหน้าต้องเลื่อนได้")
 - [06 — Session & Identifier Specification](./software/06-session-specification.md) — Session ID, Hybrid storage, คุกกี้โหมด/cohort, แถว session ก่อน consent, device metadata (อัปเดต 2026-12-09)
 - [07 — Docker Service Setup](./software/07-docker-service-setup.md) — 🟢 โครงสร้างไฟล์ `docker/` (Dockerfile หลายขั้น, compose แต่ละสภาพแวดล้อม, ตัวแปร env) และ flow deploy ผ่าน Docker Hub + Portainer [NEW]
@@ -76,7 +77,7 @@
 
 - [01 — Product Backlog](./agile/01-product-backlog.md) — User stories: Must (11) / Should (7) / Nice (4) + Sprint 03B (8) + Client Feedback (15 + CF-01B/03B/09B) + Epic E-WORLD (9)
 - [02 — Sprint Planning](./agile/02-sprint-planning.md) — Roadmap ก.ค.–ต.ค. 2569 + Gantt + Risks
-- [Client Feedback Records](./agile/feedback/FB-2026-08-18-gps-consent.md) — 🆕 บันทึกผลตอบรับและข้อเสนอแนะจากผู้ทดสอบ/ลูกค้า (ล่าสุดรอบ [2026-12-17 (สายวิจัย elderly_research_v1)](./agile/feedback/FB-2026-12-17-elderly-research-v1.md), [2026-12-15 (ผู้สูงอายุในพื้นที่ — ปรับโหมดวิจัย)](./agile/feedback/FB-2026-12-15-elderly-user-feedback.md), [2026-12-11 (การใช้งานของผู้สูงอายุ)](./agile/feedback/FB-2026-12-11-senior-usability.md), [2026-08-18 (ถอด GPS หน้า Consent)](./agile/feedback/FB-2026-08-18-gps-consent.md), [2026-08-07 (ปัญหาการขยายฟอนต์)](./agile/feedback/FB-2026-08-07-font-scaling.md), [2026-08-06](./agile/feedback/FB-2026-08-06-client-feedback.md) และ [2026-07-31](./agile/feedback/FB-2026-07-31-playtest.md)) [NEW]
+- [Client Feedback Records](./agile/feedback/FB-2026-08-18-gps-consent.md) — 🆕 บันทึกผลตอบรับและข้อเสนอแนะจากผู้ทดสอบ/ลูกค้า (ล่าสุดรอบ [2026-12-22 (ลิงก์วิจัย research_v2)](./agile/feedback/FB-2026-12-22-research-v2.md), [2026-12-17 (สายวิจัย elderly_research_v1)](./agile/feedback/FB-2026-12-17-elderly-research-v1.md), [2026-12-15 (ผู้สูงอายุในพื้นที่ — ปรับโหมดวิจัย)](./agile/feedback/FB-2026-12-15-elderly-user-feedback.md), [2026-12-11 (การใช้งานของผู้สูงอายุ)](./agile/feedback/FB-2026-12-11-senior-usability.md), [2026-08-18 (ถอด GPS หน้า Consent)](./agile/feedback/FB-2026-08-18-gps-consent.md), [2026-08-07 (ปัญหาการขยายฟอนต์)](./agile/feedback/FB-2026-08-07-font-scaling.md), [2026-08-06](./agile/feedback/FB-2026-08-06-client-feedback.md) และ [2026-07-31](./agile/feedback/FB-2026-07-31-playtest.md)) [NEW]
 - [Sprint Backlogs](./agile/sprint-backlog/) — รายการงานย่อยและเป้าหมายราย Sprint (Sprint 01 - 07, 03B)
 - [Sprint 03B — Flow Restructure & Security Hotfix](./agile/sprint-backlog/sprint-03b-refinement.md) — ⚡ รื้อ Flow เรียนต่อเนื่อง (คลิป→เกม) + Autoplay fallback & 5s countdown + Supabase IPv4 Pooler Connection Hotfix v0.8.1 (Completed 80%+) [NEW]
 - [Sprint 04 — Pre-Phrae/Nan Readiness & Facilitator](./agile/sprint-backlog/sprint-04.md) — 🟡 เตรียมความพร้อมสำหรับงานลงพื้นที่แพร่ (17–18 ส.ค.) และ น่าน (24–25 ส.ค.) — Active

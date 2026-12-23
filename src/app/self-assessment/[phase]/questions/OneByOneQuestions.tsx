@@ -9,13 +9,13 @@ import { selfAssessmentService } from "@/services/selfAssessmentService";
 import { useDevSkip } from "@/lib/devSkip";
 import { useSelfAssessmentDoneGuard } from "@/lib/useSelfAssessmentDoneGuard";
 import {
-  SELF_ASSESSMENT_CHOICES,
   SELF_ASSESSMENT_CONFIRM_MODE,
   SELF_ASSESSMENT_CONFIRM_MS,
+  selfAssessmentChoicesFor,
   selfAssessmentItemsFor,
   type SelfAssessmentPhase,
 } from "@/lib/selfAssessmentPhase";
-import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
+import type { ResearchTrack } from "@/lib/researchTrack";
 import SelfAssessmentChoices from "@/components/SelfAssessmentChoices";
 
 // The choices of every question sit in the same place, so a tap meant for the previous question (made just as the
@@ -36,16 +36,18 @@ const ArrowIcon = ({ back = false }: { back?: boolean }) => (
 const NAV_CLASS =
   "flex min-h-[48px] min-w-[48px] cursor-pointer items-center gap-[4px] whitespace-nowrap text-caption text-[#5C5C5C] active:opacity-60";
 
-// elderly_research_v1: one question per page, Figma "Test without stroke" (3922:13941), US-CF-54.
+// elderly_research_v1 and research_v2: one question per page, Figma "Test without stroke" (3922:13941), US-CF-54, US-CF-69.
+// The questions and choices are the track's own (selfAssessmentPhase.ts): elderly 3 choices, research_v2 research's 5-point scale.
 // Spacing is in px, not Tailwind rem steps: the app's root font-size is 20px, which would inflate rem spacing vs Figma.
-export default function OneByOneQuestions() {
+export default function OneByOneQuestions({ track }: { track: ResearchTrack | null }) {
   const router = useRouter();
   const { phase } = useParams<{ phase: SelfAssessmentPhase }>();
   const [draft] = useState(() => selfAssessmentService.loadDraft(phase));
   const [answers, setAnswers] = useState<Record<string, number>>(draft?.answers ?? {});
-  // Fixed order, as listed in self-assessment-items.json (sa4-01…sa4-09); post adds the program-feedback
-  // items (sa4-10…sa4-13) at the end. item_order still records the order shown.
-  const statements = selfAssessmentItemsFor(phase, ELDERLY_RESEARCH);
+  // Fixed order, as listed in the track's items file (elderly sa4-01…sa4-09, research_v2 sa2-01…sa2-13); post adds the
+  // program-feedback items at the end. item_order still records the order shown.
+  const statements = selfAssessmentItemsFor(phase, track);
+  const choices = selfAssessmentChoicesFor(track);
   const lastIndex = statements.length - 1;
   const firstUnanswered = statements.findIndex((s) => !answers[s.id]);
   /** The furthest question reached: the first one without an answer */
@@ -136,7 +138,7 @@ export default function OneByOneQuestions() {
     if (blocked) return;
     const filled = { ...answers };
     for (const s of statements) {
-      filled[s.id] ??= SELF_ASSESSMENT_CHOICES[Math.floor(Math.random() * SELF_ASSESSMENT_CHOICES.length)].value;
+      filled[s.id] ??= choices[Math.floor(Math.random() * choices.length)].value;
     }
     loggingService.logEvent("self_assessment_dev_skip", { phase });
     finish(filled, true);
@@ -195,6 +197,7 @@ export default function OneByOneQuestions() {
               disabled={submitting}
               onSelect={handleSelect}
               onConfirm={confirm}
+              choices={choices}
             />
           </div>
         </div>

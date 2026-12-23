@@ -4,10 +4,10 @@ import "./globals.css";
 import AppLayout from "@/components/AppLayout";
 import AudioProvider from "@/components/AudioProvider";
 import ThaiWordJoiner from "@/components/ThaiWordJoiner";
-import { getSessionModeFromCookies, STAFF_MODE_COOKIE } from "@/lib/appMode";
+import { getSessionModeFromCookies, MODE_RESET_COOKIE, STAFF_MODE_COOKIE } from "@/lib/appMode";
 import { CLIENT_SUPPORT_SCRIPT } from "@/lib/clientSupport";
 import { notoLoopedThai } from "@/lib/fonts";
-import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
+import { hasTextSizeControl } from "@/lib/researchTrack";
 import { TEXT_FIT_SCRIPT } from "@/lib/textFit";
 
 export const metadata: Metadata = {
@@ -75,8 +75,8 @@ export default async function RootLayout({
     <html lang="th" data-theme={theme} className={notoLoopedThai.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: IOS_SAFARI_SCRIPT }} />
-        {/* US-CF-53: สาย elderly_research_v1 เท่านั้น — หักล้างขนาดตัวอักษรของเครื่อง (LINE บน Android) ก่อนวาดหน้าแรก */}
-        {researchTrack === ELDERLY_RESEARCH && <script dangerouslySetInnerHTML={{ __html: TEXT_FIT_SCRIPT }} />}
+        {/* US-CF-53: สาย elderly_research_v1 และ research_v2 (US-CF-69) เท่านั้น — หักล้างขนาดตัวอักษรของเครื่อง (LINE บน Android) ก่อนวาดหน้าแรก */}
+        {hasTextSizeControl(researchTrack) && <script dangerouslySetInnerHTML={{ __html: TEXT_FIT_SCRIPT }} />}
         {/* แจ้งผู้ใช้เมื่อเครื่อง/เบราว์เซอร์เปิดแอปไม่ได้ แทนการค้างที่ "กำลังโหลด..." — docs/software/15 */}
         <script dangerouslySetInnerHTML={{ __html: CLIENT_SUPPORT_SCRIPT }} />
         {process.env.NODE_ENV === "development" && <script dangerouslySetInnerHTML={{ __html: DEV_UNREGISTER_SW_SCRIPT }} />}
@@ -90,6 +90,7 @@ export default async function RootLayout({
           initialTheme={theme}
           appMode={appMode}
           cohortCode={cohortCode}
+          resetLocalSession={cookieStore.get(MODE_RESET_COOKIE)?.value === "1"}
           staffUnlocked={cookieStore.get(STAFF_MODE_COOKIE)?.value === "1"}
         >
           {children}

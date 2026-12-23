@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { loggingService } from "@/services/loggingService";
 import { progressService } from "@/services/progressService";
@@ -10,6 +10,7 @@ import ConfirmPopup from "@/components/ConfirmPopup";
 import { SECTION_CARDS, flowStepPath, isStepTrack, nextFlowStep, sectionCooldownMs } from "@/lib/flow";
 import { useDevSkip } from "@/lib/devSkip";
 import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
+import { clearSectionWait, sectionWaitRemainingMs } from "@/lib/sectionWait";
 
 // การ์ดหัวข้อ (RESEARCH_FLOW_STEPS / ELDERLY_FLOW_STEPS ใน src/lib/flow.ts) — บอกผู้เล่นว่าเข้าหัวข้อใหม่แล้ว
 // และเว้นจังหวะให้ดูคลิป/เนื้อหาบนจอใหญ่ร่วมกัน (เล่นเป็นกลุ่มในวงประชุม จึงไม่มีคลิปในเครื่อง)
@@ -17,12 +18,30 @@ import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 // แล้วถามยืนยันอีกครั้ง (popup) ก่อนเข้าเกม กันกดเลยไปก่อนเนื้อหาบนจอใหญ่จบ — สาย elderly_research_v1 ไม่มี popup (US-CF-57)
 // PLACEHOLDER: ข้อความ/หน้าตายังไม่ใช่ฉบับจริง
 
+const noSubscribe = () => () => {};
+
+/** ปุ่ม "ต่อไป" ของสาย elderly_research_v1: เวลารอนับต่อจากครั้งแรกที่เห็นการ์ด (US-CF-66) — mount ฝั่ง client เท่านั้น */
+function ResumableContinueButton({ sectionId, totalMs, onClick }: { sectionId: string; totalMs: number; onClick: () => void }) {
+  const [waitMs] = useState(() =>
+    sectionWaitRemainingMs(progressService.getOrCreateSession()?.sessionId ?? "", sectionId, totalMs),
+  );
+  return (
+    <Button3D onClick={onClick} cooldownMs={waitMs}>
+      ต่อไป
+    </Button3D>
+  );
+}
+
 export default function SectionCardPage() {
   const params = useParams();
   const router = useRouter();
   const sectionId = params.id as string;
   const card = SECTION_CARDS[sectionId];
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // undefined = กำลัง render ฝั่ง server ซึ่งยังไม่รู้สาย
+  const track = useSyncExternalStore(noSubscribe, () => progressService.getResearchTrack(), () => undefined);
+  const elderly = track === ELDERLY_RESEARCH;
+  const cooldownMs = sectionCooldownMs(sectionId, track ?? null);
 
   useEffect(() => {
     const session = progressService.getOrCreateSession();
@@ -35,6 +54,7 @@ export default function SectionCardPage() {
 
   const handleNext = () => {
     loggingService.logEvent("section_card_continue", { section_id: sectionId });
+    clearSectionWait(progressService.getOrCreateSession()?.sessionId ?? "", sectionId);
     const progress = progressService.getProgress();
     const next = isStepTrack(progress?.flowTrack) ? nextFlowStep(progress.flowTrack, "section", sectionId) : null;
     if (!next) {
@@ -64,7 +84,7 @@ export default function SectionCardPage() {
     <div className="flex min-h-0 flex-1 flex-col bg-white">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex min-h-full flex-col items-center justify-center gap-[48px] px-[24px] py-[28px]">
-          {card?.showWaitLabel && <p className="text-center text-display text-[#DC2626]">หยุดรอ</p>}
+          {(card?.showWaitLabel || (elderly && card?.elderlyShowWaitLabel)) && <p className="text-center text-display text-[#DC2626]">หยุดรอ</p>}
           <ClipTitleCard topLine="เข้าสู่หัวข้อ" clipName={card?.title ?? sectionId} />
           <p className="px-[12px] text-center text-body-lg text-[#4B4B4B]">
             รับชมเนื้อหาบนจอใหญ่ร่วมกัน
@@ -76,9 +96,13 @@ export default function SectionCardPage() {
 
       <div className="shrink-0 px-[24px] pb-action-bar pt-[24px]">
         {/* กดไม่ได้ช่วงแรก (มีแถบโหลดวิ่งในปุ่ม) กันกดข้ามการ์ดก่อนผู้นำกิจกรรมเริ่มเนื้อหาบนจอใหญ่ — เวลาต่างกันตามหัวข้อและสาย */}
-        <Button3D onClick={handleContinue} cooldownMs={sectionCooldownMs(sectionId, progressService.getResearchTrack())}>
-          ต่อไป
-        </Button3D>
+        {elderly && cooldownMs ? (
+          <ResumableContinueButton key={sectionId} sectionId={sectionId} totalMs={cooldownMs} onClick={handleContinue} />
+        ) : (
+          <Button3D key={track === undefined ? "server" : "client"} onClick={handleContinue} cooldownMs={cooldownMs}>
+            ต่อไป
+          </Button3D>
+        )}
       </div>
 
       {confirmOpen && (

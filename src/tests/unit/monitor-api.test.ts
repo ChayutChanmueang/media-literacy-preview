@@ -123,6 +123,19 @@ describe("summarizeSelfAssessment", () => {
     expect(summarizeSelfAssessmentBySet([], new Map(), [])).toMatchObject({ itemSet: null, otherSets: [] });
   });
 
+  it("does not count everyone as all-five when there is no common item yet (pre only)", () => {
+    const preOnly: AnswerRow[] = [];
+    for (const s of ["x1", "x2", "x3"]) {
+      preOnly.push({ session_id: s, phase: "pre", item_set: "sa-v2", item_id: "a", value: 3 });
+      preOnly.push({ session_id: s, phase: "pre", item_set: "sa-v2", item_id: "b", value: 4 });
+    }
+    const r = summarizeSelfAssessment(preOnly, new Map(), []);
+    expect(r.commonItems).toEqual([]);
+    expect(r.pre.sessions).toBe(3);
+    expect(r.pre.allFive).toBe(0);
+    expect(r.pre.straightLine).toBe(0);
+  });
+
   it("is empty-safe", () => {
     const r = summarizeSelfAssessment([], new Map(), []);
     expect(r.paired).toBeNull();

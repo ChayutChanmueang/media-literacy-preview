@@ -1,5 +1,40 @@
 # Documentation Changelog
 
+## [Unreleased] - 2026-12-22
+
+### Added
+- [2026-12-22-progress-report](./agile/reports/2026-12-22-progress-report.md): รายงานความคืบหน้าหลังขึ้น 0.34.0 (สถานะ repo, ผล build/test, งานค้าง, เรื่องที่รอตัดสินใจ); เพิ่มลิงก์ใน [index.md](./index.md)
+
+## [0.34.0] - 2026-12-22
+
+### Added
+- รายงานกิจกรรม [`dec18`](./analytics/reports-by-date/dec18/README.md): เปรียบเทียบการเข้าร่วมและผล pre/post ของ `elderly_research_v1` วันที่ 18 ธันวาคมกับรอบ 11 ธันวาคม พร้อมข้อมูล Monitor API และข้อจำกัดของการเปรียบข้ามชุดคำถาม
+- โหมดวิจัย: เพิ่ม `/?code=normal` และ `/?code=public` เพื่อออกโหมด ล้าง session ในเครื่อง และลบ `code` ออกจาก URL; คุกกี้โหมดและ `naplab_ml_session.modeExpiresAt` หมดอายุหลัง 8 ชั่วโมง โดยไม่กู้สายวิจัยกลับหลังหมดเวลา ปุ่มรีเซ็ตยังคงสายเดิม
+- [FB-2026-12-22-research-v2](./agile/feedback/FB-2026-12-22-research-v2.md): US-CF-69 ถึง US-CF-72; เพิ่มใน [01-product-backlog](./agile/01-product-backlog.md) และ [index.md](./index.md)
+- US-CF-69: ลิงก์ `/?code=research_v2` — เหมือน `research` แต่แบบประเมินก่อน/หลังเรียนเป็นข้อละหน้า (คำถาม `sa-v2` / `sa-v2-post` เดิม) ตัวเลือก 5 ระดับเรียงจากเห็นด้วยอย่างยิ่ง และมีปุ่มขนาดตัวอักษรในเมนู ☰; คำตอบอยู่ตารางเดิม แยกด้วยคอลัมน์ใหม่ `self_assessment_submissions.research_track` — **ต้องรัน [`docs/sql/research-v2.sql`](./sql/research-v2.sql) ก่อน deploy** และ deploy edge function ใหม่; `migrate-self-assessment.cjs --research-v2`; อัปเดต 06, 10 และ AGENTS.md; `docs/sql/elderly-research-v1.sql` สร้างใหม่จาก schema (รันซ้ำได้)
+
+### Changed
+- `docker/Dockerfile`: อัปเดตแพ็กเกจ Alpine ตอน build image ที่รันจริง แก้ช่องโหว่ `busybox` CVE-2026-124747 (HIGH) ที่ทำให้ `scan:image` ไม่ผ่าน
+- `scripts/db/cloud-to-camt.cjs`: อ่านไฟล์ env ที่ขึ้นบรรทัดแบบ Windows (CRLF) ได้; รัน `docs/sql/research-v2.sql` บนฐานข้อมูล CAMT แล้ว 2026-12-22 (สำรองข้อมูลก่อนรัน)
+- US-CF-72: โหมดวิจัยครบ 8 ชั่วโมง — ทำแบบประเมินที่ตอบค้างไว้ต่อจนส่งได้ในสายเดิม (เดิมรีเฟรชหรือสลับแท็บแล้วถูกล้างเป็นโหมดปกติและเปลี่ยนชุดคำถาม) หน้าอื่นไปหน้าใหม่ `/session-expired`; โหมดปกติเปิด `/self-assessment/*` ไม่ได้ — อัปเดต [06 §3.1.1](./software/06-session-specification.md)
+- US-CF-70: เปิดลิงก์ `?code=` ลบค่าสวิตช์โหมด dev ที่ค้างไว้ (dev build) ลิงก์จึงเปิดโหมดของตัวเองเสมอ
+- US-CF-71: หน้าแรกในโหมดวิจัยเติม `?code=<รหัสลิงก์>` ใน URL เสมอ (หลังจบคอร์ส, หัวเว็บ, ☰ "หน้าแรก") รีเฟรชแล้วอยู่เวอร์ชันเดิม (`AppLayout`) — อัปเดต [06 §3.1.1](./software/06-session-specification.md)
+
+## [0.33.3] - 2026-12-17
+
+### Changed
+- [FB-2026-12-17-elderly-research-v1](./agile/feedback/FB-2026-12-17-elderly-research-v1.md): US-CF-68 การ์ด `section-media-ai` ของ `elderly_research_v1` รอ 10 วินาที (เดิม 60) และเจ้าหน้าที่กด "ข้ามขั้นตอนนี้" ในหน้าแบบประเมินก่อนเรียนได้ (ส่งเป็น `is_dev_skip`); หลังเรียนยังข้ามไม่ได้
+
+## [0.33.2] - 2026-12-17
+
+### Added
+- [FB-2026-12-17-elderly-research-v1](./agile/feedback/FB-2026-12-17-elderly-research-v1.md): US-CF-66 / US-CF-67 (เฉพาะ `elderly_research_v1`) การ์ดหัวข้อแรกขึ้น "หยุดรอ" 60 วินาที refresh แล้วนับต่อ และตัดการ์ดหัวข้อที่ 2 ออกจากสาย (แทน US-CF-65)
+- [elderly-research-v1-flow-v2.drawio](./agile/implementation_plan/elderly-research-v1-flow-v2.drawio): แบบร่าง flow ใหม่สำหรับรอ 1 นาทีที่การ์ด `section-media-ai` และตัดการ์ด `section-online-scam` ออกจากสาย ([หน้าเปิดดู](./agile/implementation_plan/elderly-research-v1-flow-v2.html))
+- [2026-12-17-handoff-elderly-research-v1-db](./agile/reports/2026-12-17-handoff-elderly-research-v1-db.md): hand-off ขั้นตอนสร้างตาราง `elderly_self_assessment_*` บนฐาน CAMT ด้วย `camt-portainer.cjs schema` (ตรวจ → dry run → commit พร้อมสำรอง) และปัญหาค้างจากการทดสอบ 17 ธ.ค. (lockfile ไม่ตรงทุก branch, เน็ตหลุดตอนส่งแบบประเมินข้อสุดท้าย, ปุ่มเมนู < 48px)
+
+### Fixed
+- รวม `fix/monitor-allfive`: `/api/monitor/self-assessment` นับ `allFive` / `straightLine` เป็น 0 เมื่อยังไม่มีข้อร่วมให้เทียบ (เดิมนับทุกคนเมื่อมีแต่ pre)
+
 ## [0.33.1] - 2026-12-17
 
 ### Changed

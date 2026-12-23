@@ -6,6 +6,7 @@ import { notoLoopedThai } from "@/lib/fonts";
 import Button3D from "@/components/Button3D";
 import GameIntro from "@/components/GameIntro";
 import GameStageHeader from "@/components/GameStageHeader";
+import GameSkipButton from "@/components/GameSkipButton";
 import DATA from "@/data/g17-levels.json";
 import { hashString, mulberry32, todaySeed, type Rng } from "@/lib/seededRandom";
 import { audio } from "@/lib/audio/audioEngine";
@@ -50,6 +51,9 @@ type Picture = {
 type Props = {
   onFinish: (stars: number) => void;
   logEvent: (event: string, payload?: Record<string, unknown>) => void;
+  /** Story Mode "รู้ทันภัยหลอกลวงออนไลน์" only (the page decides): shows the "ข้าม" button in the header in place
+   *  of the dev "ข้ามด่าน" button — the page ends the game and moves on without any popup */
+  onSkip?: () => void;
 };
 
 type Phase = "intro" | "playing" | "levelClear";
@@ -802,8 +806,11 @@ const starsFor = (misses: number) => (misses <= 3 ? 3 : misses <= 8 ? 2 : 1);
 // every box must be broken to clear a stage
 const bricksAlive = (world: World) => world.bricks.filter((b) => b.alive).length;
 
-export default function G17ScamBreaker({ onFinish, logEvent }: Props) {
+export default function G17ScamBreaker({ onFinish, logEvent, onSkip }: Props) {
   const [phase, setPhase] = useState<Phase>("intro");
+  // when the first stage started — the "ข้าม" button's wait counts from here, not from each stage
+  // (the header unmounts on the level-clear screen)
+  const [playClockStart, setPlayClockStart] = useState<number | undefined>(undefined);
   const [levelIdx, setLevelIdx] = useState(0);
   const [bricksLeft, setBricksLeft] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
@@ -863,6 +870,7 @@ export default function G17ScamBreaker({ onFinish, logEvent }: Props) {
     setLevelIdx(idx);
     setBricksLeft(0);
     setToast(null);
+    setPlayClockStart((t) => t ?? Date.now());
     setPhase("playing");
   };
 
@@ -1391,7 +1399,8 @@ export default function G17ScamBreaker({ onFinish, logEvent }: Props) {
         right={{ label: "ด่าน", value: levelIdx + 1, ariaLabel: `ด่าน ${levelIdx + 1} จาก ${LEVELS.length}` }}
       >
         {/* QA only (same idea as G13's skip-timer) — jump to the next stage layout without playing it out */}
-        {process.env.NODE_ENV === "development" && (
+        {onSkip && <GameSkipButton onSkip={onSkip} clockStart={playClockStart} />}
+        {!onSkip && process.env.NODE_ENV === "development" && (
           <button
             type="button"
             onClick={() => {

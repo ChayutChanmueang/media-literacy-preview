@@ -102,8 +102,11 @@ describe("elderly_research_v1 answers in their own tables (US-CF-63)", () => {
       )
         .map((r) => r.def.replaceAll("elderly_", ""))
         .sort();
-    expect(await columns(`elderly_self_assessment_${kind}`)).toEqual(await columns(`self_assessment_${kind}`));
-    expect(await rules(`elderly_self_assessment_${kind}`)).toEqual(await rules(`self_assessment_${kind}`));
+    // research_track tells research_v2 apart in the original table only (US-CF-69): elderly rows are all one track
+    const original = (await columns(`self_assessment_${kind}`)).filter((c) => c.column_name !== "research_track");
+    const originalRules = (await rules(`self_assessment_${kind}`)).filter((def) => !def.includes("research_track"));
+    expect(await columns(`elderly_self_assessment_${kind}`)).toEqual(original);
+    expect(await rules(`elderly_self_assessment_${kind}`)).toEqual(originalRules);
   });
 
   it("puts each track's answers in its own tables; a submission without a track goes to the original ones", async () => {

@@ -86,11 +86,12 @@ test("research mode: staff skip to the post-test", async ({ page, context, baseU
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("naplab_ml_progress")!).currentStep)).toBe("post-test");
 });
 
-test("research mode: staff buttons hidden on register and pre/post pages; post-test needs the pre-test", async ({ page, context, baseURL }) => {
+test("research mode: staff buttons hidden on the post-test page; post-test needs the pre-test", async ({ page, context, baseURL }) => {
   await setup(context, baseURL!, "research");
   await page.route("**/api/**", (route) => route.fulfill({ status: 200, json: {} }));
 
-  for (const path of ["/consent", "/self-assessment/pre"]) {
+  // /consent itself redirects a registered session on to the pre-test, so only the post-test is checked here
+  for (const path of ["/self-assessment/post"]) {
     await page.goto(path);
     await page.getByRole("button", { name: "เปิดเมนู" }).click();
     await expect(page.getByRole("dialog", { name: "เมนู" })).toBeInViewport();
@@ -103,6 +104,31 @@ test("research mode: staff buttons hidden on register and pre/post pages; post-t
   await page.getByTestId("floating-menu-button").click();
   await expect(page.getByTestId("staff-skip-step")).toBeEnabled();
   await expect(page.getByTestId("staff-skip-to-post-test")).toBeDisabled();
+});
+
+test("research mode: staff can skip the pre-test, and its filled answers are sent as a dev skip (US-CF-68)", async ({ page, context, baseURL }) => {
+  await setup(context, baseURL!, "research");
+  const sent: { is_dev_skip?: boolean; phase?: string }[] = [];
+  await page.route("**/api/**", (route) => {
+    if (route.request().url().includes("/api/self-assessment") && route.request().method() === "POST") {
+      sent.push(route.request().postDataJSON());
+    }
+    return route.fulfill({ status: 200, json: {} });
+  });
+  const skipStep = async () => {
+    await page.getByRole("button", { name: "เปิดเมนู" }).click();
+    await expect(page.getByTestId("staff-skip-to-post-test")).toBeDisabled(); // no pre-test yet
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByTestId("staff-skip-step").click();
+  };
+
+  await page.goto("/self-assessment/pre");
+  await skipStep();
+  await expect(page).toHaveURL(/\/self-assessment\/pre\/questions$/);
+  await skipStep();
+  await expect(page).toHaveURL(/\/self-assessment\/pre\/complete$/);
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
+  expect(sent[0]).toMatchObject({ phase: "pre", is_dev_skip: true });
 });
 
 test("normal mode: no floating ☰", async ({ page, context, baseURL }) => {

@@ -20,6 +20,8 @@ RUN npm run build
 
 FROM node:24-alpine AS runner
 WORKDIR /app
+# base image อาจตามหลังตัวแก้ช่องโหว่ของ Alpine: ต้องได้ busybox >= 1.38.0-r12 (CVE-2026-124747, HIGH) ไม่งั้น scan:image ไม่ผ่าน
+RUN apk upgrade --no-cache && apk info -e 'busybox>=1.38.0-r12'
 ENV NODE_ENV=production
 ENV PORT=8080
 ENV NEXT_TELEMETRY_DISABLED=1

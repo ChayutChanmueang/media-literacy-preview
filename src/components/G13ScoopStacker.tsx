@@ -20,6 +20,7 @@ import {
   stepCatchBottom,
 } from "@/lib/g13Game";
 import GameIntro from "./GameIntro";
+import GameSkipButton from "./GameSkipButton";
 import { seededStream, todaySeed, type Rng } from "@/lib/seededRandom";
 import { stageScale } from "@/lib/gameViewport";
 import { useStageScale } from "@/lib/useStageScale";
@@ -37,6 +38,9 @@ type Props = {
   /** The page has opened its own popup (save-score question / name entry) on top of the result popup —
    *  the result popup drops its dim so it sits under the top popup's dim with the game */
   resultPopupCovered?: boolean;
+  /** Story Mode "รู้ทันสื่อ รู้ทันเอไอ" only (the page decides): shows the "ข้าม" button in the header in place of
+   *  the dev skip buttons — the page ends the game and moves on without any popup */
+  onSkip?: () => void;
 };
 
 type GamePhase = "intro" | "playing" | "summary";
@@ -558,7 +562,7 @@ function drawSky(context: CanvasRenderingContext2D, world: GameWorld, top: numbe
   }
 }
 
-export default function G13ScoopStacker({ onFinish, logEvent, learningMode = "flow", resultPopupCovered = false }: Props) {
+export default function G13ScoopStacker({ onFinish, logEvent, learningMode = "flow", resultPopupCovered = false, onSkip }: Props) {
   const [phase, setPhase] = useState<GamePhase>("intro");
   const [timeLeft, setTimeLeft] = useState(SESSION_TIME_SECONDS);
   const [height, setHeight] = useState(0);
@@ -1593,7 +1597,8 @@ export default function G13ScoopStacker({ onFinish, logEvent, learningMode = "fl
             }
             right={{ label: "ความสูง", value: `${height} ชั้น`, ariaLabel: `สูง ${height} ชั้น` }}
           >
-            {process.env.NODE_ENV === "development" && inTutorial && (
+            {onSkip && phase === "playing" && <GameSkipButton onSkip={onSkip} />}
+            {!onSkip && process.env.NODE_ENV === "development" && inTutorial && (
               <button
                 type="button"
                 onClick={() => endTutorial(true)}
@@ -1604,7 +1609,7 @@ export default function G13ScoopStacker({ onFinish, logEvent, learningMode = "fl
                 ข้ามฝึก
               </button>
             )}
-            {process.env.NODE_ENV === "development" && !inTutorial && (
+            {!onSkip && process.env.NODE_ENV === "development" && !inTutorial && (
               <button
                 type="button"
                 onClick={() => {

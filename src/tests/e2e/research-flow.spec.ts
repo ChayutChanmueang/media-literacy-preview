@@ -45,11 +45,18 @@ async function finishGame(page: Page, nextPath: string) {
 }
 
 test("elderly_research_v1: one tap from the topic card to the first item, fixed rounds, then the post-test", async ({ page, context, baseURL }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   await setup(page, context, baseURL!, ELDERLY, { currentStep: "lessons", stars: {}, ...PRE_DONE });
   await page.goto("/lessons");
   await expect(page).toHaveURL(/section-media-ai\/section$/);
-  await tap(page, "ต่อไป");
+  // the first card waits 10 s (US-CF-68, was 60 s in US-CF-66), and a reload carries on instead of starting over
+  const bar = page.getByTestId("button-cooldown-bar");
+  await expect(page.getByText("หยุดรอ")).toBeVisible();
+  await expect(bar).toHaveAttribute("style", /10000ms|10s/);
+  await page.waitForTimeout(3000);
+  await page.reload();
+  await expect(bar).toHaveAttribute("style", /[ :][5-7]\d{3}ms|[ :][5-7](\.\d+)?s/);
+  await page.getByRole("button", { name: "ต่อไป", exact: true }).click({ timeout: 20_000 });
 
   // G16
   await expect(page).toHaveURL(/\/g16\/game$/);
@@ -86,13 +93,8 @@ test("elderly_research_v1: one tap from the topic card to the first item, fixed 
   await tap(page, "กดเพื่อไปต่อ"); // reading → end page
   await expect(page.getByText("ถามครบแล้ว", { exact: true })).toBeVisible();
   await tap(page, "กดเพื่อไปต่อ");
-  await finishGame(page, "/section-online-scam/section");
+  await finishGame(page, "/topic-1/game"); // no second card (US-CF-67)
 
-  // the second card waits 15 s (US-CF-65), then opens its game
-  await expect(page.getByText("หยุดรอ")).toBeVisible();
-  await expect(page.getByTestId("button-cooldown-bar")).toHaveAttribute("style", /15000ms|15s/);
-  await page.getByRole("button", { name: "ต่อไป", exact: true }).click({ timeout: 25_000 });
-  await expect(page).toHaveURL(/\/topic-1\/game$/);
   for (const [i, answer] of ["ปลอม", "จริง"].entries()) {
     await expect(page.getByText("เกมที่ 4", { exact: true })).toBeVisible();
     await expect(page.getByText(`ข้อความที่ ${i + 1}/2`, { exact: true })).toBeVisible();
@@ -232,7 +234,7 @@ test("links: each opens its own version, switching starts a new session, and los
   await expect(version(ELDERLY)).toBeVisible();
   expect((await stored()).sessionId).toBe(elderly);
 
-  // the 24-hour cookies have expired
+  // the mode and cohort cookies were cleared while the eight-hour session is still active
   await context.clearCookies({ name: "naplab_ml_app_mode" });
   await context.clearCookies({ name: "naplab_ml_cohort_code" });
   await page.goto("/lessons");
@@ -261,6 +263,12 @@ test("links: each opens its own version, switching starts a new session, and los
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem("naplab_ml_progress") ?? "{}"));
   expect(progress.stars ?? {}).toEqual({});
 
+  await page.goto("/?code=normal");
+  await expect(page).toHaveURL("http://localhost:3000/");
+  await expect.poll(async () => (await stored())?.appMode).toBe("normal");
+  expect((await stored()).researchTrack).toBeUndefined();
+  expect((await stored()).modeExpiresAt).toBeUndefined();
+
   await page.goto("/?code=unknown");
-  await expect(version(ELDERLY)).toBeVisible();
+  await expect(version("normal")).toBeVisible();
 });

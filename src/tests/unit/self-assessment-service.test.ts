@@ -14,11 +14,11 @@ vi.mock("@/services/loggingService", () => ({ loggingService: { logEvent: vi.fn(
 
 import ITEMS from "@/data/self-assessment-items.json";
 import { apiClient, ApiHttpError } from "@/services/apiClient";
+import { SELF_ASSESSMENT_DRAFT_KEY } from "@/lib/researchExpiry";
 import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
 import { loggingService } from "@/services/loggingService";
 import { progressService } from "@/services/progressService";
 import {
-  SELF_ASSESSMENT_DRAFT_KEY,
   SELF_ASSESSMENT_PENDING_KEY,
   selfAssessmentService,
 } from "@/services/selfAssessmentService";

@@ -4,15 +4,19 @@ import {
   SELF_ASSESSMENT_CHOICES,
   SELF_ASSESSMENT_CONFIRM_MODE,
   SELF_ASSESSMENT_CONFIRM_MS,
+  type SelfAssessmentChoice,
   type SelfAssessmentConfirmMode,
 } from "@/lib/selfAssessmentPhase";
 
 // Figma "Component 73" (3922:13762): pastel face on a 4px colour edge. `fill` covers the face of the chosen answer and
 // is what the countdown bar is drawn with; for red it is lighter than the edge so the black label keeps its contrast.
+// 4 and 2 (research_v2's 5-point scale, US-CF-69) take edge/pale/dark from the ?code=research scale (ScaleQuestions).
 const COLORS: Record<number, { edge: string; pale: string; fill: string; dark: string }> = {
   5: { edge: "#84CE2F", pale: "#DCEEE3", fill: "#A9DD6C", dark: "#54841D" },
-  1: { edge: "#C81F2A", pale: "#FBE3DE", fill: "#F2A29B", dark: "#7D141B" },
+  4: { edge: "#B5D930", pale: "#E9F2E5", fill: "#CDE775", dark: "#71871F" },
   3: { edge: "#F4C741", pale: "#FBF3D9", fill: "#F7D46B", dark: "#866D22" },
+  2: { edge: "#F4912E", pale: "#FBEBD9", fill: "#F8B672", dark: "#86521D" },
+  1: { edge: "#C81F2A", pale: "#FBE3DE", fill: "#F2A29B", dark: "#7D141B" },
 };
 
 interface SelfAssessmentChoicesProps {
@@ -25,9 +29,11 @@ interface SelfAssessmentChoicesProps {
   onSelect: (value: number) => void;
   onConfirm: () => void;
   confirmMode?: SelfAssessmentConfirmMode;
+  /** In on-screen order; defaults to ใช่ / ไม่ใช่ / ไม่แน่ใจ (elderly_research_v1) */
+  choices?: readonly SelfAssessmentChoice[];
 }
 
-/** The ใช่ / ไม่ใช่ / ไม่แน่ใจ buttons of one self-assessment question (US-CF-54). The page owns the countdown timer. */
+/** The answer buttons of one self-assessment question (US-CF-54, US-CF-69). The page owns the countdown timer. */
 export default function SelfAssessmentChoices({
   labelledBy,
   saved,
@@ -36,12 +42,13 @@ export default function SelfAssessmentChoices({
   onSelect,
   onConfirm,
   confirmMode = SELF_ASSESSMENT_CONFIRM_MODE,
+  choices = SELF_ASSESSMENT_CHOICES,
 }: SelfAssessmentChoicesProps) {
   const selected = pending ?? saved;
 
   return (
     <div role="radiogroup" aria-labelledby={labelledBy} className="flex w-full flex-col gap-[20px]">
-      {SELF_ASSESSMENT_CHOICES.map(({ value, label }) => {
+      {choices.map(({ value, label }) => {
         const color = COLORS[value];
         const isSelected = selected === value;
         const isPending = pending === value;

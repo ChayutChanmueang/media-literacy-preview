@@ -79,7 +79,7 @@ describe.each<[ResearchTrack, typeof RESEARCH_FLOW_STEPS, string[]]>([
   ["research", RESEARCH_FLOW_STEPS, ["/lessons/flow-g13/game"]], // as in 0.32.5
   [ELDERLY_RESEARCH, ELDERLY_FLOW_STEPS, []],
 ])("%s flow track", (track, steps, ending) => {
-  it("runs section → G16 → G3 → G15 → section → G1 → G6, then G13 only on ?code=research, with no videos", () => {
+  it("runs section → G16 → G3 → G15 → (section on ?code=research only) → G1 → G6, then G13 only on ?code=research, with no videos", () => {
     let step = steps[0];
     const paths = [flowStepPath(step)];
     for (let next = nextFlowStep(track, step.kind, step.id); next; next = nextFlowStep(track, step.kind, step.id)) {
@@ -91,7 +91,7 @@ describe.each<[ResearchTrack, typeof RESEARCH_FLOW_STEPS, string[]]>([
       "/lessons/g16/game",
       "/lessons/topic-3/game",
       "/lessons/g15/game",
-      "/lessons/section-online-scam/section",
+      ...(track === "research" ? ["/lessons/section-online-scam/section"] : []),
       "/lessons/topic-1/game",
       "/lessons/topic-6/game",
       ...ending,
@@ -110,16 +110,16 @@ describe.each<[ResearchTrack, typeof RESEARCH_FLOW_STEPS, string[]]>([
     expect(id({})).toBe("section-media-ai");
     expect(id({ g16: 3 })).toBe("topic-3");
     expect(id({ g16: 3, "topic-3": 3 })).toBe("g15");
-    expect(id({ g16: 3, "topic-3": 3, g15: 3 })).toBe("section-online-scam");
+    expect(id({ g16: 3, "topic-3": 3, g15: 3 })).toBe(track === "research" ? "section-online-scam" : "topic-1");
     expect(id({ g16: 3, "topic-3": 3, g15: 3, "topic-1": 3 })).toBe("topic-6");
   });
 });
 
 describe("research tracks", () => {
-  it("wait 15 s on the second topic card on elderly_research_v1, and still 60 s on research (US-CF-65)", () => {
+  it("wait 10 s on the first topic card on elderly_research_v1; research stays 5 s / 60 s (US-CF-66, US-CF-68)", () => {
     const waits = (track: ResearchTrack) =>
       ["section-media-ai", "section-online-scam"].map((id) => sectionCooldownMs(id, track));
-    expect(waits(ELDERLY_RESEARCH)).toEqual([5000, 15_000]);
+    expect(waits(ELDERLY_RESEARCH)[0]).toBe(10_000);
     expect(waits("research")).toEqual([5000, 60_000]);
     expect(sectionCooldownMs("unknown", ELDERLY_RESEARCH)).toBeUndefined();
   });

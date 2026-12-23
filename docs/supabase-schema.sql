@@ -543,13 +543,19 @@ JOIN public.elderly_self_assessment_scores post
                          WHERE qi.item_set = post.item_set AND qi.item_id = pi.item_id AND qi.text = pi.text))
 WHERE pre.phase = 'pre' AND pre.is_complete AND post.is_complete;
 
--- Both tracks together, with research_track telling them apart (NULL = normal mode). Read these to compare or
--- export both; write only through save_self_assessment_submission().
+-- [research_v2] begin
+-- Answers from /?code=research_v2 (US-CF-69) share research's tables and questions (sa-v2 / sa-v2-post, 1-5 scale);
+-- this column tells them apart. NULL = what every row was before it: ?code=research, or normal mode.
+ALTER TABLE public.self_assessment_submissions
+    ADD COLUMN IF NOT EXISTS research_track TEXT CHECK (research_track IN ('research_v2'));
+
+-- Every track together, with research_track telling them apart (NULL = normal mode). Read these to compare or
+-- export them; write only through save_self_assessment_submission().
 CREATE OR REPLACE VIEW public.self_assessment_all_submissions
 WITH (security_invoker = true) AS
 SELECT submission_uuid, session_id, phase, item_set, started_at, submitted_at, received_at, app_mode, app_version,
        is_dev_skip, source, source_log_id, client_meta,
-       CASE WHEN app_mode = 'normal' THEN NULL ELSE 'research' END AS research_track
+       CASE WHEN app_mode = 'normal' THEN NULL ELSE COALESCE(research_track, 'research') END AS research_track
 FROM public.self_assessment_submissions
 UNION ALL
 SELECT submission_uuid, session_id, phase, item_set, started_at, submitted_at, received_at, app_mode, app_version,
@@ -564,7 +570,7 @@ UNION ALL
 SELECT submission_uuid, item_set, item_id, value, shown_position FROM public.elderly_self_assessment_answers;
 
 -- The track of every session, to split game results and events too: join action_logs, lesson_progress or
--- player_info on session_id. Elderly answers decide first, so renaming a cohort does not move a participant.
+-- player_info on session_id. Answers decide first (elderly, then research_v2), so renaming a cohort does not move a participant.
 CREATE OR REPLACE VIEW public.research_session_tracks
 WITH (security_invoker = true) AS
 SELECT s.id AS session_id,
@@ -573,12 +579,18 @@ SELECT s.id AS session_id,
            THEN 'elderly_research_v1'
          WHEN s.app_mode = 'research' AND lower(btrim(s.cohort_code)) = 'elderly_research_v1'
            THEN 'elderly_research_v1'
+         WHEN EXISTS (SELECT 1 FROM public.self_assessment_submissions v
+                      WHERE v.session_id = s.id AND v.research_track = 'research_v2')
+           THEN 'research_v2'
+         WHEN s.app_mode = 'research' AND lower(btrim(s.cohort_code)) = 'research_v2'
+           THEN 'research_v2'
          WHEN s.app_mode = 'research'
               OR EXISTS (SELECT 1 FROM public.self_assessment_submissions r
                          WHERE r.session_id = s.id AND r.app_mode IS DISTINCT FROM 'normal')
            THEN 'research'
        END AS research_track
 FROM public.sessions s;
+-- [research_v2] end
 
 ALTER TABLE public.elderly_self_assessment_submissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.elderly_self_assessment_answers ENABLE ROW LEVEL SECURITY;
@@ -595,8 +607,10 @@ FROM anon, authenticated;
 -- ============================================================================
 
 -- [elderly_research_v1] begin
+-- [research_v2] begin
 -- req.research_track = 'elderly_research_v1' saves to the elderly tables; anything else (including requests queued
--- by an older app, which have no research_track) saves to the original tables.
+-- by an older app, which have no research_track) saves to the original tables, with research_track kept only for
+-- 'research_v2' (NULL means research or normal mode, as in every row from before US-CF-69).
 CREATE OR REPLACE FUNCTION public.save_self_assessment_submission(req jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -649,7 +663,7 @@ BEGIN
   ELSE
     INSERT INTO public.self_assessment_submissions (
       submission_uuid, session_id, phase, item_set, started_at, submitted_at,
-      app_mode, app_version, is_dev_skip, source, client_meta
+      app_mode, app_version, is_dev_skip, source, client_meta, research_track
     ) VALUES (
       (req->>'submission_uuid')::uuid,
       (req->>'session_id')::uuid,
@@ -661,7 +675,8 @@ BEGIN
       NULLIF(req->>'app_version', ''),
       COALESCE((req->>'is_dev_skip')::boolean, false),
       'client',
-      client_meta
+      client_meta,
+      CASE WHEN req->>'research_track' = 'research_v2' THEN 'research_v2' END
     )
     ON CONFLICT DO NOTHING
     RETURNING * INTO inserted;
@@ -708,6 +723,7 @@ BEGIN
   );
 END;
 $fn$;
+-- [research_v2] end
 -- [elderly_research_v1] end
 
 CREATE OR REPLACE FUNCTION public.upsert_lesson_progress(req jsonb)

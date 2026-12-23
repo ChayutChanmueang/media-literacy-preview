@@ -6,13 +6,17 @@ import {
   APP_MODE_COOKIE,
   COHORT_CODE_COOKIE,
   DEV_APP_MODE_COOKIE,
+  EXPIRED_PAGE_OPEN_COOKIE,
   getServerAppMode,
   getSessionModeFromCookies,
+  isResearchModeExpired,
+  matchModeCode,
   matchResearchCode,
+  MODE_RESET_COOKIE,
   STAFF_MODE_COOKIE,
   verifyStaffPin,
 } from "@/lib/appMode";
-import { ELDERLY_RESEARCH } from "@/lib/researchTrack";
+import { ELDERLY_RESEARCH, RESEARCH_V2 } from "@/lib/researchTrack";
 import { proxy } from "@/proxy";
 
 describe("appMode helpers", () => {
@@ -65,6 +69,20 @@ describe("appMode helpers", () => {
       for (const code of ["other", "elderly_research_v2", "", null, undefined]) expect(matchResearchCode(code)).toBeNull();
     });
 
+    describe("matchModeCode", () => {
+      it("parses research and normal entry links into one typed command", () => {
+        vi.stubEnv("RESEARCH_ACCESS_CODE", "");
+        expect(matchModeCode("normal")).toEqual({ appMode: "normal" });
+        expect(matchModeCode(" Public ")).toEqual({ appMode: "normal" });
+        expect(matchModeCode("research")).toEqual({ appMode: "research", cohortCode: "research" });
+        expect(matchModeCode("elderly_research_v1")).toEqual({
+          appMode: "research",
+          cohortCode: ELDERLY_RESEARCH,
+        });
+        expect(matchModeCode("unknown")).toBeNull();
+      });
+    });
+
     it("follows a custom RESEARCH_ACCESS_CODE without changing the elderly link", () => {
       vi.stubEnv("RESEARCH_ACCESS_CODE", "  CAMT-2026 ");
       expect(matchResearchCode("camt-2026")).toBe("CAMT-2026");
@@ -105,18 +123,35 @@ describe("appMode helpers", () => {
     });
 
     const session = (extra: object) => encodeURIComponent(JSON.stringify({ sessionId: "s", consentGiven: true, ageGroup: "60-69", ...extra }));
+    const resolveCookies = (cookies: Record<string, string>) => ({
+      get: (name: string) => (name in cookies ? { value: cookies[name] } : undefined),
+    });
     const resolve = (cookies: Record<string, string>) =>
-      getSessionModeFromCookies({ get: (name) => (name in cookies ? { value: cookies[name] } : undefined) });
+      getSessionModeFromCookies(resolveCookies(cookies));
 
-    it.each(["normal", "research"])("keeps an elderly session on its track once the 24-hour cookies are gone (APP_MODE=%s)", (env) => {
+    it.each(["normal", "research"])("keeps an unexpired elderly session on its track once mode cookies are gone (APP_MODE=%s)", (env) => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("APP_MODE", env);
       const elderly = { appMode: "research", cohortCode: ELDERLY_RESEARCH, researchTrack: ELDERLY_RESEARCH };
-      expect(resolve({ naplab_ml_session: session({ researchTrack: ELDERLY_RESEARCH }) })).toEqual(elderly);
-      expect(resolve({ naplab_ml_session: decodeURIComponent(session({ researchTrack: ELDERLY_RESEARCH })) })).toEqual(elderly);
+      const active = {
+        appMode: "research",
+        researchTrack: ELDERLY_RESEARCH,
+        modeExpiresAt: Date.now() + 60_000,
+      };
+      expect(resolve({ naplab_ml_session: session(active) })).toEqual(elderly);
+      expect(resolve({ naplab_ml_session: decodeURIComponent(session(active)) })).toEqual(elderly);
       // any other session falls back to the deployment's mode, as before
       expect(resolve({ naplab_ml_session: session({}) }).appMode).toBe(env);
       expect(resolve({ naplab_ml_session: "not json" }).appMode).toBe(env);
+    });
+
+    it("keeps an unexpired research_v2 session on its track once mode cookies are gone (US-CF-69)", () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("APP_MODE", "normal");
+      const naplab_ml_session = session({ appMode: "research", researchTrack: RESEARCH_V2, modeExpiresAt: Date.now() + 60_000 });
+      expect(resolve({ naplab_ml_session })).toEqual({ appMode: "research", cohortCode: RESEARCH_V2, researchTrack: RESEARCH_V2 });
+      const expired = session({ appMode: "research", researchTrack: RESEARCH_V2, modeExpiresAt: Date.now() - 1 });
+      expect(resolve({ naplab_ml_session: expired }).appMode).toBe("normal");
     });
 
     it("a link or a staff switch wins over the session's track", () => {
@@ -124,6 +159,22 @@ describe("appMode helpers", () => {
       const naplab_ml_session = session({ researchTrack: ELDERLY_RESEARCH });
       expect(resolve({ naplab_ml_session, [APP_MODE_COOKIE]: "research", [COHORT_CODE_COOKIE]: "research" }).researchTrack).toBe("research");
       expect(resolve({ naplab_ml_session, [APP_MODE_COOKIE]: "normal" }).researchTrack).toBeNull();
+    });
+
+    it("does not restore an expired research session after mode cookies disappear", () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("APP_MODE", "normal");
+      const expired = session({
+        appMode: "research",
+        researchTrack: ELDERLY_RESEARCH,
+        modeExpiresAt: Date.now() - 1,
+      });
+      expect(isResearchModeExpired(resolveCookies({ naplab_ml_session: expired }))).toBe(true);
+      expect(resolve({ naplab_ml_session: expired })).toEqual({
+        appMode: "normal",
+        cohortCode: null,
+        researchTrack: null,
+      });
     });
   });
 });
@@ -149,16 +200,36 @@ describe("proxy mode and staff cookies", () => {
       value: "research",
       path: "/",
       sameSite: "lax",
-      maxAge: 86400,
+      maxAge: 28800,
     });
     expect(response.cookies.get(COHORT_CODE_COOKIE)).toMatchObject({
       name: COHORT_CODE_COOKIE,
       value: "research",
       path: "/",
       sameSite: "lax",
-      maxAge: 86400,
+      maxAge: 28800,
     });
     expect(response.headers.get("x-middleware-request-cookie")).toContain(`${APP_MODE_COOKIE}=research`);
+  });
+
+  it("sets the research_v2 track for /?code=research_v2 in any letter case (US-CF-69)", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(matchResearchCode(" Research_V2 ")).toBe(RESEARCH_V2);
+    const request = new NextRequest("http://localhost/?code=Research_V2");
+    const response = await proxy(request);
+    expect(response.cookies.get(APP_MODE_COOKIE)?.value).toBe("research");
+    expect(response.cookies.get(COHORT_CODE_COOKIE)?.value).toBe(RESEARCH_V2);
+    expect(getSessionModeFromCookies(request.cookies).researchTrack).toBe(RESEARCH_V2);
+  });
+
+  it("a ?code= link wins over the dev switch's leftover override (US-CF-70)", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const request = new NextRequest(`http://localhost/?code=${ELDERLY_RESEARCH}`, {
+      headers: { cookie: `${APP_MODE_COOKIE}=normal; ${DEV_APP_MODE_COOKIE}=normal` },
+    });
+    const response = await proxy(request);
+    expect(response.cookies.get(DEV_APP_MODE_COOKIE)).toMatchObject({ value: "", maxAge: 0 });
+    expect(getSessionModeFromCookies(request.cookies).researchTrack).toBe(ELDERLY_RESEARCH);
   });
 
   it("sets the elderly track for /?code=elderly_research_v1 in any letter case", async () => {
@@ -168,6 +239,46 @@ describe("proxy mode and staff cookies", () => {
     expect(response.cookies.get(APP_MODE_COOKIE)?.value).toBe("research");
     expect(response.cookies.get(COHORT_CODE_COOKIE)?.value).toBe(ELDERLY_RESEARCH);
     expect(getSessionModeFromCookies(request.cookies).researchTrack).toBe(ELDERLY_RESEARCH);
+  });
+
+  it.each(["normal", "public"])("switches /?code=%s to normal mode and requests a clean local session", async (code) => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_MODE", "normal");
+    const request = new NextRequest(`http://localhost/?code=${code}`, {
+      headers: {
+        cookie: `${APP_MODE_COOKIE}=research; ${COHORT_CODE_COOKIE}=${ELDERLY_RESEARCH}`,
+      },
+    });
+    const response = await proxy(request);
+
+    expect(request.cookies.get(APP_MODE_COOKIE)?.value).toBe("normal");
+    expect(request.cookies.get(COHORT_CODE_COOKIE)).toBeUndefined();
+    expect(response.cookies.get(APP_MODE_COOKIE)).toMatchObject({
+      value: "normal",
+      maxAge: 28800,
+    });
+    expect(response.cookies.get(COHORT_CODE_COOKIE)?.maxAge).toBe(0);
+    expect(response.cookies.get(MODE_RESET_COOKIE)?.value).toBe("1");
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost/");
+  });
+
+  it("starts a fresh research session when a research link replaces an expired one", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const expired = encodeURIComponent(JSON.stringify({
+      sessionId: "old",
+      appMode: "research",
+      researchTrack: ELDERLY_RESEARCH,
+      modeExpiresAt: Date.now() - 1,
+    }));
+    const request = new NextRequest(`http://localhost/?code=${ELDERLY_RESEARCH}`, {
+      headers: { cookie: `naplab_ml_session=${expired}` },
+    });
+    const response = await proxy(request);
+
+    expect(getSessionModeFromCookies(request.cookies).researchTrack).toBe(ELDERLY_RESEARCH);
+    expect(request.cookies.get("naplab_ml_session")).toBeUndefined();
+    expect(response.cookies.get(MODE_RESET_COOKIE)?.value).toBe("1");
   });
 
   it("ignores mismatched code or non-root paths for ?code=", async () => {
@@ -217,6 +328,106 @@ describe("proxy mode and staff cookies", () => {
     const res = await proxy(req);
     expect(res.status).toBe(307);
     expect(new URL(res.headers.get("location")!).pathname).toBe("/self-assessment/pre");
+  });
+});
+
+describe("proxy after the research session's 8 hours (US-CF-72)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const json = (value: unknown) => encodeURIComponent(JSON.stringify(value));
+  const open = (path: string, { track, draft, done, cookies = {}, modeExpiresAt = Date.now() - 1000 }: {
+    track?: string;
+    draft?: { phase: "pre" | "post"; sessionId?: string };
+    done?: "pre" | "post";
+    cookies?: Record<string, string>;
+    modeExpiresAt?: number;
+  } = {}) => {
+    const request = new NextRequest(`https://example.com${path}`);
+    const session = { sessionId: "s1", appMode: "research", modeExpiresAt, consentGiven: true, ageGroup: "61-69" };
+    request.cookies.set("naplab_ml_session", json({ ...session, researchTrack: track }));
+    if (draft) {
+      request.cookies.set(
+        `naplab_ml_sa_draft_${draft.phase}`,
+        json({ session_id: draft.sessionId ?? "s1", answers: { "sa2-01": 3 } }),
+      );
+    }
+    if (done) request.cookies.set("naplab_ml_progress", json({ selfAssessment: { [done]: { q1: 3 } } }));
+    for (const [name, value] of Object.entries(cookies)) request.cookies.set(name, value);
+    return proxy(request).then((response) => ({
+      location: response.headers.get("location")?.replace("https://example.com", "") ?? null,
+      mode: getSessionModeFromCookies(request.cookies),
+      response,
+    }));
+  };
+
+  it.each([
+    [undefined, "research"],
+    [ELDERLY_RESEARCH, ELDERLY_RESEARCH],
+    [RESEARCH_V2, RESEARCH_V2],
+  ])("keeps the unfinished self-assessment on its link (%s)", async (track, cohortCode) => {
+    for (const phase of ["pre", "post"] as const) {
+      const { location, mode, response } = await open(`/self-assessment/${phase}/questions`, { track, draft: { phase } });
+      expect(location).toBeNull();
+      expect(mode).toMatchObject({ appMode: "research", cohortCode });
+      expect(response.cookies.getAll()).toEqual([]); // nothing changes on the device
+    }
+  });
+
+  it("does not take a cohort cookie left by another link", async () => {
+    const { mode } = await open("/self-assessment/pre/questions", {
+      track: ELDERLY_RESEARCH,
+      draft: { phase: "pre" },
+      cookies: { [COHORT_CODE_COOKIE]: RESEARCH_V2 },
+    });
+    expect(mode.cohortCode).toBe(ELDERLY_RESEARCH);
+  });
+
+  it("keeps the pages after a submission", async () => {
+    expect((await open("/self-assessment/pre/complete", { done: "pre" })).location).toBeNull();
+    expect((await open("/self-assessment/post/complete", { done: "post" })).location).toBeNull();
+    expect((await open("/lessons/complete", { done: "post" })).location).toBeNull();
+  });
+
+  it("sends every other learner page to the time-is-up page without resetting the session", async () => {
+    const cases: [string, Parameters<typeof open>[1]?][] = [
+      ["/lessons"],
+      ["/lessons/g16/game"],
+      ["/consent"],
+      ["/lessons/complete", { done: "pre" }],
+      ["/self-assessment/pre/questions"],
+      ["/self-assessment/post/questions", { draft: { phase: "pre" } }],
+      ["/self-assessment/pre/questions", { draft: { phase: "pre", sessionId: "someone-else" } }],
+      // A request can't open a page by sending the proxy's own marker
+      ["/lessons", { cookies: { [EXPIRED_PAGE_OPEN_COOKIE]: "1" } }],
+    ];
+    for (const [path, options] of cases) {
+      const { location, response } = await open(path, options);
+      expect(location, path).toBe("/session-expired");
+      expect(response.cookies.getAll()).toEqual([]);
+    }
+    expect((await open("/session-expired")).location).toBeNull();
+  });
+
+  it("the home page still leaves research mode", async () => {
+    const { location, mode, response } = await open("/", { draft: { phase: "pre" } });
+    expect(location).toBeNull();
+    expect(mode.appMode).toBe("normal");
+    expect(response.cookies.get(MODE_RESET_COOKIE)?.value).toBe("1");
+  });
+
+  it("the time-is-up page is only for an expired session", async () => {
+    expect((await open("/session-expired", { modeExpiresAt: Date.now() + 60_000 })).location).toBe("/");
+    const visitor = await proxy(new NextRequest("https://example.com/session-expired"));
+    expect(visitor.headers.get("location")).toBe("https://example.com/");
+  });
+
+  it("normal mode never opens the self-assessment", async () => {
+    vi.stubEnv("APP_MODE", "normal");
+    const request = new NextRequest("https://example.com/self-assessment/pre/questions");
+    request.cookies.set("naplab_ml_session", json({ appMode: "normal", consentGiven: true, ageGroup: "61-69" }));
+    expect((await proxy(request)).headers.get("location")).toBe("https://example.com/lessons");
   });
 });
 

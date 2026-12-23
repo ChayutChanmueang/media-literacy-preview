@@ -11,6 +11,7 @@ import {
   selfAssessmentItemsFor,
   type SelfAssessmentPhase,
 } from "@/lib/selfAssessmentPhase";
+import { SELF_ASSESSMENT_DRAFT_KEY } from "@/lib/researchExpiry";
 import type { SelfAssessmentStatus } from "@/lib/selfAssessmentStore";
 import type { SelfAssessmentSubmissionInput } from "@/lib/validations";
 import { apiClient, ApiHttpError } from "./apiClient";
@@ -19,8 +20,6 @@ import { generateUUID, getCookie, progressService, setCookie } from "./progressS
 
 export const SELF_ASSESSMENT_PENDING_KEY = "naplab_ml_sa_pending";
 export const SELF_ASSESSMENT_REJECTED_KEY = "naplab_ml_sa_rejected";
-/** Suffixed with the phase: naplab_ml_sa_draft_pre / _post, in localStorage and as a cookie. */
-export const SELF_ASSESSMENT_DRAFT_KEY = "naplab_ml_sa_draft";
 // One submission is ~600 bytes; three keep the cookie well under the ~4 KB per-cookie limit.
 const COOKIE_PENDING_LIMIT = 3;
 const COOKIE_MAX_AGE_DAYS = 365;

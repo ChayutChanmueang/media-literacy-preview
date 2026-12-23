@@ -10,7 +10,7 @@
  * ดู docs/agile/user-stories/US-FLOW-01.md
  */
 
-import { ELDERLY_RESEARCH, type ResearchTrack } from "./researchTrack.ts"; // with extension: the export edge function (Deno) loads this file
+import { ELDERLY_RESEARCH, RESEARCH_V2, type ResearchTrack } from "./researchTrack.ts"; // with extension: the export edge function (Deno) loads this file
 
 /** ลำดับบทใน Flow mode (แต่ละบท = ดูคลิปก่อน แล้วตามด้วยเกม) */
 export const FLOW_SEQUENCE = ["topic-1", "topic-6", "topic-3"] as const;
@@ -97,6 +97,7 @@ export const RESEARCH_FLOW_STEPS: readonly FlowStep[] = [
 
 /**
  * สาย `/?code=elderly_research_v1` — เหมือนสายข้างบนแต่ไม่มี G13 (US-CF-56): หลัง G6 หน้าเกมพาไปแบบประเมินหลังเรียน
+ * และไม่มีการ์ด "รู้ทันภัยหลอกลวงออนไลน์" (US-CF-67): หลัง G15 ไป G1 ทันที
  * โจทย์ของแต่ละเกมในสายนี้กำหนดไว้ใน researchGames.ts
  */
 export const ELDERLY_FLOW_STEPS: readonly FlowStep[] = [
@@ -104,7 +105,6 @@ export const ELDERLY_FLOW_STEPS: readonly FlowStep[] = [
   { kind: "game", id: "g16" },
   { kind: "game", id: "topic-3" },
   { kind: "game", id: "g15" },
-  { kind: "section", id: "section-online-scam" },
   { kind: "game", id: "topic-1" },
   { kind: "game", id: "topic-6" },
 ];
@@ -112,18 +112,22 @@ export const ELDERLY_FLOW_STEPS: readonly FlowStep[] = [
 /** การ์ดหัวข้อ (หน้า /lessons/<id>/section) — PLACEHOLDER: ข้อความยังไม่ใช่ฉบับจริง */
 export const SECTION_CARDS: Record<
   string,
-  { title: string; continueCooldownMs: number; elderlyCooldownMs?: number; showWaitLabel?: boolean }
+  { title: string; continueCooldownMs: number; elderlyCooldownMs?: number; showWaitLabel?: boolean; elderlyShowWaitLabel?: boolean }
 > = {
-  "section-media-ai": { title: "รู้ทันสื่อ รู้ทันเอไอ", continueCooldownMs: 5000 },
+  "section-media-ai": {
+    title: "รู้ทันสื่อ รู้ทันเอไอ",
+    continueCooldownMs: 5000,
+    elderlyCooldownMs: 10_000, // US-CF-68 (เดิม 60 วินาที ใน US-CF-66)
+    elderlyShowWaitLabel: true,
+  },
   "section-online-scam": {
     title: "รู้ทันภัยหลอกลวงออนไลน์",
     continueCooldownMs: 60_000,
-    elderlyCooldownMs: 15_000,
     showWaitLabel: true,
   },
 };
 
-/** เวลารอของปุ่ม "ต่อไป" บนการ์ดหัวข้อ — สาย elderly_research_v1 ใช้ elderlyCooldownMs ถ้ามี (US-CF-65) */
+/** เวลารอของปุ่ม "ต่อไป" บนการ์ดหัวข้อ — สาย elderly_research_v1 ใช้ elderlyCooldownMs ถ้ามี (US-CF-66, US-CF-68) */
 export function sectionCooldownMs(sectionId: string, track: ResearchTrack | null): number | undefined {
   const card = SECTION_CARDS[sectionId];
   return (track === ELDERLY_RESEARCH ? card?.elderlyCooldownMs : undefined) ?? card?.continueCooldownMs;
@@ -133,6 +137,8 @@ const STEPS_BY_TRACK: Record<Exclude<FlowTrack, "media-ai">, readonly FlowStep[]
   "online-scam": SCAM_FLOW_STEPS,
   research: RESEARCH_FLOW_STEPS,
   [ELDERLY_RESEARCH]: ELDERLY_FLOW_STEPS,
+  // research_v2 plays exactly what ?code=research plays (US-CF-69); only its pre/post test screen differs
+  [RESEARCH_V2]: RESEARCH_FLOW_STEPS,
 };
 
 /** สายนี้เดินตามลำดับสเตป (ไม่ใช่สายเดิม FLOW_SEQUENCE) หรือไม่ */

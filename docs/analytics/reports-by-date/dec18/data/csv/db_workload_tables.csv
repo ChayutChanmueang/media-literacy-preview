@@ -1,0 +1,16 @@
+﻿tableName,liveRows,seqScan,idxScan,inserts,updates,deletes,totalBytes
+action_logs,130186,12886,627867,395841,0,67294,100581376
+self_assessment_answers,4499,37,33913,37101,0,50460,4546560
+self_assessment_submissions,313,4374,62621,2515,0,3364,983040
+sessions,1279,13276,2583420,4899,984,2082,958464
+lesson_progress,1711,18,6614,4417,106,0,401408
+elderly_self_assessment_answers,801,22,0,801,0,0,237568
+admin_import_chunks,0,189,160,144,0,144,204800
+elderly_self_assessment_submissions,77,1349,724,77,0,0,155648
+users,1,26,987,1,13,0,155648
+player_info,99,2134,598,297,0,0,147456
+refresh_tokens,7,14,29,10,6,3,131072
+one_time_tokens,0,13,1,0,0,0,122880
+self_assessment_items,109,37948,109,109,0,0,98304
+sessions,3,15,993,4,7,1,98304
+scim_users,0,18,0,0,0,0,90112
