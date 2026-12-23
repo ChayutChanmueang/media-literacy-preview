@@ -15,7 +15,7 @@ import {
   selfAssessmentItemsFor,
   type SelfAssessmentPhase,
 } from "@/lib/selfAssessmentPhase";
-import type { ResearchTrack } from "@/lib/researchTrack";
+import { RESEARCH_V2, type ResearchTrack } from "@/lib/researchTrack";
 import SelfAssessmentChoices from "@/components/SelfAssessmentChoices";
 
 // The choices of every question sit in the same place, so a tap meant for the previous question (made just as the
@@ -63,6 +63,15 @@ export default function OneByOneQuestions({ track }: { track: ResearchTrack | nu
   const blocked = useSelfAssessmentDoneGuard(phase, submitting);
 
   const statement = statements[index];
+  // research_v2's 5 choices make the card taller than elderly's 3: a smaller gap above and below "ข้อที่ x จาก y"
+  // keeps the last choice (ไม่เห็นด้วยอย่างยิ่ง) on screen without scrolling.
+  const counterGap = track === RESEARCH_V2 ? "pt-[8px]" : "pt-[28px]";
+  // Same reason: a smaller gap between the question and its choices.
+  const questionGap = track === RESEARCH_V2 ? "gap-[12px]" : "gap-[24px]";
+  // The 48px back/forward buttons would make the counter row taller than its text, so the gaps would grow whenever
+  // they show. A negative margin makes them take only the text's line height; the 48px tap area stays.
+  const navClass =
+    track === RESEARCH_V2 ? `${NAV_CLASS} my-[calc((var(--text-caption--line-height)_-_48px)_/_2)]` : NAV_CLASS;
 
   useEffect(() => {
     loggingService.logEvent("self_assessment_page_view", { phase });
@@ -149,10 +158,10 @@ export default function OneByOneQuestions({ track }: { track: ResearchTrack | nu
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#E8EAF3] text-black">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-[8px] px-[min(24px,5vw)] pt-[28px]">
+        <div className={`grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-[8px] px-[min(24px,5vw)] ${counterGap}`}>
           <div className="flex justify-start">
             {index > 0 && (
-              <button type="button" disabled={submitting} onClick={() => goTo(index - 1)} className={NAV_CLASS}>
+              <button type="button" disabled={submitting} onClick={() => goTo(index - 1)} className={navClass}>
                 <ArrowIcon back />
                 ย้อนกลับ
               </button>
@@ -173,7 +182,7 @@ export default function OneByOneQuestions({ track }: { track: ResearchTrack | nu
                 type="button"
                 disabled={submitting}
                 onClick={() => (pending === null ? goTo(index + 1) : confirm())}
-                className={`${NAV_CLASS} justify-end`}
+                className={`${navClass} justify-end`}
               >
                 ไปต่อ
                 <ArrowIcon />
@@ -182,10 +191,10 @@ export default function OneByOneQuestions({ track }: { track: ResearchTrack | nu
           </div>
         </div>
 
-        <div className="px-[min(24px,5vw)] pb-action-bar pt-[28px]">
+        <div className={`px-[min(24px,5vw)] pb-action-bar ${counterGap}`}>
           <div
             key={statement.id}
-            className="flex w-full flex-col items-center gap-[24px] rounded-[12px] border-2 border-solid border-[#D9D9D9] bg-white p-[min(24px,5vw)] shadow-[0px_2px_0px_0px_#D9D9D9]"
+            className={`flex w-full flex-col items-center ${questionGap} rounded-[12px] border-2 border-solid border-[#D9D9D9] bg-white p-[min(24px,5vw)] shadow-[0px_2px_0px_0px_#D9D9D9]`}
           >
             <p id={`${statement.id}-text`} className="w-full text-center text-body [word-break:break-word]">
               {statement.text}
